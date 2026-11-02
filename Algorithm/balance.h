@@ -10,9 +10,7 @@
 **/
 #ifndef __BALANCE_H
 #define __BALANCE_H
-#include "main.h"
-#include "INS_task.h"
-#include "VMC.h"
+#include <stdint.h>
 
 // 传感器坐标系下的平衡角 [rad], 不是质心偏移 y [m]
 #define THETA_E_RAD         (-0.065042f)
@@ -34,39 +32,42 @@
 #define WHEEL_DIFF_KD       1.0f     // 阻尼增益 [N*m/(m/s)]
 #define WHEEL_DIFF_LIMIT_NM 0.8f     // 差速阻尼限幅 [N*m]
 
-// 单腿状态 (Keil watch 用)
+//动力学世界系：X 向车前、Z 向上；theta = theta_b - phi
+//x/v 为共享里程的观察副本，不单独积分；T/Tp 只由 LQR 调用者更新
 typedef struct
 {
-    float theta_rad, dtheta_rad_s;   // 世界系腿角 [rad] / 腿角速度 [rad/s]
-    float x_m, v_m_s;                // 镜像共享位移 [m] / 速度 [m/s]
-    float phi_rad, dphi_rad_s;       // 机身俯仰 [rad] / 角速度 [rad/s]
-    float T_Nm;                      // 本腿轮扭矩指令 [N*m] (驱动系, 已乘 LQR_WHEEL_SIGN)
-    float Tp_Nmm;                    // 本腿髋力矩指令 [N*mm]
+    float theta, dtheta;                   // 世界系腿角 [rad] / 腿角速度 [rad/s]
+    float x, v;                            // 镜像共享位移 [m] / 速度 [m/s]
+    float phi, dphi;                       // 机身俯仰 [rad] / 角速度 [rad/s]
+    float T;                               // 本腿轮扭矩指令 [N*m] (驱动系, 已乘 LQR_WHEEL_SIGN)
+    float Tp;                              // 本腿髋力矩指令 [N*mm]
 } balance_t;
 
-// 双腿共享状态: 左腿任务独占更新, 右腿任务只读
+//双腿合并状态与公共输出：左任务写入，右任务只读
 typedef struct
 {
     // 左腿任务更新的共享量
-    float x_m;                       // 整车共享位移 [m] (单积分器)
-    float v_m_s;                     // 整车共享速度 [m/s] (两轮平均)
-    float v_L_m_s, v_R_m_s;          // 左/右轮速度 [m/s] (差速阻尼用)
-    float theta_avg_rad;             // 双腿平均腿角 [rad] (世界系, 已减俯仰)
-    float dtheta_avg_rad_s;          // 双腿平均腿角速度 [rad/s]
-    float Tp_common_Nmm;             // 共享髋力矩 [N*mm] (对称 LQR 输出, 双腿同值)
-    float roll_f_N;                  // 共享横滚力差 [N] (左腿 +, 右腿 -)
-    float anti_Nmm;                  // 共享防劈叉力矩 [N*mm] (左腿 -, 右腿 +)
-    uint8_t ctrl_ok;                 // 控制总闸: 电机安全/两腿FK/遥控/模式 (左腿任务判定)
+    float x;                               // 整车共享位移 [m] (单积分器)
+    float v;                               // 整车共享速度 [m/s] (两轮平均)
+    float vL, vR;                          // 左/右轮速度 [m/s] (差速阻尼用)
+    float theta;                           // 双腿平均腿角 [rad] (世界系, 已减俯仰)
+    float dtheta;                          // 双腿平均腿角速度 [rad/s]
+    float Tp;                              // 共享髋力矩 [N*mm] (对称 LQR 输出, 双腿同值)
+    float F_roll;                          // 共享横滚力差 [N] (左腿 +, 右腿 -)
+    float Tp_anti;                         // 共享防劈叉力矩 [N*mm] (左腿 -, 右腿 +)
+    uint8_t ctrl_ok;                       // 控制总闸: 电机安全/两腿FK/遥控/模式 (左腿任务判定)
 
-    // 右腿任务发布的标量 (左腿任务算对称模态用)
-    float theta_rel_R_rad;           // 右腿机体系腿角 [rad]
-    float theta_rel_R_dot_rad_s;     // 右腿机体系腿角速度 [rad/s]
 } balance_shared_t;
+
+//状态更新与计算分开，角度输入为已完成镜像换算的机体系值
+void Balance_StateUpdate(balance_t *bal, const balance_shared_t *sh,
+                         float theta_b, float dtheta_b, float phi, float dphi);
+void Balance_MeanUpdate(balance_shared_t *sh, const balance_t *left,
+                        const balance_t *right);
+void Balance_LQRCalc(balance_t *bal, const balance_shared_t *sh);
 
 float Balance_WheelVelocity(float rpm, float rpm_sign);
 void Balance_SharedUpdate(balance_shared_t *sh, float rpm_left, float rpm_right,
                           float dt);
-void Balance_Update(balance_t *bal, const balance_shared_t *sh,
-                    const vmc_t *vmc, const INS_t *ins);
 void Balance_Reset(balance_t *bal);
 #endif

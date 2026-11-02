@@ -195,6 +195,11 @@
           <WinNumber>1</WinNumber>
           <ItemText>protect_diag</ItemText>
         </Ww>
+        <Ww>
+          <count>8</count>
+          <WinNumber>1</WinNumber>
+          <ItemText>vmc_left_s</ItemText>
+        </Ww>
       </WatchWindow1>
       <Tracepoint>
         <THDelay>0</THDelay>
