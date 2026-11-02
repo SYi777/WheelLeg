@@ -38,6 +38,7 @@
 "wheelleg\dm_motor.o"
 "wheelleg\8009_ctrlapplications.o"
 "wheelleg\remote_control.o"
+"wheelleg\vofa_telemetry.o"
 "wheelleg\3508_ctrlapplications.o"
 "wheelleg\forward_solution.o"
 "wheelleg\inverse_solution.o"

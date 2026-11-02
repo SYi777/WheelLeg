@@ -33,23 +33,23 @@
 #include "INS_task.h"
 #include "forward_solution.h"
 
-#define MASS_HALF_G    70.0f
+#define MASS_HALF_G    35.0f
 
 // VMC 参数
-#define VMC_KP                 15.0f
-#define VMC_KD                 0.2f
+#define VMC_KP                 10.0f
+#define VMC_KD                 0.1f
 #define VMC_F_AXIS_MAX_N       250.0f
 #define TORQUE_LIMIT           30.0f
 
 // 横滚环参数
-#define ROLL_KP                100.0f
-#define ROLL_KD                20.0f
-#define ROLL_MAX_OUT           30.0f
+#define ROLL_KP                30.0f
+#define ROLL_KD                10.0f
+#define ROLL_MAX_OUT           5.0f
 
 // 防劈叉环参数
-#define ANTI_SPLIT_KP          30000.0f
-#define ANTI_SPLIT_MAX         10000.0f
-#define ANTI_SPLIT_KD          2000.0f
+#define ANTI_SPLIT_KP          1500.0f
+#define ANTI_SPLIT_MAX         500.0f
+#define ANTI_SPLIT_KD          100.0f
 
 typedef struct
 {

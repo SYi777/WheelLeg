@@ -30,8 +30,15 @@ motor_measure_t motor_measure_R;   // 右轮反馈数据
 void WheelTorque_Send(FDCAN_HandleTypeDef *hfdcan, float T_left, float T_right)
 {
     int16_t cur[4];
-    cur[0] = (int16_t)(T_left*3000);   // 左轮原始电流指令 = T_left*3000
-    cur[1] = (int16_t)(-T_right*3000);   // 右轮原始电流指令 = -T_right*3000 (方向取反)
+    float left_raw = T_left * 3000.0f;
+    float right_raw = -T_right * 3000.0f;
+    // Clamp before float-to-int16 conversion; 50 N*m would overflow.
+    if (left_raw > 15000.0f) left_raw = 15000.0f;
+    if (left_raw < -15000.0f) left_raw = -15000.0f;
+    if (right_raw > 15000.0f) right_raw = 15000.0f;
+    if (right_raw < -15000.0f) right_raw = -15000.0f;
+    cur[0] = (int16_t)left_raw;
+    cur[1] = (int16_t)right_raw;
     cur[2] = 0;
     cur[3] = 0;
 

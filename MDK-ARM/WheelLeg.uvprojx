@@ -1130,6 +1130,16 @@
               <FilePath>..\Applications\Remote_control.h</FilePath>
             </File>
             <File>
+              <FileName>VOFA_Telemetry.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Applications\VOFA_Telemetry.c</FilePath>
+            </File>
+            <File>
+              <FileName>VOFA_Telemetry.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\Applications\VOFA_Telemetry.h</FilePath>
+            </File>
+            <File>
               <FileName>3508_CtrlApplications.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\Applications\3508_CtrlApplications.c</FilePath>

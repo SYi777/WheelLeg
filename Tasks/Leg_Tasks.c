@@ -20,6 +20,7 @@
 #include "task.h"
 #include "dwt.h"
 #include "RobotState.h"
+#include "VOFA_Telemetry.h"
 
 extern volatile uint8_t rc_online;
 void RC_OnlineCheck(void);
@@ -54,6 +55,26 @@ static int leg_safety_ok(const DM_Motor *m0, const DM_Motor *m1, const vmc_t *vm
         && (int32_t)(now - m0->last_fb_tick) <= DM_COMM_TIMEOUT_MS
         && (int32_t)(now - m1->last_fb_tick) <= DM_COMM_TIMEOUT_MS
         && vmc->fk_s.fk.status == FK_OK && vmc->fk_s.jac_ok;
+}
+
+// Total-gate condition bits; a zero bit identifies a failed prerequisite.
+static uint16_t collectGateMask(void)
+{
+    uint16_t mask = 0U;
+    uint32_t now = HAL_GetTick();
+    for (uint32_t i = 0U; i < 4U; ++i) {
+        const DM_Motor *m = &DM8009_Ctrl[i];
+        if (m->online && m->fb.enabled && !m->fb.fault
+            && (int32_t)(now - m->last_fb_tick) <= DM_COMM_TIMEOUT_MS)
+            mask |= (uint16_t)(1U << i);
+    }
+    if (vmc_left_s.fk_s.fk.status == FK_OK) mask |= 1U << 4;
+    if (vmc_right_s.fk_s.fk.status == FK_OK) mask |= 1U << 5;
+    if (vmc_left_s.fk_s.jac_ok) mask |= 1U << 6;
+    if (vmc_right_s.fk_s.jac_ok) mask |= 1U << 7;
+    if (rc_online) mask |= 1U << 8;
+    if (*getRobotPresentMode() == RobotState_e_CommonCar) mask |= 1U << 9;
+    return mask;
 }
 
 /**
@@ -125,12 +146,18 @@ static void calcLeftControl(const DM_state *fb0, const DM_state *fb1, const INS_
     // 控制总闸: 4 电机安全 + 两腿 FK/Jac + 遥控在线 + CommonCar 模式 (全车唯一判定点)
     int ready = leg_safety_ok(&DM8009_Ctrl[0], &DM8009_Ctrl[1], &vmc_left_s) && leg_safety_ok(&DM8009_Ctrl[2], &DM8009_Ctrl[3], &vmc_right_s);
     int ok = ready && rc_online && *getRobotPresentMode() == RobotState_e_CommonCar;
+    uint16_t gate_mask = collectGateMask();
+    static uint8_t previous_ok = 0U;
+    uint8_t dropped_now = previous_ok && !ok;
+    previous_ok = (uint8_t)ok;
 
     // 提交共享输出组 (临界区一致快照: 右腿要么全旧要么全新)
     taskENTER_CRITICAL();
     bal_sh.Tp = bal_left.Tp;
     bal_sh.F_roll      = roll_f;
     bal_sh.Tp_anti      = anti;
+    bal_sh.gate_mask     = gate_mask;
+    if (dropped_now) bal_sh.gate_drop_mask = gate_mask;
     bal_sh.ctrl_ok       = (uint8_t)ok;
     taskEXIT_CRITICAL();
 
@@ -223,6 +250,7 @@ void LLeg_task(void *argument)
         VMC_StateUpdateWithVelocity(&vmc_left_s, fb0.processed_pos, fb1.processed_pos, fb0.velocity, fb1.velocity, dt);
 
         calcLeftControl(&fb0, &fb1, &ins, dt); //平衡计算与电机输出
+        VOFA_TelemetryTick(&ins);
 		
 		l = fivebar_fk(fb0.processed_pos , fb1.processed_pos);
 

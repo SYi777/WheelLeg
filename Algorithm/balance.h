@@ -13,7 +13,7 @@
 #include <stdint.h>
 
 // 传感器坐标系下的平衡角 [rad], 不是质心偏移 y [m]
-#define THETA_E_RAD         (-0.065042f)
+#define THETA_E_RAD         0//(0.065042f)
 #define PITCH_GYRO_AXIS     0
 // 模型系 -> 传感器/驱动系 的符号换算
 #define LQR_LEG_SIGN        (1.0f)   // 腿角
@@ -29,7 +29,7 @@
 #define LQR_T_LIMIT_NM      5.0f     // 轮力矩 [N*m]
 #define LQR_TP_LIMIT_NMM    13000.0f // 髋力矩 [N*mm]
 // 对 v_R-v_L 的负反馈 (差速阻尼), 以模型前向轮力矩表示
-#define WHEEL_DIFF_KD       1.0f     // 阻尼增益 [N*m/(m/s)]
+#define WHEEL_DIFF_KD       0.0f     // 阻尼增益 [N*m/(m/s)]
 #define WHEEL_DIFF_LIMIT_NM 0.8f     // 差速阻尼限幅 [N*m]
 
 //动力学世界系：X 向车前、Z 向上；theta = theta_b - phi
@@ -56,6 +56,8 @@ typedef struct
     float F_roll;                          // 共享横滚力差 [N] (左腿 +, 右腿 -)
     float Tp_anti;                         // 共享防劈叉力矩 [N*mm] (左腿 -, 右腿 +)
     uint8_t ctrl_ok;                       // 控制总闸: 电机安全/两腿FK/遥控/模式 (左腿任务判定)
+    uint16_t gate_mask;                   // 当前总闸条件位图，定义见 VOFA 通道文档
+    uint16_t gate_drop_mask;              // 最近一次 ctrl_ok 从 1 到 0 时的条件位图
 
 } balance_shared_t;
 
