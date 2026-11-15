@@ -1289,6 +1289,16 @@
               <FileType>5</FileType>
               <FilePath>..\Tasks\RobotState.h</FilePath>
             </File>
+            <File>
+              <FileName>slip_detect.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Tasks\slip_detect.c</FilePath>
+            </File>
+            <File>
+              <FileName>slip_detect.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\Tasks\slip_detect.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

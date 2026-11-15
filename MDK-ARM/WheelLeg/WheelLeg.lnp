@@ -53,6 +53,7 @@
 "wheelleg\ins_task.o"
 "wheelleg\leg_tasks.o"
 "wheelleg\robotstate.o"
+"wheelleg\slip_detect.o"
 "wheelleg\dwt.o"
 "wheelleg\bsp_rc.o"
 "wheelleg\bsp_pwm.o"

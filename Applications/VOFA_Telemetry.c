@@ -5,7 +5,7 @@
 *@Email jyh1621839418@163.com
 *@Date
 *
-*JustFloat: channel count depends on VOFA_RIGHT_LEG_DIAG.
+*JustFloat: channel count depends on VOFA_MOTOR_DIAG.
 *The channel order and units are in DynamicDesign/VOFA_调试通道.md.
 **/
 #include "VOFA_Telemetry.h"
@@ -14,6 +14,7 @@
 #include "balance.h"
 #include "8009_CtrlApplications.h"
 #include "3508_CtrlApplications.h"
+#include "slip_detect.h"
 
 // Set to 1 only while recording IMU/wheel/leg data for slip-model calibration.
 // The slip recording does not change balance or motor commands.
@@ -21,14 +22,14 @@
 #define VOFA_SLIP_DIAG       0
 #endif
 
-// 1: right-leg, wheel, startup and control-gate diagnostic at ~56 Hz; 0: 47-channel balance log at 50 Hz.
-#define VOFA_RIGHT_LEG_DIAG  1
+// 1: motor force-loss diagnostic at ~56 Hz; 0: 47-channel balance log at 50 Hz.
+#define VOFA_MOTOR_DIAG      1
 
 #if VOFA_SLIP_DIAG
-#define VOFA_CHANNELS   20U
+#define VOFA_CHANNELS   25U
 #define VOFA_PERIOD_MS  12U
-#elif VOFA_RIGHT_LEG_DIAG
-#define VOFA_CHANNELS   40U
+#elif VOFA_MOTOR_DIAG
+#define VOFA_CHANNELS   43U
 #define VOFA_PERIOD_MS  18U
 #else
 #define VOFA_CHANNELS   47U
@@ -53,7 +54,7 @@ static vofa_frame_t frame;
 static uint32_t last_tick;
 static uint32_t dropped;
 
-#if VOFA_RIGHT_LEG_DIAG && !VOFA_SLIP_DIAG
+#if VOFA_MOTOR_DIAG && !VOFA_SLIP_DIAG
 static uint32_t hip_state_mask(void)
 {
     uint32_t mask = 0U;
@@ -75,6 +76,22 @@ static uint32_t max_hip_fb_age_ms(uint32_t now)
     return age_max;
 }
 
+static uint32_t hip_error_codes(void)
+{
+    uint32_t codes = 0U;
+    for (uint32_t i = 0U; i < 4U; ++i)
+        codes |= ((uint32_t)DM8009_Ctrl[i].fb.err & 0x0FU) << (4U * i);
+    return codes;
+}
+
+static uint32_t hip_tx_fail_mask(void)
+{
+    uint32_t mask = 0U;
+    for (uint32_t i = 0U; i < 4U; ++i)
+        if (DM8009_Ctrl[i].last_tx_status != HAL_OK) mask |= 1U << i;
+    return mask;
+}
+
 static uint32_t can_error_mask(void)
 {
     FDCAN_ProtocolStatusTypeDef hip, wheel;
@@ -86,7 +103,7 @@ static uint32_t can_error_mask(void)
 }
 #endif
 
-#if !VOFA_RIGHT_LEG_DIAG && !VOFA_SLIP_DIAG
+#if !VOFA_MOTOR_DIAG && !VOFA_SLIP_DIAG
 static uint32_t motor_enable_mask(void)
 {
     uint32_t mask = 0U;
@@ -133,53 +150,58 @@ void VOFA_TelemetryTick(const INS_t *ins)
     frame.ch[17] = bal_sh.theta;
     frame.ch[18] = (float)wheel_drive_diag.current_cmd_raw[0];
     frame.ch[19] = (float)wheel_drive_diag.current_cmd_raw[1];
-#elif VOFA_RIGHT_LEG_DIAG
-    // Right FK uses negated motor angles and velocities, as in RLeg_task.
+    frame.ch[20] = slip_detect_diag.est_v_m_s;
+    frame.ch[21] = slip_detect_diag.est_x_m;
+    frame.ch[22] = slip_detect_diag.residual_m_s;
+    frame.ch[23] = slip_detect_diag.nis;
+    frame.ch[24] = (float)slip_detect_diag.state;
+#elif VOFA_MOTOR_DIAG
+    // Commands are MIT feedforward torque in motor sign; feedback uses the same sign.
+    (void)ins;
     frame.ch[0]  = (float)now * 0.001f;
     frame.ch[1]  = (float)bal_sh.ctrl_ok;
-    frame.ch[2]  = vmc_left_s.Lt;
-    frame.ch[3]  = vmc_right_s.Lt;
-    frame.ch[4]  = vmc_left_s.dLt;
-    frame.ch[5]  = vmc_right_s.dLt;
-    frame.ch[6]  = vmc_left_s.F_spring;
-    frame.ch[7]  = vmc_right_s.F_spring;
-    frame.ch[8]  = vmc_left_s.F_out;
-    frame.ch[9]  = vmc_right_s.F_out;
-    frame.ch[10] = -DM8009_Ctrl[2].fb.processed_pos;
-    frame.ch[11] = -DM8009_Ctrl[3].fb.processed_pos;
-    frame.ch[12] = -DM8009_Ctrl[2].fb.velocity;
-    frame.ch[13] = -DM8009_Ctrl[3].fb.velocity;
-    frame.ch[14] = uint_to_float((int)DM8009_Ctrl[2].cmd.t_ff,
-                                 DM_TOR_MIN, DM_TOR_MAX, 12);
-    frame.ch[15] = uint_to_float((int)DM8009_Ctrl[3].cmd.t_ff,
-                                 DM_TOR_MIN, DM_TOR_MAX, 12);
-    frame.ch[16] = DM8009_Ctrl[2].fb.torque;
-    frame.ch[17] = DM8009_Ctrl[3].fb.torque;
-    frame.ch[18] = ins->Gyro[2];
-    frame.ch[19] = ins->YawTotalAngle;
-    frame.ch[20] = bal_sh.vL;
-    frame.ch[21] = bal_sh.vR;
-    frame.ch[22] = (float)wheel_drive_diag.current_cmd_raw[0];
-    frame.ch[23] = (float)wheel_drive_diag.current_cmd_raw[1];
-    frame.ch[24] = (float)motor_measure_L.given_current;
-    frame.ch[25] = (float)motor_measure_R.given_current;
-    frame.ch[26] = (float)bal_sh.gate_mask;
-    frame.ch[27] = (float)bal_sh.gate_drop_mask;
-    frame.ch[28] = (float)hip_state_mask();
-    frame.ch[29] = (float)max_hip_fb_age_ms(now);
+    frame.ch[2]  = (float)bal_sh.gate_mask;
+    frame.ch[3]  = (float)bal_sh.gate_drop_mask;
+    frame.ch[4]  = (float)hip_state_mask();
+    frame.ch[5]  = (float)hip_error_codes();
+    frame.ch[6]  = (float)hip_tx_fail_mask();
+    frame.ch[7]  = (float)max_hip_fb_age_ms(now);
     uint32_t wheel_age_L = now - wheel_drive_diag.last_fb_tick[0];
     uint32_t wheel_age_R = now - wheel_drive_diag.last_fb_tick[1];
-    frame.ch[30] = (float)(wheel_age_L > wheel_age_R ? wheel_age_L : wheel_age_R);
-    frame.ch[31] = (float)can_error_mask();
-    frame.ch[32] = (float)((uint32_t)vmc_left_s.fk_s.fk.status
+    frame.ch[8]  = (float)(wheel_age_L > wheel_age_R ? wheel_age_L : wheel_age_R);
+    frame.ch[9]  = (float)can_error_mask();
+    frame.ch[10] = (float)((uint32_t)vmc_left_s.fk_s.fk.status
                          | ((uint32_t)vmc_right_s.fk_s.fk.status << 2U));
-    frame.ch[33] = bal_left.phi;
-    frame.ch[34] = bal_left.dphi;
-    frame.ch[35] = bal_sh.theta;
-    frame.ch[36] = bal_sh.dtheta;
-    frame.ch[37] = bal_sh.x;
-    frame.ch[38] = bal_left.T;
-    frame.ch[39] = bal_left.Tp * 0.001f;
+    frame.ch[11] = (float)((vmc_left_s.fk_s.jac_ok ? 1U : 0U)
+                         | (vmc_right_s.fk_s.jac_ok ? 2U : 0U));
+    frame.ch[12] = vmc_left_s.Lt;
+    frame.ch[13] = vmc_right_s.Lt;
+    frame.ch[14] = vmc_left_s.dLt;
+    frame.ch[15] = vmc_right_s.dLt;
+    frame.ch[16] = vmc_left_s.F_out;
+    frame.ch[17] = vmc_right_s.F_out;
+    for (uint32_t i = 0U; i < 4U; ++i) {
+        frame.ch[18U + i] = uint_to_float((int)DM8009_Ctrl[i].cmd.t_ff,
+                                         DM_TOR_MIN, DM_TOR_MAX, 12);
+        frame.ch[22U + i] = DM8009_Ctrl[i].fb.torque;
+    }
+    frame.ch[26] = (float)wheel_drive_diag.current_cmd_raw[0];
+    frame.ch[27] = (float)wheel_drive_diag.current_cmd_raw[1];
+    frame.ch[28] = (float)motor_measure_L.given_current;
+    frame.ch[29] = (float)motor_measure_R.given_current;
+    frame.ch[30] = (float)motor_measure_L.speed_rpm;
+    frame.ch[31] = (float)motor_measure_R.speed_rpm;
+    frame.ch[32] = bal_left.phi;
+    frame.ch[33] = bal_left.dphi;
+    frame.ch[34] = bal_left.theta;
+    frame.ch[35] = bal_right.theta;
+    frame.ch[36] = vmc_left_s.Tp_out * 0.001f;
+    frame.ch[37] = bal_left.Tp * 0.001f;
+    frame.ch[38] = bal_sh.Tp_anti * 0.001f;
+    frame.ch[39] = vmc_right_s.Tp_out * 0.001f;
+    frame.ch[40] = slip_detect_diag.wheel_x_m;
+    frame.ch[41] = slip_detect_diag.est_x_m;
+    frame.ch[42] = bal_sh.x;
 #else
     uint32_t fk_mask = (vmc_left_s.fk_s.fk.status == FK_OK ? 1U : 0U)
                      | (vmc_right_s.fk_s.fk.status == FK_OK ? 2U : 0U);

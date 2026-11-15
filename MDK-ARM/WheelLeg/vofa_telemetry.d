@@ -79,3 +79,4 @@ wheelleg\vofa_telemetry.o: ..\Applications\DM_motor.h
 wheelleg\vofa_telemetry.o: ../Core/Inc/fdcan.h
 wheelleg\vofa_telemetry.o: ..\Applications\3508_CtrlApplications.h
 wheelleg\vofa_telemetry.o: ..\Applications\struct_typedef.h
+wheelleg\vofa_telemetry.o: ../Tasks/slip_detect.h

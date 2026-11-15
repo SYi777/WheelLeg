@@ -33,7 +33,7 @@
 #include "INS_task.h"
 #include "forward_solution.h"
 
-#define MASS_HALF_G    35.0f
+#define MASS_HALF_G    50.0f
 
 // VMC ²ÎÊý
 #define VMC_KP                 10.0f

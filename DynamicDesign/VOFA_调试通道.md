@@ -1,75 +1,64 @@
 # VOFA 平衡调试通道
 
-USART1：PA9 为 TX，PA10 为 RX；当前只发送。串口参数 **115200、8N1**。无线串口模块的接收端接 PA9，双方共地。VOFA+ 选择对应串口与 **JustFloat** 协议。帧尾为 `00 00 80 7F`。
+USART1：PA9 为 TX，PA10 为 RX；当前只发送。串口参数 **115200、8N1**。VOFA+ 选择对应串口与 **JustFloat** 协议。帧尾为 `00 00 80 7F`。
 
-## 当前模式：起身、右腿、轮电机与控制总闸诊断（约 56 Hz，40 通道）
+## 当前模式：起身后失力诊断（约 56 Hz，43 通道）
 
-`Applications/VOFA_Telemetry.c` 中 `VOFA_RIGHT_LEG_DIAG=1`。每帧 40 个小端 float32 和帧尾，共 164 字节；发送间隔 18 ms，在 115200 8N1 下占用约 79% 的串口带宽。前 33 个通道保持与 `vofa+.csv` 一致，新增 33～39 用于分析起身时 LQR 的姿态和位置状态。VOFA 需按 40 通道重新建通道组并另存 CSV。时间 `time` 的相邻差值若经常大于 0.018 s，说明丢帧或无线链路跟不上；缺样本不等于机器人掉电。
+`Applications/VOFA_Telemetry.c` 中 `VOFA_MOTOR_DIAG=1`。每帧 43 个小端 float32 和帧尾，共 176 字节；发送间隔 18 ms。旧通道 0～39 的顺序不变，新数据在 40～42；旧 CSV 的列数与本模式不同。时间 `time` 有间断表示串口或无线链路丢帧，不表示机器人一定掉电。
 
 | 通道 | 名称 | 来源及单位 |
 | ---: | --- | --- |
 | 0 | time | `HAL_GetTick()/1000`，s |
-| 1 | ctrl_ok | 控制总闸，1 = 平衡控制输出有效 |
-| 2 | LtL | 左腿轮心到髋轴长度，mm |
-| 3 | LtR | 右腿轮心到髋轴长度，mm |
-| 4 | dLtL | 左腿伸缩速度，mm/s |
-| 5 | dLtR | 右腿伸缩速度，mm/s |
-| 6 | FspringL | 左腿长度 PD 项，N |
-| 7 | FspringR | 右腿长度 PD 项，N |
-| 8 | FoutL | 左腿 VMC 分配后的轴向力，N |
-| 9 | FoutR | 右腿 VMC 分配后的轴向力，N |
-| 10 | qR0 | 右前关节进入 FK 的角度 `-processed_pos`，rad |
-| 11 | qR1 | 右后关节进入 FK 的角度 `-processed_pos`，rad |
-| 12 | dqR0 | 右前关节进入雅可比的角速度 `-fb.velocity`，rad/s |
-| 13 | dqR1 | 右后关节进入雅可比的角速度 `-fb.velocity`，rad/s |
-| 14 | cmdR0 | 右前电机 MIT 前馈力矩，电机符号，N·m |
-| 15 | cmdR1 | 右后电机 MIT 前馈力矩，电机符号，N·m |
-| 16 | fbR0 | 右前电机反馈力矩，电机符号，N·m |
-| 17 | fbR1 | 右后电机反馈力矩，电机符号，N·m |
-| 18 | gyroZ | IMU 机体系 Z 轴角速度，rad/s |
-| 19 | yaw | 累计偏航角，rad |
-| 20 | vL | 左轮推算前向速度，m/s |
-| 21 | vR | 右轮推算前向速度，m/s |
-| 22 | wheelCmdL | 左轮 C620 电流指令原始值 |
-| 23 | wheelCmdR | 右轮 C620 电流指令原始值 |
-| 24 | wheelFbL | 左轮 C620 电流反馈原始值 |
-| 25 | wheelFbR | 右轮 C620 电流反馈原始值 |
-| 26 | gateMask | 当前总闸条件位图；正常时为 `1023`，位定义见下表 |
-| 27 | gateDropMask | 最近一次 `ctrl_ok` 从 1 变 0 时的条件位图；保持到下次掉闸，短暂掉闸也能回看 |
-| 28 | hipStateMask | 髋电机在线、使能、故障位图；位定义见下文 |
-| 29 | hipAgeMax | 四个髋电机中最长的反馈间隔，ms；大于 200 ms 时总闸会因髋反馈超时关闭 |
-| 30 | wheelAgeMax | 左右轮中最长的反馈间隔，ms；轮反馈超时目前不直接关总闸，但可判断轮与髋反馈是否同时中断 |
-| 31 | canErrorMask | FDCAN 协议状态位图：位 0/1 是髋/轮总线 BusOff，位 2/3 是 ErrorPassive，位 4/5 是 Warning；0 表示两条总线均无这些标志 |
-| 32 | fkStatus | `左腿 FKStatus + 4 × 右腿 FKStatus`；各状态 0 = OK，1 = 无解，2 = 超出夹角范围，3 = 奇异 |
-| 33 | phi | 机身模型俯仰角 `bal_left.phi`，rad |
-| 34 | dphi | 机身模型俯仰角速度 `bal_left.dphi`，rad/s |
-| 35 | theta | 双腿平均世界系腿角 `bal_sh.theta`，rad |
-| 36 | dtheta | 双腿平均世界系腿角速度 `bal_sh.dtheta`，rad/s |
-| 37 | x | 控制器的轮心位置积分 `bal_sh.x`，m；不等于实测车身位移 |
-| 38 | wheelLQR | `bal_left.T`，轮 LQR 输出，N·m；已含电机极性换算 |
-| 39 | hipLQR | `bal_left.Tp/1000`，公共髋 LQR 输出，N·m；轴向力及左右分配前 |
+| 1 | ctrl_ok | 控制总闸，1 = 输出有效 |
+| 2 | gateMask | 当前总闸条件位图，正常为 1023 |
+| 3 | gateDropMask | 最近一次从 1 掉到 0 时的条件位图 |
+| 4 | hipStateMask | 四台髋电机的使能、故障、在线位图 |
+| 5 | hipErrPacked | 四台髋电机原始 `fb.err`，每台占 4 位 |
+| 6 | hipTxFailMask | 位 0～3 对应四台髋电机上一次 CAN 发送返回非 `HAL_OK` |
+| 7 | hipAgeMax | 四台髋电机最长的反馈间隔，ms |
+| 8 | wheelAgeMax | 两只轮最长的反馈间隔，ms |
+| 9 | canErrorMask | 两条 CAN 的 BusOff、ErrorPassive、Warning 位图 |
+| 10 | fkStatus | 左腿 FK 状态 + 4 × 右腿 FK 状态 |
+| 11 | jacMask | 位 0 左腿、位 1 右腿，1 = 雅可比有效 |
+| 12 | LtL | 左腿长度，mm |
+| 13 | LtR | 右腿长度，mm |
+| 14 | dLtL | 左腿伸缩速度，mm/s |
+| 15 | dLtR | 右腿伸缩速度，mm/s |
+| 16 | FoutL | 左腿 VMC 分配后的轴向力，N |
+| 17 | FoutR | 右腿 VMC 分配后的轴向力，N |
+| 18～21 | hipCmd0～3 | 0 左前、1 左后、2 右前、3 右后；MIT 前馈力矩，电机符号，N·m |
+| 22～25 | hipFb0～3 | 对应髋电机反馈力矩，电机符号，N·m |
+| 26 | wheelCmdL | 左轮 C620 电流指令原始值 |
+| 27 | wheelCmdR | 右轮 C620 电流指令原始值 |
+| 28 | wheelFbL | 左轮 C620 电流反馈原始值 |
+| 29 | wheelFbR | 右轮 C620 电流反馈原始值 |
+| 30 | rpmL | 左轮原始反馈转速，rpm |
+| 31 | rpmR | 右轮原始反馈转速，rpm |
+| 32 | phi | 机身模型俯仰角，rad |
+| 33 | dphi | 机身模型俯仰角速度，rad/s |
+| 34 | thetaL | 左腿模型世界系角，rad |
+| 35 | thetaR | 右腿模型世界系角，rad |
+| 36 | hipOutL | 左腿 VMC 分配后的实际髋力矩 `vmc_left_s.Tp_out/1000`，N·m |
+| 37 | hipLQR | 公共髋 LQR 输出，N·m；未含轴向力与左右分配 |
+| 38 | antiSplit | 双腿角差修正量 `bal_sh.Tp_anti/1000`，N·m；当前最大幅值 0.5 N·m |
+| 39 | hipOutR | 右腿 VMC 分配后的实际髋力矩 `vmc_right_s.Tp_out/1000`，N·m |
+| 40 | xWheel | `slip_detect_diag.wheel_x_m`，轮速直接积分的位移，KF 前，m |
+| 41 | xKF | `slip_detect_diag.est_x_m`，KF 融合速度积分的位移，KF 后，m |
+| 42 | xCtrl | `bal_sh.x`，平衡 LQR 实际使用的轮速积分位移，m |
 
-`gateMask` 与 `gateDropMask` 的位为 1 表示条件通过；总闸正常时 10 位全为 1，即十进制 `1023`。`gateDropMask` 为 0 表示上电以来尚未发生过从 1 到 0 的掉闸。
+`xWheel` 和 `xKF` 由打滑任务从开机后独立积分；`xCtrl` 在进入平衡控制时会归零。比较前后滤波的变化看 `xWheel` 与 `xKF`，分析 LQR 的位置反馈看 `xCtrl`。当前 KF 结果仅作诊断，没有送入 LQR；`xKF` 是速度积分，不能视作外部绝对位置测量。
 
-| 位 | 值 | 为 1 的条件 |
-| ---: | ---: | --- |
-| 0～3 | 1、2、4、8 | 对应 0～3 号髋电机在线、已使能、无故障且反馈未超时；任一位为 0 即该电机未满足全部条件 |
-| 4～5 | 16、32 | 左、右腿正运动学状态为 `FK_OK` |
-| 6～7 | 64、128 | 左、右腿雅可比有效 |
-| 8 | 256 | 遥控器在线 `rc_online=1` |
-| 9 | 512 | 当前模式为 `CommonCar` |
+`gateMask` 与 `gateDropMask` 位为 1 表示条件通过：位 0～3 是四台髋电机在线、使能、无故障且反馈未超时；位 4/5 是左/右 FK 有效；位 6/7 是左/右雅可比有效；位 8 是遥控器在线；位 9 是 CommonCar 模式。`gateDropMask=0` 表示尚未捕获一次总闸从 1 到 0 的变化。
 
-`hipStateMask` 的位 0～3 分别表示四个髋电机 `fb.enabled`，位 4～7 分别表示 `fb.fault`，位 8～11 分别表示 `online`。例如无故障且四台在线、使能时为 `3840 + 15 = 3855`。它与 `hipAgeMax` 一起用于细分 `gateMask` 的电机条件：使能位掉、故障位升、在线位掉或反馈间隔越过 200 ms。`gateMask` 和 `hipStateMask` 是整数编码成 float32，VOFA 中按十进制整数查看，再按位判断即可。
+`hipStateMask` 位 0～3 是四台髋电机使能、位 4～7 是故障、位 8～11 是在线；正常在线、使能且无故障为 3855。`hipErrPacked` 可按 `(值 >> (4 × 电机编号)) & 15` 解码，1 表示使能，0 表示未使能，8～14 是故障码。故障码定义在 `Applications/DM_motor.h`。位图和编码均以 float32 传送，以上数值在浮点精确整数范围内。`fkStatus` 的单腿状态 0 正常、1 无解、2 超范围、3 奇异；`canErrorMask` 位 0/1 为髋/轮 BusOff、2/3 为 ErrorPassive、4/5 为 Warning。
 
-`vofa+3.csv` 只有 26 通道。旧记录能确认 504.686 s 时 `ctrl_ok` 从 1 变 0，轮电流指令和髋 MIT 指令随即归零，505.522 s 又自动恢复；但它没有记录掉闸是哪一个条件造成。508.6 s 左右髋、轮反馈同时停止更新，而 IMU 和串口仍继续记录。用户已找到并更换接触不良的线；`vofa+.csv` 的控制有效期间 `gateMask=1023`、反馈间隔最长 1 ms，没有再出现总闸掉线。
+**判断顺序：**先看 `ctrl_ok/gateMask/gateDropMask` 是否先变；再看 `hipCmd0～3` 与 `hipFb0～3`、`wheelCmd/Fb` 哪一组先失配；最后对照 `thetaR/thetaL`、`antiSplit/hipOutL/hipOutR`、`LtR/LtL` 和 `rpmR/rpmL` 的变化。若髋指令仍非零但反馈力矩下降或反馈停止更新，重点查对应髋电机与供电/通信；若四髋指令同时归零，先看总闸条件；若双腿角度分离，检查修正量是否已经限幅以及实际分配到左右腿的髋力矩。电机反馈力矩是驱动器报告值，单凭它不能证明车轮或腿实际输出力；一帧中左右腿字段最多相差约一个任务周期，故先后顺序只可按连续多帧判断。
 
-`vofa+2.csv` 使用的是修正前的诊断固件：其 I14/I15 是达妙 MIT 的 12 位编码值（约 0～4095），并非 N·m；离线换算为 `力矩_Nm = 编码值 × 108 / 4095 − 54`。当前源码已在发送前完成此换算，重新烧录后的 I14/I15 才直接是 N·m。
-
-起身后冲重点同图看 `ctrl_ok`、右腿关节角 10/11、轮速 20/21、轮电流指令 22/23、`phi` 33、`theta` 35、`x` 37 与 `wheelLQR` 38。I38 是轮 LQR 输出，I22/23 是实际下发的 C620 原始电流；当前固件已撤回额外起身轮速阻尼。在差速系数为零、未限幅时，I22/3000 应接近 I38，I23/3000 应接近 -I38。右腿字段来自右腿任务，采样位于左腿任务控制输出之后，因此相互之间最多错开约 1 ms。不要把旧日志的 I0～I46 名称直接套在这次 I0～I39 上。
+43 通道 18 ms 的串口占用约 85%。`hipTxFailMask` 只反映上一次发送的返回值，18 ms 内已恢复的瞬时失败可能漏掉；`gateDropMask` 保留最近一次掉闸原因。此次改动只增加 VOFA 记录字段，不改控制输出、限幅或总闸。
 
 ## 完整模式：原 47 通道平衡日志（50 Hz）
 
-将 `VOFA_RIGHT_LEG_DIAG` 改为 `0` 后启用。每 20 ms 一帧，47 个小端 float32，通道定义如下。
+将 `VOFA_MOTOR_DIAG` 改为 `0` 后启用。每 20 ms 一帧，47 个小端 float32，通道定义如下。
 
 所有通道编号从 **0** 开始。`theta`、`phi` 是动力学世界坐标，`theta_b` 是 VMC 机体系角；不要将两者混用。腿长单位 mm，位移和速度单位 m / m/s，髋力矩在此统一换为 N·m。
 

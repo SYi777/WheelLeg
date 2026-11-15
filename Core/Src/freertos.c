@@ -29,6 +29,7 @@
 #include "INS_task.h"
 #include "Leg_Tasks.h"
 #include "RobotState.h"
+#include "slip_detect.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -73,6 +74,13 @@ osThreadId_t StateTaskHandle;
 const osThreadAttr_t StateTask_attributes = {
 	.name = "RobotState",
 	.stack_size = 1024,
+	.priority = (osPriority_t) osPriorityAboveNormal,
+};
+
+osThreadId_t SlipDetectTaskHandle;
+const osThreadAttr_t SlipDetectTask_attributes = {
+	.name = "SlipDetect_task",
+	.stack_size = 2048,
 	.priority = (osPriority_t) osPriorityAboveNormal,
 };
 
@@ -131,6 +139,7 @@ void MX_FREERTOS_Init(void) {
   LLegTaskHandle = osThreadNew(LLeg_task, NULL, &LLegTask_attributes);
   RLegTaskHandle = osThreadNew(RLeg_task, NULL, &RLegTask_attributes);
   StateTaskHandle = osThreadNew(RobotTotalState_Task, NULL, &StateTask_attributes);
+  SlipDetectTaskHandle = osThreadNew(SlipDetect_task, NULL, &SlipDetectTask_attributes);
   /* The paired control task owns all leg and wheel commands. */
   /* USER CODE END RTOS_THREADS */
 
