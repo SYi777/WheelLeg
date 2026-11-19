@@ -103,6 +103,7 @@ typedef struct {
     uint8_t      online;           // 在线标志
     uint32_t     rx_cnt;           // 收包计数
     uint32_t     tx_cnt;           // 发包计数
+    uint32_t     tx_fail_cnt;      // CAN enqueue failures
     HAL_StatusTypeDef last_tx_status; // 上次发送结果
 } DM_Motor;
 

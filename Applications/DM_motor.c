@@ -176,6 +176,10 @@ HAL_StatusTypeDef DM_SendCmd(FDCAN_HandleTypeDef *hfdcan, DM_Motor *m)
 		m->tx_cnt++;
 		m->last_cmd_tick = HAL_GetTick();
 	}
+	else
+	{
+		m->tx_fail_cnt++;
+	}
 	m->last_tx_status = st;
 	return st;
 }
@@ -209,6 +213,7 @@ HAL_StatusTypeDef DM_Enable(FDCAN_HandleTypeDef *hfdcan, DM_Motor *m)
 {
     uint8_t data[8] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFC};
     HAL_StatusTypeDef st = DM_SendSysCmd(hfdcan, m, data);
+    if (st != HAL_OK) m->tx_fail_cnt++;
     m->last_tx_status = st;
     return st;
 }

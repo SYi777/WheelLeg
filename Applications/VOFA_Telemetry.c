@@ -22,15 +22,15 @@
 #define VOFA_SLIP_DIAG       0
 #endif
 
-// 1: motor force-loss diagnostic at ~56 Hz; 0: 47-channel balance log at 50 Hz.
+// 1: 52-channel motor/rise diagnostic at ~45 Hz; 0: 47-channel balance log.
 #define VOFA_MOTOR_DIAG      1
 
 #if VOFA_SLIP_DIAG
 #define VOFA_CHANNELS   25U
 #define VOFA_PERIOD_MS  12U
 #elif VOFA_MOTOR_DIAG
-#define VOFA_CHANNELS   43U
-#define VOFA_PERIOD_MS  18U
+#define VOFA_CHANNELS   52U
+#define VOFA_PERIOD_MS  22U
 #else
 #define VOFA_CHANNELS   47U
 #define VOFA_PERIOD_MS  20U
@@ -202,6 +202,18 @@ void VOFA_TelemetryTick(const INS_t *ins)
     frame.ch[40] = slip_detect_diag.wheel_x_m;
     frame.ch[41] = slip_detect_diag.est_x_m;
     frame.ch[42] = bal_sh.x;
+    frame.ch[43] = (float)(now - DM8009_Ctrl[2].last_fb_tick);
+    frame.ch[44] = (float)(now - DM8009_Ctrl[3].last_fb_tick);
+    frame.ch[45] = (float)DM8009_Ctrl[2].tx_fail_cnt;
+    frame.ch[46] = (float)DM8009_Ctrl[3].tx_fail_cnt;
+    frame.ch[47] = (float)((vmc_left_s.axis_force_limited ? 1U : 0U)
+                         | (vmc_right_s.axis_force_limited ? 2U : 0U)
+                         | (vmc_left_s.hip_moment_limited ? 4U : 0U)
+                         | (vmc_right_s.hip_moment_limited ? 8U : 0U));
+    frame.ch[48] = vmc_left_s.Lt_set;
+    frame.ch[49] = vmc_right_s.Lt_set;
+    frame.ch[50] = vmc_left_s.F_gravity;
+    frame.ch[51] = vmc_right_s.F_gravity;
 #else
     uint32_t fk_mask = (vmc_left_s.fk_s.fk.status == FK_OK ? 1U : 0U)
                      | (vmc_right_s.fk_s.fk.status == FK_OK ? 2U : 0U);

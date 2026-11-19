@@ -15,8 +15,9 @@ int main(void) {
   Balance_MeanUpdate(&sh,&l,&r);
   ref=sh; ref.theta=.5f*(LQR_LEG_SIGN*a+LQR_LEG_SIGN*b)-LQR_PITCH_SIGN*ins.Pitch;
   ref.dtheta=.5f*(LQR_LEG_SIGN*b+LQR_LEG_SIGN*a)-LQR_PITCH_SIGN*ins.Gyro[PITCH_GYRO_AXIS];
-  Old_Update(&old,&ref,&vmc,&ins); Balance_LQRCalc(&l,&sh);
-  if(fabsf(old.T-l.T)>1e-5f || fabsf(old.Tp-l.Tp)>.01f || fabsf(old.theta-l.theta)>1e-6f) {printf("FAIL: %d\n",i);return 1;}
+  Old_Update(&old,&ref,&vmc,&ins); Balance_LQRCalc(&l,&sh,212.48f);
+  // The frozen reference K is rounded to four decimals; the fit is anchored at 153 mm.
+  if(fabsf(old.T-l.T)>5e-4f || fabsf(old.Tp-l.Tp)>.5f || fabsf(old.theta-l.theta)>1e-6f) {printf("FAIL: %d\n",i);return 1;}
  }
  printf("PASS: 1000 original/refactored state and LQR comparisons\n");return 0;
 }

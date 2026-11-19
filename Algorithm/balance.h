@@ -66,7 +66,7 @@ void Balance_StateUpdate(balance_t *bal, const balance_shared_t *sh,
                          float theta_b, float dtheta_b, float phi, float dphi);
 void Balance_MeanUpdate(balance_shared_t *sh, const balance_t *left,
                         const balance_t *right);
-void Balance_LQRCalc(balance_t *bal, const balance_shared_t *sh);
+void Balance_LQRCalc(balance_t *bal, const balance_shared_t *sh, float Lt_mm);
 
 float Balance_WheelVelocity(float rpm, float rpm_sign);
 void Balance_SharedUpdate(balance_shared_t *sh, float rpm_left, float rpm_right,

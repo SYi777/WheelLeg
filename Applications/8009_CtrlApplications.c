@@ -27,6 +27,7 @@ void DM_8009Motor_Init(DM_Motor *motor, uint8_t can_id)
     motor->online          = 0;
     motor->rx_cnt          = 0;
     motor->tx_cnt          = 0;
+    motor->tx_fail_cnt     = 0;
     motor->last_fb_tick    = 0;
     motor->last_cmd_tick   = 0;
     motor->last_tx_status  = HAL_OK;

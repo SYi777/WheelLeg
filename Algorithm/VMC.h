@@ -33,13 +33,17 @@
 #include "INS_task.h"
 #include "forward_solution.h"
 
-#define MASS_HALF_G    50.0f
+#define VMC_GRAVITY_FF_N       50.0f   // Effective feedforward [N], not derived from measured 15.8 kg total mass.
+#define VMC_GRAVITY_COS_MIN   0.5f    // Cap gravity feedforward at 100 N beyond 60 deg leg tilt.
+#define VMC_STAND_LT_MM        220.0f  // Final standing leg length [mm].
+#define VMC_RISE_TIME_S        0.8f    // Smooth rise duration [s] from measured lengths.
+#define VMC_RISE_MAX_ERR_MM    12.0f   // Pause both references if either leg lags [mm].
 
 // VMC 参数
 #define VMC_KP                 10.0f
 #define VMC_KD                 0.1f
 #define VMC_F_AXIS_MAX_N       250.0f
-#define TORQUE_LIMIT           30.0f
+#define TORQUE_LIMIT           54.0f
 
 // 横滚环参数
 #define ROLL_KP                30.0f
@@ -71,7 +75,7 @@ typedef struct
     uint8_t first_flag;                    // 首周期用当前值初始化 last_*, 防止差分算出 dt 尖峰
 
     // 力链中间量
-    float F;                               // 期望沿腿轴力 [N] (分配前) = Kp·(Lt_set-Lt) + Kd·(0-dLt) + MASS_HALF_G/cos(theta_b) + F_roll
+    float F;                               // 期望沿腿轴力 [N] (分配前) = Kp·(Lt_set-Lt) + Kd·(0-dLt) + VMC_GRAVITY_FF_N/cos(theta_b-phi) + F_roll
     float Ft;                              // 切向力 [N] = Tp/Lt (沿 n0, 分配后为实际值)
     float Fx, Fy;                          // 直角坐标力 [N] (模块内部量, 控制层勿用)
 	
@@ -95,7 +99,7 @@ void VMC_StateUpdate(vmc_t *vmc, float joint_a_angle_rad, float joint_b_angle_ra
 
 void VMC_StateUpdateWithVelocity(vmc_t *vmc, float qa, float qb,
                                   float dqa, float dqb, float dt);
-void VMC_ForceCalc(vmc_t *vmc, float joint_a_angle_rad, float joint_b_angle_rad);
+void VMC_ForceCalc(vmc_t *vmc, float joint_a_angle_rad, float joint_b_angle_rad, float phi_rad);
 void VMC_TorqueAllocate(vmc_t *vmc, float torque_limit_Nm);
 
 // 力坐标变换: 极坐标 (F,Tp) <-> 直角坐标 (Fx,Fy), 沿 OB 轴及其正切向分解

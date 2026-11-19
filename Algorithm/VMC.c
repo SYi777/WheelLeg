@@ -32,7 +32,7 @@ vmc_t vmc_right_s;
  */
 void VMC_init(vmc_t *vmc)
 {
-    vmc->Lt_set = 153.0f;   // 站立腿长目标
+    vmc->Lt_set = VMC_STAND_LT_MM;   // 站立腿长目标
     vmc->first_flag = 1;
     vmc->F = 0.0f;
     vmc->Tp = 0.0f;
@@ -59,6 +59,9 @@ void VMC_StateUpdate(vmc_t *vmc, float joint_a_angle_rad, float joint_b_angle_ra
 	if(vmc->fk_s.fk.status != FK_OK )
 	{
 		vmc->first_flag = 1;
+		vmc->fk_s.jac_ok = false;
+		vmc->F_out = vmc->Tp_out = 0.0f;
+		vmc->axis_force_limited = vmc->hip_moment_limited = 0U;
 		return;
 	}
 	
@@ -118,24 +121,30 @@ void VMC_StateUpdateWithVelocity(vmc_t *vmc, float qa, float qb,
  * @param  vmc  本腿 VMC 状态及目标髋力矩
  * @param  joint_a_angle_rad  第 1 个驱动角 [rad]
  * @param  joint_b_angle_rad  第 2 个驱动角 [rad]
+ * @param  phi_rad  Model body pitch [rad]; world leg angle = theta_b - phi_rad.
  * @return 无
  *
  * 腿轴力 = 长度弹簧阻尼 + 重力补偿 + 横滚修正:
  *   F_spring  = VMC_KP*(Lt_set-Lt) + VMC_KD*(0-dLt)  [N]
- *   F_gravity = MASS_HALF_G/cos(theta_b)                    [N]
+ *   F_gravity = VMC_GRAVITY_FF_N/max(cos(theta_b-phi), 0.5)        [N]
  * F_spring/F_gravity 保存截断前分量 (调试观测), F 夹到
  * ±VMC_F_AXIS_MAX_N 后转直角坐标求 tau, 再交 VMC_TorqueAllocate() 分配。
  */
-void VMC_ForceCalc(vmc_t *vmc, float joint_a_angle_rad, float joint_b_angle_rad)
+void VMC_ForceCalc(vmc_t *vmc, float joint_a_angle_rad, float joint_b_angle_rad, float phi_rad)
 {
 	if(vmc->fk_s.fk.status != FK_OK)
 	{
 		vmc->fk_s.tau_a = vmc->fk_s.tau_b = 0;
+		vmc->F_out = vmc->Tp_out = 0.0f;
+		vmc->axis_force_limited = vmc->hip_moment_limited = 0U;
 		return;
 	}
 	
 	float F_spring = VMC_KP * (vmc->Lt_set - vmc->Lt) + VMC_KD * (0.0F - vmc->dLt);
-	float F_gravity = MASS_HALF_G / cosf(vmc->theta_b);
+	float theta_world = vmc->theta_b - phi_rad;
+	float gravity_cos = cosf(theta_world);
+	if (gravity_cos < VMC_GRAVITY_COS_MIN) gravity_cos = VMC_GRAVITY_COS_MIN;
+	float F_gravity = VMC_GRAVITY_FF_N / gravity_cos;
 	vmc->F_spring = F_spring;
     vmc->F_gravity = F_gravity;
     vmc->F = F_spring + F_gravity + vmc->F_roll;
@@ -162,6 +171,8 @@ void VMC_ForceCalc(vmc_t *vmc, float joint_a_angle_rad, float joint_b_angle_rad)
 	else
 	{
 		vmc->fk_s.tau_a = vmc->fk_s.tau_b = 0.0f;
+		vmc->F_out = vmc->Tp_out = 0.0f;
+		vmc->axis_force_limited = vmc->hip_moment_limited = 0U;
 	}
 }
 
