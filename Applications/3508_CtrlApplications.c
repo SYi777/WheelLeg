@@ -1,15 +1,19 @@
 ﻿/**
 *@file 3508_CtrlApplications.c
-*@brief C620 轮电机力矩下发与发送状态记录
+*@brief C620 轮电机电流下发与发送状态记录
 *@Author SYi777
 *@Email jyh1621839418@163.com
 *@Date
 *
 *左右轮共用 CAN ID 0x200 控制帧，反馈 ID 分别为 0x201、0x202。
-*右轮电流方向在 WheelTorque_Send 中取反。
-*力矩指令乘以 3000 换算为 C620 原始电流值。
+*右轮电流方向在 WheelCurrent_Send 中取反。
+*CAN 原始值 ±16384 对应转矩电流 ±20 A。
 **/
 #include "3508_CtrlApplications.h"
+
+// C620 电流边界; 力矩到电流的估算留在腿任务
+#define C620_CURRENT_LIMIT_A 20.0f
+#define C620_RAW_PER_AMP 819.2f // 协议固定比例: 16384 / 20 A
 
 volatile wheel_drive_diag_t wheel_drive_diag;
 
@@ -17,21 +21,21 @@ motor_measure_t motor_measure_L;   // 左轮反馈数据
 motor_measure_t motor_measure_R;   // 右轮反馈数据
 
 /**
- * @brief  下发左右轮力矩对应的 C620 电流帧
+ * @brief  下发左右轮 C620 转矩电流
  * @param  hfdcan   轮电机 CAN 句柄
- * @param  T_left   左轮力矩指令 [N*m]
- * @param  T_right  右轮力矩指令 [N*m]
+ * @param  I_left_A   左轮电流指令 [A]
+ * @param  I_right_A  右轮电流指令 [A]
  * @return 无
  */
-void WheelTorque_Send(FDCAN_HandleTypeDef *hfdcan, float T_left, float T_right)
+void WheelCurrent_Send(FDCAN_HandleTypeDef *hfdcan, float I_left_A, float I_right_A)
 {
     int16_t cur[4];
-    float left_raw = T_left * 3000.0f;
-    float right_raw = -T_right * 3000.0f;
-    if (left_raw > 15000.0f) left_raw = 15000.0f;
-    if (left_raw < -15000.0f) left_raw = -15000.0f;
-    if (right_raw > 15000.0f) right_raw = 15000.0f;
-    if (right_raw < -15000.0f) right_raw = -15000.0f;
+    if (I_left_A >  C620_CURRENT_LIMIT_A) I_left_A =  C620_CURRENT_LIMIT_A;
+    if (I_left_A < -C620_CURRENT_LIMIT_A) I_left_A = -C620_CURRENT_LIMIT_A;
+    if (I_right_A >  C620_CURRENT_LIMIT_A) I_right_A =  C620_CURRENT_LIMIT_A;
+    if (I_right_A < -C620_CURRENT_LIMIT_A) I_right_A = -C620_CURRENT_LIMIT_A;
+    float left_raw = I_left_A * C620_RAW_PER_AMP;
+    float right_raw = -I_right_A * C620_RAW_PER_AMP; // 右轮安装镜像, 电流符号取反
     cur[0] = (int16_t)left_raw;
     cur[1] = (int16_t)right_raw;
     cur[2] = 0;

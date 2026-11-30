@@ -31,6 +31,10 @@ wheelleg\slip_detect.o: ../Drivers/CMSIS/DSP/Include/dsp/quaternion_math_functio
 wheelleg\slip_detect.o: D:\Applications\Keil\ARM\ARMCC\Bin\..\include\stdlib.h
 wheelleg\slip_detect.o: ../Algorithm/balance.h
 wheelleg\slip_detect.o: ../Algorithm/VMC.h
+wheelleg\slip_detect.o: ../Kinematics/forward_solution.h
+wheelleg\slip_detect.o: D:\Applications\Keil\ARM\ARMCC\Bin\..\include\stdbool.h
+wheelleg\slip_detect.o: ..\Tasks\INS_task.h
+wheelleg\slip_detect.o: ../Devices/BMI088driver.h
 wheelleg\slip_detect.o: ../Core/Inc/main.h
 wheelleg\slip_detect.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal.h
 wheelleg\slip_detect.o: ../Core/Inc/stm32h7xx_hal_conf.h
@@ -68,11 +72,7 @@ wheelleg\slip_detect.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_tim.h
 wheelleg\slip_detect.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_tim_ex.h
 wheelleg\slip_detect.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_uart.h
 wheelleg\slip_detect.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_uart_ex.h
-wheelleg\slip_detect.o: ../Tasks/INS_task.h
-wheelleg\slip_detect.o: ../Devices/BMI088driver.h
 wheelleg\slip_detect.o: ../Algorithm/QuaternionEKF.h
-wheelleg\slip_detect.o: ../Kinematics/forward_solution.h
-wheelleg\slip_detect.o: D:\Applications\Keil\ARM\ARMCC\Bin\..\include\stdbool.h
 wheelleg\slip_detect.o: ../Applications/3508_CtrlApplications.h
 wheelleg\slip_detect.o: ../Applications/struct_typedef.h
 wheelleg\slip_detect.o: ../Core/Inc/fdcan.h

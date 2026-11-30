@@ -24,11 +24,6 @@
 #define RightFrontCAN_ID 0x03
 #define RightBehindCAN_ID 0x04
 
-#define LeftFrontMASTER_ID 0x11
-#define LeftBehindMASTER_ID 0x12
-#define RightFrontMASTER_ID 0x13
-#define RightBehindMASTER_ID 0x14
-
 extern DM_Motor DM8009_Ctrl[4];
 /**
  * @brief  初始化一台 DM8009 的控制与反馈状态

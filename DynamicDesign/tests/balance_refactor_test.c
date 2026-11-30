@@ -49,7 +49,7 @@ int main(void)
         // 冻结的固定 K 只有四位小数，现有腿长曲线在 153 mm 锚定。
         if (!closeEnough(old.theta, left.theta, 1e-6f) ||
             !closeEnough(old.T, left.T, 5e-4f) ||
-            !closeEnough(old.Tp, left.Tp, 0.5f) ||
+            !closeEnough(old.Tp, left.Tp, 5e-4f) ||
             !closeEnough(left.T, right.T, 1e-6f) ||
             !closeEnough(left.Tp, right.Tp, 1e-3f)) {
             printf("FAIL: equal legs, sample %d\n", i);
@@ -69,7 +69,7 @@ int main(void)
         left_T = left.T; left_Tp = left.Tp;
         right_T = right.T; right_Tp = right.Tp;
         if (closeEnough(left_T, right_T, 1e-3f) ||
-            closeEnough(left_Tp, right_Tp, 1.0f)) {
+            closeEnough(left_Tp, right_Tp, 1e-3f)) {
             printf("FAIL: distinct legs produced the same output\n");
             return 1;
         }

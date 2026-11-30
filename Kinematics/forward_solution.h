@@ -94,8 +94,8 @@ typedef struct {
     FKResult  fk;
     Jacobian  J;
     bool      jac_ok;
-    float     tau_a;        /* 左驱动关节力矩 [N*mm] */
-    float     tau_b;        /* 右驱动关节力矩 [N*mm] */
+    float     tau_a;        /* 左驱动关节力矩 [N*m] */
+    float     tau_b;        /* 右驱动关节力矩 [N*m] */
 } FKSolve;
 
 /* ====================================================================
@@ -114,6 +114,7 @@ FKResult fivebar_fk(float alpha, float beta);
 
 bool fivebar_jacobian(float alpha, float beta, float th1, float th2, Jacobian *J);
 
+// J 以 mm 计算, 输出关节力矩统一为 N*m
 void fivebar_force(const Jacobian *J, float Fx, float Fy, float *tau_a, float *tau_b);
 
 FKSolve fivebar_solve(float alpha, float beta, float Fx, float Fy);

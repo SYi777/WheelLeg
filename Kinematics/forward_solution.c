@@ -285,11 +285,11 @@ bool fivebar_jacobian(float alpha, float beta, float th1, float th2, Jacobian *J
     return true;
 }
 
-// 按 J 的转置将轮心力 [N] 映射为关节力矩 [N*mm]
+// J 的长度单位为 mm, 映射后换算为 N*m
 void fivebar_force(const Jacobian *J, float Fx, float Fy, float *tau_a, float *tau_b)
 {
-    *tau_a = J->j11 * Fx + J->j21 * Fy;
-    *tau_b = J->j12 * Fx + J->j22 * Fy;
+    *tau_a = (J->j11 * Fx + J->j21 * Fy) * 0.001f;
+    *tau_b = (J->j12 * Fx + J->j22 * Fy) * 0.001f;
 }
 
 /**
@@ -298,7 +298,7 @@ void fivebar_force(const Jacobian *J, float Fx, float Fy, float *tau_a, float *t
  * @param  beta  第 2 个驱动角 [rad]
  * @param  Fx  轮心局部 x 方向力 [N]
  * @param  Fy  轮心局部 y 方向力 [N]
- * @return FKSolve, 含正解、雅可比及两关节力矩 [N*mm]
+ * @return FKSolve, 含正解、雅可比及两关节力矩 [N*m]
  */
 FKSolve fivebar_solve(float alpha, float beta, float Fx, float Fy)
 {

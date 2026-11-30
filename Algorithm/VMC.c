@@ -1,4 +1,4 @@
-﻿/**
+/**
 *@file VMC.c
 *@brief 虚拟模型控制与关节力矩映射
 *@Author SYi777
@@ -11,7 +11,7 @@
  *  VMC - 虚拟模型控制
  *  力坐标约定见 VMC.h 头部: 对外极坐标 (F, Tp),
  *  直角坐标 (Fx, Fy) 只在本模块内部使用 (喂给 fivebar_force)。
- *  关节力矩经 VMC_TorqueAllocate() 按 TORQUE_LIMIT 限幅分配后下发。
+ *  关节力矩按 DM8009 额定连续扭矩分配后下发。
  * ==================================================================== */
 
 #include "VMC.h"
@@ -19,6 +19,15 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <float.h>
+
+// 腿长控制参数
+#define VMC_STAND_LT_MM      	170.0f 	// 站立腿长 [mm]
+#define VMC_KP               	10.0f 	// 腿长比例 [N/mm]
+#define VMC_KD                	0.1f 	// 腿长阻尼 [N/(mm/s)]
+#define VMC_GRAVITY_FF_N     	50.0f	// 经验支撑前馈 [N]
+#define VMC_GRAVITY_COS_MIN   	0.5f 	// 前馈分母下限
+#define VMC_F_AXIS_MAX_N    	250.0f 	// 轴力请求上限 [N]
+#define VMC_T_LIMIT 			20.0f 	// 单关节控制上限 [N*m]
 
 vmc_t vmc_left_s;
 vmc_t vmc_right_s;
@@ -88,7 +97,7 @@ void VMC_StateUpdate(vmc_t *vmc, float joint_a_angle_rad, float joint_b_angle_ra
 	vmc->Lt    = sqrtf(bx*bx + by*by);
 	// FK: +x 朝车头，+y 朝下；B=(0,+L_t) 时腿竖直向下。
 	vmc->angle  = atan2(by, bx);
-	vmc->theta_b = vmc->angle - PI/2;
+	vmc->theta_b = vmc->angle - 1.57079632679f; // 相对机体向下轴
 	
 	if(vmc->first_flag)
 	{
@@ -174,8 +183,8 @@ void VMC_ForceCalc(vmc_t *vmc, float joint_a_angle_rad, float joint_b_angle_rad,
 		vmc->F = -VMC_F_AXIS_MAX_N;
 	}
 	
-	// 目标极坐标力 -> 局部直角坐标力
-	vmc->Ft = vmc->Tp / vmc->Lt;
+    // 几何长度用 mm, 力矩先换成 N*mm 再求切向力
+	vmc->Ft = vmc->Tp * 1000.0f / vmc->Lt;
 	VMC_force_polar_to_cart(&vmc->fk_s.fk.B, vmc->F, vmc->Tp, &vmc->Fx, &vmc->Fy);
 	
 	vmc->fk_s.jac_ok = fivebar_jacobian(joint_a_angle_rad, joint_b_angle_rad, vmc->fk_s.fk.th1, vmc->fk_s.fk.th2, &vmc->fk_s.J);
@@ -183,7 +192,7 @@ void VMC_ForceCalc(vmc_t *vmc, float joint_a_angle_rad, float joint_b_angle_rad,
 	if(vmc->fk_s.jac_ok)
 	{
 		fivebar_force(&vmc->fk_s.J, vmc->Fx, vmc->Fy, &vmc->fk_s.tau_a, &vmc->fk_s.tau_b);
-		VMC_TorqueAllocate(vmc, TORQUE_LIMIT);// 按 TORQUE_LIMIT 限幅分配
+		VMC_TorqueAllocate(vmc, VMC_T_LIMIT);
 	}
 	else
 	{
@@ -199,13 +208,13 @@ void VMC_ForceCalc(vmc_t *vmc, float joint_a_angle_rad, float joint_b_angle_rad,
  * @brief  将腿轴力和髋力矩转换到正解局部直角坐标
  * @param  B  局部坐标中的轮心位置 [mm]
  * @param  F  沿 O 到 B 的腿轴力 [N]
- * @param  Tp  绕腿轴角正向的广义力矩 [N*mm]
+ * @param  Tp  绕腿轴角正向的广义力矩 [N*m]
  * @param  Fx  输出局部 x 方向力 [N]
  * @param  Fy  输出局部 y 方向力 [N]
  * @return 无
  *
  * 切向单位向量 n0 = (-B.y, B.x)/|B|,
- * F_cart = F_axis*e0 + F_tangent*n0, 其中 e0 = B/|B|, F_tangent = T_p/|B|。
+ * F_cart = F_axis*e0 + F_tangent*n0, 其中 F_tangent = 1000*T_p/|B|。
  */
 void VMC_force_polar_to_cart(const Point2D *B, float F, float Tp,
                              float *Fx, float *Fy)
@@ -214,7 +223,7 @@ void VMC_force_polar_to_cart(const Point2D *B, float F, float Tp,
     float inv_L_t_mm = 1.0f / Lt;          // FK 保证 |OB| >= 40mm, 不会除零
     float e0_x = B->x * inv_L_t_mm;
     float e0_y = B->y * inv_L_t_mm;
-    float Ft = Tp * inv_L_t_mm;
+    float Ft = Tp * 1000.0f * inv_L_t_mm; // N*m / mm -> N
 
     *Fx = F * e0_x - Ft * e0_y;
     *Fy = F * e0_y + Ft * e0_x;
@@ -226,10 +235,10 @@ void VMC_force_polar_to_cart(const Point2D *B, float F, float Tp,
  * @param  Fx  局部 x 方向力 [N]
  * @param  Fy  局部 y 方向力 [N]
  * @param  F  输出腿轴力 [N]
- * @param  Tp  输出广义髋力矩 [N*mm]
+ * @param  Tp  输出广义髋力矩 [N*m]
  * @return 无
  *
- * 投影: F_axis = F·e0, F_tangent = F·n0, T_p = F_tangent*|B|,
+ * 投影: F_axis = F·e0, F_tangent = F·n0, T_p = F_tangent*|B|/1000,
  * 其中 e0 = B/|B|, n0 = (-B.y, B.x)/|B|。
  */
 void VMC_force_cart_to_polar(const Point2D *B, float Fx, float Fy,
@@ -242,7 +251,7 @@ void VMC_force_cart_to_polar(const Point2D *B, float Fx, float Fy,
     float Ft = -Fx * e0_y + Fy * e0_x;  // 切向分量 F·n0 [N]
 
     *F = Fx * e0_x + Fy * e0_y;
-    *Tp = Ft * Lt;
+    *Tp = Ft * Lt * 0.001f; // N*mm -> N*m
 }
 
 /**
@@ -252,7 +261,7 @@ void VMC_force_cart_to_polar(const Point2D *B, float Fx, float Fy,
  * @return 无
  *
  * 四步:
- * 1) 记录截断前力矩: tau_a_req/tau_b_req = 当前 tau/1000;
+ * 1) 记录截断前关节力矩 tau_a_req/tau_b_req [N*m];
  * 2) 髋力矩优先: 把 T_p 产生的两关节力矩等比压进 ±torque_limit_Nm,
  *    超限时整体缩小 moment_Nm, 并置 hip_moment_limited = 1;
  * 3) 用剩余扭矩空间夹 F_axis: 由 tau_i = force_gain[i]*F + hip_torque[i]
@@ -269,8 +278,8 @@ void VMC_force_cart_to_polar(const Point2D *B, float Fx, float Fy,
  */
 void VMC_TorqueAllocate(vmc_t *vmc, float torque_limit_Nm)
 {
-    vmc->tau_a_req = vmc->fk_s.tau_a / 1000.0f;// 分配前关节力矩 [N*m]
-    vmc->tau_b_req = vmc->fk_s.tau_b / 1000.0f;// 分配前关节力矩 [N*m]
+    vmc->tau_a_req = vmc->fk_s.tau_a; // 分配前关节力矩 [N*m]
+    vmc->tau_b_req = vmc->fk_s.tau_b;
     vmc->axis_force_limited = vmc->hip_moment_limited = 0U;// 清限幅标志
     if (vmc->fk_s.fk.status != FK_OK || !vmc->fk_s.jac_ok
         || vmc->Lt <= 0.0f || torque_limit_Nm <= 0.0f)
@@ -286,7 +295,7 @@ void VMC_TorqueAllocate(vmc_t *vmc, float torque_limit_Nm)
                            (j->j12 * ex + j->j22 * ey) / 1000.0f};
     float moment_gain[2] = {(-j->j11 * ey + j->j21 * ex) / vmc->Lt,
                             (-j->j12 * ey + j->j22 * ex) / vmc->Lt};
-    float moment_Nm = vmc->Tp / 1000.0f;// 期望髋力矩 [N*m]
+    float moment_Nm = vmc->Tp; // 期望虚拟髋力矩 [N*m]
     float hip_torque[2] = {moment_gain[0] * moment_Nm,
                            moment_gain[1] * moment_Nm};
     float peak = fmaxf(fabsf(hip_torque[0]), fabsf(hip_torque[1]));// 两关节峰值 [N*m]
@@ -315,11 +324,11 @@ void VMC_TorqueAllocate(vmc_t *vmc, float torque_limit_Nm)
     if (force_low > force_high) force_N = 0.0f;
     vmc->axis_force_limited = fabsf(force_N - vmc->F) > 1e-3f;// 记录是否被夹
     vmc->F_out = force_N;// 分配后可行指令
-    vmc->Tp_out = moment_Nm * 1000.0f;// 分配后髋力矩 [N*mm]
-    vmc->Ft = vmc->Tp_out / vmc->Lt;// 实际切向力 [N]
+    vmc->Tp_out = moment_Nm; // 分配后髋力矩 [N*m]
+    vmc->Ft = vmc->Tp_out * 1000.0f / vmc->Lt; // 实际切向力 [N]
     VMC_force_polar_to_cart(&vmc->fk_s.fk.B, force_N, vmc->Tp_out,
                             &vmc->Fx, &vmc->Fy);
     fivebar_force(j, vmc->Fx, vmc->Fy,
-                   &vmc->fk_s.tau_a, &vmc->fk_s.tau_b);// 用可行力重算关节力矩 [N*mm]
+                   &vmc->fk_s.tau_a, &vmc->fk_s.tau_b); // 可行关节力矩 [N*m]
 }
 

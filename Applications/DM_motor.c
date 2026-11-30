@@ -136,7 +136,7 @@ void DM_UnpackFb(const uint8_t data[8], DM_state *fb)
 
     fb->position = uint_to_float((int)fb->pos_raw, DM_POS_MIN, DM_POS_MAX, 16);
     fb->velocity = uint_to_float((int)fb->vel_raw, DM_VEL_MIN, DM_VEL_MAX, 12);
-    fb->torque   = uint_to_float((int)fb->tor_raw, DM_TOR_MIN, DM_TOR_MAX, 12);
+    fb->torque   = uint_to_float((int)fb->tor_raw, DM_T_MAP_MIN, DM_T_MAP_MAX, 12);
 	
 	if(fb->position < 0)
 	{
@@ -239,14 +239,15 @@ void DM_MITCtrl(DM_Motor *m, float pos, float vel, float kp, float kd, float t_f
     if (kp > DM_KP_MAX) kp = DM_KP_MAX;
     if (kd < DM_KD_MIN) kd = DM_KD_MIN;
     if (kd > DM_KD_MAX) kd = DM_KD_MAX;
-    if (t_ff > DM_TOR_MAX) t_ff = DM_TOR_MAX;
-    if (t_ff < DM_TOR_MIN) t_ff = DM_TOR_MIN;
+    // 扭矩命令上限; 当前四台髋电机均使用 kp=kd=0 的力矩模式
+    if (t_ff >  DM_T_LIMIT) t_ff =  DM_T_LIMIT;
+    if (t_ff < -DM_T_LIMIT) t_ff = -DM_T_LIMIT;
 	
     m->cmd.p_des = float_to_uint(pos, DM_POS_MIN, DM_POS_MAX, 16);
     m->cmd.v_des = float_to_uint(vel, DM_VEL_MIN, DM_VEL_MAX, 12);
     m->cmd.kp = float_to_uint(kp, DM_KP_MIN, DM_KP_MAX, 12);
     m->cmd.kd = float_to_uint(kd, DM_KD_MIN, DM_KD_MAX, 12);
-    m->cmd.t_ff = float_to_uint(t_ff, DM_TOR_MIN, DM_TOR_MAX, 12);
+    m->cmd.t_ff = float_to_uint(t_ff, DM_T_MAP_MIN, DM_T_MAP_MAX, 12);
 }
 // 停转：位置、速度、前馈力矩置零，增益清零
 void DM_CtrlStop(DM_Motor *m)
@@ -255,5 +256,5 @@ void DM_CtrlStop(DM_Motor *m)
     m->cmd.v_des = float_to_uint(0.0f, DM_VEL_MIN, DM_VEL_MAX, 12);
     m->cmd.kp = 0;
     m->cmd.kd = 0;
-    m->cmd.t_ff = float_to_uint(0.0f, DM_TOR_MIN, DM_TOR_MAX, 12);
+    m->cmd.t_ff = float_to_uint(0.0f, DM_T_MAP_MIN, DM_T_MAP_MAX, 12);
 }

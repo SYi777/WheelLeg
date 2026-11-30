@@ -15,9 +15,8 @@
 
 #include "struct_typedef.h"
 #include "fdcan.h"
-#include <string.h>
 
-#define CTRL_ID 		0x200	// 力矩控制帧 ID
+#define CTRL_ID 		0x200	// 转矩电流控制帧 ID
 #define CAN_3508_ML_ID  0x201	// 左轮反馈报文 ID
 #define CAN_3508_MR_ID  0x202	// 右轮反馈报文 ID
 
@@ -59,6 +58,7 @@ typedef struct
 } wheel_drive_diag_t;
 extern volatile wheel_drive_diag_t wheel_drive_diag;
 
-void WheelTorque_Send(FDCAN_HandleTypeDef *hfdcan, float T_left, float T_right);
+// 两轮转矩电流 [A]; 驱动层限制 ±20 A 并对右轮取反
+void WheelCurrent_Send(FDCAN_HandleTypeDef *hfdcan, float I_left_A, float I_right_A);
 
 #endif

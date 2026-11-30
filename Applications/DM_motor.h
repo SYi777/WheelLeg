@@ -1,4 +1,4 @@
-﻿/**
+/**
 *@file DM_motor.h
 *@brief 达妙 DM-J8009P-2EC 电机驱动
 *@Author SYi777
@@ -39,13 +39,14 @@
 
 #define DM_ENCODER_BITS 14
 #define DM_ENCODER_RESOLUTION (1 << DM_ENCODER_BITS) // 编码器分辨率 16384
-// MIT 控制量范围
+
 #define DM_POS_MIN (-3.1415926f)
 #define DM_POS_MAX (3.1415926f)
 #define DM_VEL_MIN (-45.0f)
 #define DM_VEL_MAX (45.0f)
-#define DM_TOR_MIN (-54.0f)
-#define DM_TOR_MAX (54.0f)
+#define DM_T_MAP_MIN (-54.0f)
+#define DM_T_MAP_MAX (54.0f)
+#define DM_T_LIMIT 40.0f // 扭矩命令上限 [N*m]
 #define DM_KP_MIN	0.0f
 #define DM_KP_MAX	500.0f
 #define DM_KD_MIN	0.0f

@@ -10,15 +10,45 @@
 *遥控离线或非 CommonCar 模式时总闸断开, 全部零扭矩。
 **/
 #include "Leg_Tasks.h"
-// 速度限幅
+#include "Remote_control.h"
+#include "8009_CtrlApplications.h"
+#include "DM_motor.h"
+#include "VMC.h"
+#include "3508_CtrlApplications.h"
+#include "balance.h"
+#include "slip_detect.h"
+#include "INS_task.h"
+#include "RobotState.h"
+#include "forward_solution.h"
+#include "cmsis_os2.h"
+#include "FreeRTOS.h"
+#include "task.h"
+#include "dwt.h"
+#include <math.h>
+
+// 遥控目标限制
 #define MOVE_V_MAX          0.15f   // m/s
 #define MOVE_A_MAX          0.30f   // m/s^2
 #define TURN_W_MAX          0.35f   // rad/s
 #define TURN_A_MAX          0.80f   // rad/s^2
-// 转向参数
-#define YAW_KP              0.40f   // N*m/rad，初次试验值
+#define RC_DEADZONE          10.0f   // 摇杆中位死区
+
+// 轮轴力矩估算与转向、差速限制
+#define WHEEL_TORQUE_PER_AMP 0.30f   // M3508 标称转矩常数 [N*m/A], 待实测校准
+#define WHEEL_CTRL_T_LIMIT_NM 3.0f   // 轮轴连续额定力矩对应的控制请求 [N*m]
+#define YAW_KP              0.40f   // N*m/rad
 #define YAW_KD              0.30f   // N*m/(rad/s)
-#define YAW_T_LIMIT         3.00f   // N*m，转向占用的单侧轮力矩
+#define YAW_T_LIMIT         3.00f   // 单侧转向轮力矩 [N*m]
+#define WHEEL_DIFF_KD       1.0f    // 差速阻尼 [N*m/(m/s)]
+#define WHEEL_DIFF_LIMIT_NM 3.0f    // 差速轮力矩 [N*m]
+
+// 横滚轴力 [N]、防劈叉虚拟髋力矩 [N*m]
+#define ROLL_KP             30.0f
+#define ROLL_KD             10.0f
+#define ROLL_MAX_OUT        5.0f
+#define ANTI_SPLIT_KP       15.0f   // N*m/rad
+#define ANTI_SPLIT_KD       1.0f    // N*m/(rad/s)
+#define ANTI_SPLIT_MAX      5.0f    // N*m
 
 typedef struct {
     float x;       // 目标位移 [m]
@@ -26,8 +56,16 @@ typedef struct {
     float yaw;     // 目标航向 [rad]
     float w;       // 目标偏航角速度 [rad/s]
 } motion_ctrl_t;
-
+// 本质为打给lqr状态空间的期望控制量，做加减速平滑就对输入的这个控制量做分步
 static motion_ctrl_t motion_ctrl;
+
+// 本文件内部控制函数
+static void GetMotionCtrl(const RC_ctrl_t *rc_p, float dt);
+static void checkLegEnable(unsigned first, const DM_state *a, const DM_state *b, uint32_t retry[2]);
+static int leg_safety_ok(const DM_Motor *m0, const DM_Motor *m1, const vmc_t *vmc);
+static uint8_t controlReady(void);
+static float Roll_Loop(float roll_set, float roll, float roll_gyro);
+static float AntiSplit_Loop(float theta_left, float theta_right);
 
 // 遥控器在线标志
 extern volatile uint8_t rc_online;
@@ -44,6 +82,7 @@ FKResult l;
  * @param fb0 第一关节反馈快照
  * @param fb1 第二关节反馈快照
  * @param ins 姿态快照
+ * @param dt  控制周期 [s]
  * @return 无
  */
 static void calcLeftControl(const DM_state *fb0, const DM_state *fb1, const INS_t *ins, float dt)
@@ -60,7 +99,7 @@ static void calcLeftControl(const DM_state *fb0, const DM_state *fb1, const INS_
 	}
 	else
 	{
-		GetMotionCtrl(get_remote_control_point(), dt);
+		GetMotionCtrl(rc_p, dt);
 	}
 
     float phi = LQR_PITCH_SIGN * ins->Pitch;
@@ -97,10 +136,10 @@ static void calcLeftControl(const DM_state *fb0, const DM_state *fb1, const INS_
 
 	float twl = bal_left.T + td + ty;
 	float twr = right_T    - td - ty;
-    if (twl >  LQR_T_LIMIT_NM) twl =  LQR_T_LIMIT_NM;
-    if (twl < -LQR_T_LIMIT_NM) twl = -LQR_T_LIMIT_NM;
-    if (twr >  LQR_T_LIMIT_NM) twr =  LQR_T_LIMIT_NM;
-    if (twr < -LQR_T_LIMIT_NM) twr = -LQR_T_LIMIT_NM;
+    if (twl >  WHEEL_CTRL_T_LIMIT_NM) twl =  WHEEL_CTRL_T_LIMIT_NM;
+    if (twl < -WHEEL_CTRL_T_LIMIT_NM) twl = -WHEEL_CTRL_T_LIMIT_NM;
+    if (twr >  WHEEL_CTRL_T_LIMIT_NM) twr =  WHEEL_CTRL_T_LIMIT_NM;
+    if (twr < -WHEEL_CTRL_T_LIMIT_NM) twr = -WHEEL_CTRL_T_LIMIT_NM;
 
     // ---- 左腿髋输出 ----
     float ta = 0.0f, tb = 0.0f;
@@ -110,10 +149,10 @@ static void calcLeftControl(const DM_state *fb0, const DM_state *fb1, const INS_
         vmc_left_s.F_roll 	=  roll_f;
         vmc_left_s.Tp  		=  bal_left.Tp - anti;
 
-		// vmc计算髋部输出				//注：可以检查输出是以极坐标还是直角坐标形式
+        // VMC 将腿轴力和虚拟髋力矩映射为关节力矩
         VMC_ForceCalc(&vmc_left_s, fb0->processed_pos, fb1->processed_pos, phi);
-        ta = vmc_left_s.fk_s.tau_a / 1000.0f;   // N·mm -> N·m
-        tb = vmc_left_s.fk_s.tau_b / 1000.0f;
+        ta = vmc_left_s.fk_s.tau_a; // 关节力矩 [N*m]
+        tb = vmc_left_s.fk_s.tau_b;
     }
     else
     {
@@ -121,18 +160,14 @@ static void calcLeftControl(const DM_state *fb0, const DM_state *fb1, const INS_
         VMC_Reset(&vmc_left_s);
     }
 
-    if (ta >  TORQUE_LIMIT) ta =  TORQUE_LIMIT;
-    if (ta < -TORQUE_LIMIT) ta = -TORQUE_LIMIT;
-    if (tb >  TORQUE_LIMIT) tb =  TORQUE_LIMIT;
-    if (tb < -TORQUE_LIMIT) tb = -TORQUE_LIMIT;
     Set_LeftOneTorqueMIT(&hfdcan1, &DM8009_Ctrl[0], ta);
     DM_SendCmd(&hfdcan1, &DM8009_Ctrl[0]);
     Set_LeftTwoTorqueMIT(&hfdcan1, &DM8009_Ctrl[1], tb);
     DM_SendCmd(&hfdcan1, &DM8009_Ctrl[1]);
 
     // ---- 轮毂输出 ----
-    if (leg_ctrl_ok) WheelTorque_Send(&hfdcan2, twl, twr);
-    else    WheelTorque_Send(&hfdcan2, 0.0f, 0.0f);
+    if (leg_ctrl_ok) WheelCurrent_Send(&hfdcan2, twl / WHEEL_TORQUE_PER_AMP, twr / WHEEL_TORQUE_PER_AMP);
+    else    WheelCurrent_Send(&hfdcan2, 0.0f, 0.0f);
 
 }
 
@@ -188,7 +223,6 @@ void LLeg_task(void *argument)
 		
 		l = fivebar_fk(fb0.processed_pos , fb1.processed_pos);
 		
-		//WheelTorque_Send(&hfdcan2, 5.0f, 5.0f);
 
         // 维持任务周期
         next_wake += period;
@@ -233,10 +267,10 @@ static void calcRightControl(const DM_state *fb0, const DM_state *fb1, const INS
         vmc_right_s.F_roll = -roll_f;
         vmc_right_s.Tp  =  next.Tp + anti;
 
-        // 力链: J^T F -> 关节力矩[N·mm] (出运动学后取反)
+        // 力链: 0.001*J^T F -> 关节力矩 [N*m], 右侧电机取反
         VMC_ForceCalc(&vmc_right_s, -fb0->processed_pos, -fb1->processed_pos, phi);
-        ta = -vmc_right_s.fk_s.tau_a / 1000.0f;
-        tb = -vmc_right_s.fk_s.tau_b / 1000.0f;
+        ta = -vmc_right_s.fk_s.tau_a; // 右侧电机符号反向, 力矩仍为 N*m
+        tb = -vmc_right_s.fk_s.tau_b;
     }
     else
     {
@@ -244,10 +278,6 @@ static void calcRightControl(const DM_state *fb0, const DM_state *fb1, const INS
         VMC_Reset(&vmc_right_s);
     }
 
-    if (ta >  TORQUE_LIMIT) ta =  TORQUE_LIMIT;
-    if (ta < -TORQUE_LIMIT) ta = -TORQUE_LIMIT;
-    if (tb >  TORQUE_LIMIT) tb =  TORQUE_LIMIT;
-    if (tb < -TORQUE_LIMIT) tb = -TORQUE_LIMIT;
     Set_RightOneTorqueMIT(&hfdcan1, &DM8009_Ctrl[2], ta);
     DM_SendCmd(&hfdcan1, &DM8009_Ctrl[2]);
     Set_RightTwoTorqueMIT(&hfdcan1, &DM8009_Ctrl[3], tb);
@@ -310,14 +340,24 @@ void RLeg_task(void *argument)
     }
 }
 
-// 获取移动操作指令
-void GetMotionCtrl(const RC_ctrl_t* rc_p, float dt)
+// 摇杆生成限速、限加速度目标, 再积分位置与航向
+static void GetMotionCtrl(const RC_ctrl_t *rc_p, float dt)
 {
-	motion_ctrl.v = 0.15 * rc_p->rc.ch[3] / 660.0f;
-	motion_ctrl.w = 0.35 * rc_p->rc.ch[2] / 660.0f;
-	
-	motion_ctrl.x 	+= motion_ctrl.v * dt;
-	motion_ctrl.yaw += motion_ctrl.w * dt;
+    float ch_v = (float)rc_p->rc.ch[3];
+    float ch_w = (float)rc_p->rc.ch[2];
+    if (fabsf(ch_v) < RC_DEADZONE) ch_v = 0.0f;
+    if (fabsf(ch_w) < RC_DEADZONE) ch_w = 0.0f;
+
+    float v_ref = fmaxf(-MOVE_V_MAX, fminf(MOVE_V_MAX, MOVE_V_MAX * ch_v / 660.0f));
+    float w_ref = fmaxf(-TURN_W_MAX, fminf(TURN_W_MAX, TURN_W_MAX * ch_w / 660.0f));
+    float dv = v_ref - motion_ctrl.v;
+    float dw = w_ref - motion_ctrl.w;
+    dv = fmaxf(-MOVE_A_MAX * dt, fminf(MOVE_A_MAX * dt, dv));
+    dw = fmaxf(-TURN_A_MAX * dt, fminf(TURN_A_MAX * dt, dw));
+    motion_ctrl.v += dv;
+    motion_ctrl.w += dw;
+    motion_ctrl.x += motion_ctrl.v * dt;
+    motion_ctrl.yaw += motion_ctrl.w * dt;
 }
 
 //未使能且无故障时，每 20 ms 补发使能；不自动清除故障
@@ -363,7 +403,7 @@ static uint8_t controlReady(void)
  * @param  roll_gyro  横滚角速度[rad/s]
  * @return 横滚力差[N], 已限幅
  */
-float Roll_Loop(float roll_set, float roll, float roll_gyro)
+static float Roll_Loop(float roll_set, float roll, float roll_gyro)
 {
     float out = ROLL_KP * (roll_set - roll) - ROLL_KD * roll_gyro;
     if (out >  ROLL_MAX_OUT) out =  ROLL_MAX_OUT;
@@ -375,9 +415,9 @@ float Roll_Loop(float roll_set, float roll, float roll_gyro)
  * @brief  防劈叉 P 环: 由左右腿相对机身角差计算修正力矩
  * @param  theta_left   左腿相对机身角[rad]
  * @param  theta_right  右腿相对机身角[rad]
- * @return 修正力矩[N·mm], 已限幅
+ * @return 修正力矩[N*m], 已限幅
  */
-float AntiSplit_Loop(float theta_left, float theta_right)
+static float AntiSplit_Loop(float theta_left, float theta_right)
 {
     float out = ANTI_SPLIT_KP * (theta_left - theta_right);
     if (out >  ANTI_SPLIT_MAX) out =  ANTI_SPLIT_MAX;

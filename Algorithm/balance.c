@@ -10,6 +10,11 @@
 #include "balance.h"
 #include <string.h>
 
+// 本模块控制参数
+#define THETA_E_RAD         0.0f      // 世界系平衡腿角 [rad]
+#define LQR_TP_LIMIT_NM     13.0f     // 虚拟髋力矩请求 [N*m]
+#define WHEEL_RPM_TO_M_S    0.000327f // 电机转子 RPM 到轮心速度 [m/s/RPM]
+
 // 单侧纵向 LQR 增益 K: 本腿角度 + 整车 x/v + 机身俯仰
 // Q=diag(10,1,50,10,800,1), R=diag(20,1); 模型输出 u=-K*e
 // 第一行为轮力矩, 第二行为髋力矩
@@ -57,7 +62,7 @@ static void gainAtLength(float Lt_mm, float gain[2][6])
 /**
  * @brief  电机转子 RPM 换算为轮心线速度
  * @param  rpm      电机转子转速 [RPM]
- * @param  rpm_sign 符号 (WHEEL_V_SIGN_L/R)
+ * @param  rpm_sign 轮速符号, 左轮 -1, 右轮 +1
  * @return 轮心线速度 [m/s]
  */
 float Balance_WheelVelocity(float rpm, float rpm_sign)
@@ -92,15 +97,15 @@ void Balance_StateUpdate(balance_t *bal, float theta_b, float dtheta_b, float ph
 
 /**
  * @brief  根据本腿角度、腿长和整车状态计算本腿 LQR 输出
- * @param  bal    本腿角度状态，接收 T [N*m]、Tp [N*mm]
+ * @param  bal    本腿角度状态，接收 T/Tp [N*m]
  * @param  Lt_mm  本腿实测腿长 [mm]
- * @param  x      整车位置 [m]
- * @param  v      整车速度 [m/s]
+ * @param  x_err  位置误差 x-x_ref [m]
+ * @param  v_err  速度误差 v-v_ref [m/s]
  * @param  phi    机身俯仰 [rad]
  * @param  dphi   机身俯仰角速度 [rad/s]
  * @return 无
  */
-void Balance_LQRCalc(balance_t *bal, float Lt_mm, float x, float v,
+void Balance_LQRCalc(balance_t *bal, float Lt_mm, float x_err, float v_err,
                      float phi, float dphi)
 {
     // LQR 状态顺序: theta, theta_dot, x, x_dot, phi, phi_dot
@@ -109,8 +114,8 @@ void Balance_LQRCalc(balance_t *bal, float Lt_mm, float x, float v,
     float err[6] = {
         bal->theta - THETA_E_RAD,
         bal->dtheta,
-        x,
-        v,
+        x_err,
+        v_err,
         phi,
         dphi,
     };
@@ -124,17 +129,13 @@ void Balance_LQRCalc(balance_t *bal, float Lt_mm, float x, float v,
         Tp -= gain[1][j] * err[j];
     }
 
-    // 模型输出 -> 驱动系符号换算 + 限幅
+    // 模型输出 -> 驱动系符号换算; 轮矩在双轮合成后统一限幅
     T *= LQR_WHEEL_SIGN;
     Tp *= LQR_TP_SIGN;
-    if (T >  LQR_T_LIMIT_NM) T =  LQR_T_LIMIT_NM;
-    if (T < -LQR_T_LIMIT_NM) T = -LQR_T_LIMIT_NM;
-
-    float Tpm = Tp * 1000.0f;
-    if (Tpm >  LQR_TP_LIMIT_NMM) Tpm =  LQR_TP_LIMIT_NMM;
-    if (Tpm < -LQR_TP_LIMIT_NMM) Tpm = -LQR_TP_LIMIT_NMM;
+    if (Tp >  LQR_TP_LIMIT_NM) Tp =  LQR_TP_LIMIT_NM;
+    if (Tp < -LQR_TP_LIMIT_NM) Tp = -LQR_TP_LIMIT_NM;
 
     bal->T = T;
-    bal->Tp = Tpm;
+    bal->Tp = Tp;
 }
 

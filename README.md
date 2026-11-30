@@ -28,7 +28,10 @@ WheelLeg/
 
 ## 关键约定(改代码前必读)
 
-- **单位**:运动学层 mm / N·mm;控制层 m / N·m,下发 DM 电机时 ÷1000
+- **单位**:FK/J 的长度用 mm，力用 N；LQR、VMC 虚拟髋力矩、FK 关节力矩及髋电机接口均用 N·m，C620 接口用转矩电流 A。`fivebar_force` 内以 `0.001·JᵀF` 将几何计算的 N·mm 换算为 N·m
+- **电机边界**: 髋部 VMC 控制上限 `VMC_T_LIMIT=20 N·m`，发送上限 `DM_T_LIMIT=40 N·m`；`DM_T_MAP_MIN/MAX=±54 N·m` 只用于协议编解码。轮矩请求在腿任务中限于 ±3 N·m，再按标称 0.3 N·m/A 估算 C620 转矩电流；驱动限制在 ±20 A。实际轮轴力矩尚未标定，不能把 CAN 电流或厂家表格中的电调输入电流直接当作实测扭矩。
+
+额定值来源：[M3508 官方手册](https://cdn-hz.robomaster.com/robomasters/public/document/RoboMaster%20M3508%20P19%20Brushless%20DC%20Gear%20Motor.pdf#page=12)、[C620 官方手册](https://cdn-hz.robomaster.com/robomasters/public/document/RoboMaster%20C620%20Brushless%20DC%20Motor%20Speed%20Controller%20V1.01.pdf#page=14)、[达妙 DM8009 产品资料](https://www.mdmbot.com/index.php?c=show&id=105)。
 - **坐标系**:从车辆左侧看，车头在画面左边。FK/VMC 的局部坐标以髋部等效基座 O 为原点，`+x` 朝车头（画面左）、`+y` 朝下，B 是轮心；腿轴沿局部 `+y` 时 `B=(0,+L_t)`，实际平衡角可以非零。动力学另用世界坐标 `+X` 朝车头、`+Z` 朝上，世界 `Z` 与 FK 的局部 `y` 不能直接混用。模型 θ 正=髋前移、φ 正=抬头、T 正=轮前滚、Tp 正=给机体抬头力矩
 - **编码**:当前自写控制源码与 .md 文件为 UTF-8
 - **符号链**曾做过实机检查；当前工作区与先前站稳时的源码版本不一致，不能直接沿用那次结论。改动任何 SIGN 宏前，应先核对当前烧录版本和反馈方向
@@ -51,8 +54,8 @@ WheelLeg/
 
 ```
 编码器 → 等效五连杆正解/J → 每腿 LQR(各自 θ，共用 x/v)输出 T/Tp
-       → 腿长力 + 髋力矩的极坐标力分解 → τ = JᵀF → DM8009
-       → 差速阻尼(Δv)叠加两轮 → 3508/C620
+       → 腿长力 + 髋力矩的极坐标力分解 → τ = 0.001·JᵀF [N·m] → DM8009
+       → 转向/差速叠加并限幅 → 电流换算 → 3508/C620
        → 横滚 ±ΔF、防劈叉 ±Tp 叠加
 ```
 

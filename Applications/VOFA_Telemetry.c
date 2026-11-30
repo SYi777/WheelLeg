@@ -181,7 +181,7 @@ void VOFA_TelemetryTick(const INS_t *ins)
     frame.ch[17] = vmc_right_s.F_out;
     for (uint32_t i = 0U; i < 4U; ++i) {
         frame.ch[18U + i] = uint_to_float((int)DM8009_Ctrl[i].cmd.t_ff,
-                                         DM_TOR_MIN, DM_TOR_MAX, 12);
+                                         DM_T_MAP_MIN, DM_T_MAP_MAX, 12);
         frame.ch[22U + i] = DM8009_Ctrl[i].fb.torque;
     }
     frame.ch[26] = (float)wheel_drive_diag.current_cmd_raw[0];
@@ -194,10 +194,10 @@ void VOFA_TelemetryTick(const INS_t *ins)
     frame.ch[33] = LQR_PITCH_SIGN * ins->Gyro[PITCH_GYRO_AXIS];
     frame.ch[34] = bal_left.theta;
     frame.ch[35] = bal_right.theta;
-    frame.ch[36] = vmc_left_s.Tp_out * 0.001f;
-    frame.ch[37] = bal_left.Tp * 0.001f;
-    frame.ch[38] = bal_right.Tp * 0.001f;
-    frame.ch[39] = vmc_right_s.Tp_out * 0.001f;
+    frame.ch[36] = vmc_left_s.Tp_out; // 虚拟髋力矩 [N*m]
+    frame.ch[37] = bal_left.Tp;
+    frame.ch[38] = bal_right.Tp;
+    frame.ch[39] = vmc_right_s.Tp_out;
     frame.ch[40] = slip_detect_diag.wheel_x_m;
     frame.ch[41] = slip_detect_diag.est_x_m;
     frame.ch[42] = slip_motion.x;
@@ -249,12 +249,12 @@ void VOFA_TelemetryTick(const INS_t *ins)
     frame.ch[23] = bal_right.T;
     frame.ch[24] = vmc_left_s.F_out;
     frame.ch[25] = vmc_right_s.F_out;
-    frame.ch[26] = vmc_left_s.Tp_out * 0.001f;
-    frame.ch[27] = vmc_right_s.Tp_out * 0.001f;
+    frame.ch[26] = vmc_left_s.Tp_out;
+    frame.ch[27] = vmc_right_s.Tp_out;
     frame.ch[28] = vmc_left_s.F_spring;
     frame.ch[29] = vmc_right_s.F_spring;
     frame.ch[30] = vmc_left_s.F_roll;
-    frame.ch[31] = (bal_left.Tp - vmc_left_s.Tp) * 0.001f;
+    frame.ch[31] = bal_left.Tp - vmc_left_s.Tp; // 防劈叉修正 [N*m]
     frame.ch[32] = (float)wheel_drive_diag.current_cmd_raw[0];
     frame.ch[33] = (float)wheel_drive_diag.current_cmd_raw[1];
     frame.ch[34] = (float)motor_measure_L.given_current;

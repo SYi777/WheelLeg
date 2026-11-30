@@ -98,8 +98,8 @@ static uint8_t measurementReady(const slip_sample_t *s)
  */
 static void updateFilter(const slip_sample_t *s, float dt)
 {
-    float vl = Balance_WheelVelocity(s->rpm_l, WHEEL_V_SIGN_L);
-    float vr = Balance_WheelVelocity(s->rpm_r, WHEEL_V_SIGN_R);
+    float vl = Balance_WheelVelocity(s->rpm_l, -1.0f); // 左轮反馈正转对应车后
+    float vr = Balance_WheelVelocity(s->rpm_r, +1.0f); // 右轮反馈正转对应车前
     float vw = 0.5f * (vl + vr);
     float ai = SLIP_IMU_SIGN * s->ins.MotionAccel_b[SLIP_IMU_AXIS];
     uint8_t ready = measurementReady(s);
@@ -176,8 +176,8 @@ static void updateFilter(const slip_sample_t *s, float dt)
  */
 static void publishMotion(const slip_sample_t *s)
 {
-    float vl = Balance_WheelVelocity(s->rpm_l, WHEEL_V_SIGN_L);
-    float vr = Balance_WheelVelocity(s->rpm_r, WHEEL_V_SIGN_R);
+    float vl = Balance_WheelVelocity(s->rpm_l, -1.0f); // 左轮取反, 车前为正
+    float vr = Balance_WheelVelocity(s->rpm_r, +1.0f); // 右轮保持原符号
 #if SLIP_USE_KF
     float x = slip_detect_diag.est_x_m;
     float v = slip_detect_diag.est_v_m_s;

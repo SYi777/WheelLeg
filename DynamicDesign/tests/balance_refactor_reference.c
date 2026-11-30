@@ -15,6 +15,12 @@
 #include "INS_task.h"
 #include <string.h>
 
+// 冻结旧实现时的局部参数, 不参与当前固件
+#define THETA_E_RAD         0.0f
+#define WHEEL_RPM_TO_M_S    0.000327f
+#define LQR_T_LIMIT_NM      10.0f
+#define LQR_TP_LIMIT_NM     13.0f
+
 // 单侧纵向 LQR 增益 K: 作用于对称状态 (平均腿角 + 共享 x/v)
 // Q=diag(10,1,50,10,800,1), R=diag(20,1); 模型输出 u=-K*e
 // 第一行为轮力矩, 第二行为髋力矩
@@ -28,7 +34,7 @@ static const float K[2][6] = {
 /**
  * @brief  电机转子 RPM 换算为轮心线速度
  * @param  rpm      电机转子转速 [RPM]
- * @param  rpm_sign 符号 (WHEEL_V_SIGN_L/R)
+ * @param  rpm_sign 符号, 左轮 -1, 右轮 +1
  * @return 轮心线速度 [m/s]
  */
 float Old_WheelVelocity(float rpm, float rpm_sign)
@@ -47,8 +53,8 @@ float Old_WheelVelocity(float rpm, float rpm_sign)
 void Old_SharedUpdate(legacy_shared_t *sh, float rpm_left, float rpm_right,
                           float dt)
 {
-    sh->vL = Old_WheelVelocity(rpm_left, WHEEL_V_SIGN_L);
-    sh->vR = Old_WheelVelocity(rpm_right, WHEEL_V_SIGN_R);
+    sh->vL = Old_WheelVelocity(rpm_left, -1.0f); // 左轮反馈转速取反
+    sh->vR = Old_WheelVelocity(rpm_right, +1.0f); // 右轮保持原符号
     sh->v = 0.5f * (sh->vL + sh->vR);
     /* x 为实测位移积分, 不钳位 (钳位会破坏 x_dot=v); 控制复位时原点清零 */
     sh->x += sh->v * dt;
@@ -110,10 +116,9 @@ void Old_Update(old_balance_t *bal, const legacy_shared_t *sh,
     if (wheel_torque_Nm >  LQR_T_LIMIT_NM) wheel_torque_Nm =  LQR_T_LIMIT_NM;
     if (wheel_torque_Nm < -LQR_T_LIMIT_NM) wheel_torque_Nm = -LQR_T_LIMIT_NM;
 
-    float hip_torque_Nmm = hip_torque_Nm * 1000.0f;
-    if (hip_torque_Nmm >  LQR_TP_LIMIT_NMM) hip_torque_Nmm =  LQR_TP_LIMIT_NMM;
-    if (hip_torque_Nmm < -LQR_TP_LIMIT_NMM) hip_torque_Nmm = -LQR_TP_LIMIT_NMM;
+    if (hip_torque_Nm >  LQR_TP_LIMIT_NM) hip_torque_Nm =  LQR_TP_LIMIT_NM;
+    if (hip_torque_Nm < -LQR_TP_LIMIT_NM) hip_torque_Nm = -LQR_TP_LIMIT_NM;
 
     bal->T = wheel_torque_Nm;
-    bal->Tp = hip_torque_Nmm;
+    bal->Tp = hip_torque_Nm;
 }
