@@ -1,52 +1,43 @@
 /**
 *@file Leg_Tasks.h
-*@brief ×óÓÒÍÈ¿ØÖÆÈÎÎñ¼°ºá¹ö¡¢·ÀÅü²æ½Ó¿Ú
+*@brief å·¦å³è…¿æ§åˆ¶ä»»åŠ¡åŠæ¨ªæ»šã€é˜²åŠˆå‰æ¥å£
 *@Author SYi777
 *@Email jyh1621839418@163.com
 *@Date 2026/9/30
 **/
 #ifndef __LEG_TASKS_H
 #define __LEG_TASKS_H
+#include "Remote_control.h"
 #include "8009_CtrlApplications.h"
 #include "DM_motor.h"
+#include "VMC.h"
+#include "3508_CtrlApplications.h"
+#include "balance.h"
+#include "slip_detect.h"
+#include "INS_task.h"
+#include "cmsis_os2.h"
+#include "FreeRTOS.h"
+#include "task.h"
+#include "dwt.h"
+#include "RobotState.h"
+#include "VOFA_Telemetry.h"
 #include "arm_math.h"
 #include "struct_typedef.h"
-#include "pid.h"
-
-#define M_PI 3.1415926f
-// °²È«½Ç¶ÈÇø¼ä[rad]
-#define MAX_DELTA (M_PI-0.2f)
-#define MIN_DELTA (M_PI/2-0.1f)
-// ½Ç¶È»· PID ³£Á¿
-#define PID_MAX_OUT 30.0f
-#define PID_MAX_IOUT 5.0f
-#define PID_P 25.0f
-#define PID_I 0.0f
-#define PID_D 10.0f
-// ×óÍÈ¿ØÖÆ½á¹¹Ìå: µç»ú½Ç¶È·´À¡¡¢Ä¿±ê½Ç¶ÈÓë½Ç¶È»· PID
-typedef struct
-{
-	// µç»ú½Ç¶È·´À¡Ö¸Õë, ³õÊ¼»¯Ê±°ó¶¨
-	const fp32 *AnglePoint;
-	
-	// µ±Ç°ÓëÄ¿±ê¾ø¶Ô½Ç¶È[rad]
-	fp32 Now_AbsoluteAngle;
-	fp32 Wanted_AbsoluteAngle;
-	
-	// ½Ç¶È»· PID
-	pid_type_def angle_pid;
-	
-	// Á¦¾ØÊä³ö[N¡¤m] Óëµôµç±êÖ¾
-	int16_t Torque_out;
-	uint8_t noPowerflag;
-}LeftLegCtrl_s;
 
 void LLeg_task(void *argument);
 void RLeg_task(void *argument);
-uint8_t Gap_check(LeftLegCtrl_s *c1,LeftLegCtrl_s *c2);
-void Left_leg_init(void);
-void Update_left_leg(LeftLegCtrl_s *c);
+extern volatile uint8_t leg_ctrl_ok;        // å·¦ä»»åŠ¡åˆ¤å®šï¼Œå·¦å³è…¿å…±ç”¨çš„æ§åˆ¶æ€»é—¸
+
+// æ£€æŸ¥ä½¿èƒ½å¹¶è¡¥å‘
+static void checkLegEnable(unsigned first, const DM_state *a, const DM_state *b, uint32_t retry[2]);
+// æ£€æŸ¥ç”µæœºåœ¨çº¿/ä½¿èƒ½/æ— æ•…éšœ/åé¦ˆ/è…¿æ­£è§£ä¸é›…å¯æ¯”æœ‰æ•ˆ
+static int leg_safety_ok(const DM_Motor *m0, const DM_Motor *m1, const vmc_t *vmc);
+// åŒè…¿å…±ç”¨çš„ç”µæœºã€è¿åŠ¨å­¦å’Œé¥æ§å™¨æ¡ä»¶
+static uint8_t controlReady(void);
+
 float Roll_Loop(float roll_set, float roll, float roll_gyro);
 float AntiSplit_Loop(float theta_rel_body_L_rad, float theta_rel_body_R_rad);
+
+void GetMotionCtrl(const RC_ctrl_t* rc_p, float dt);
 
 #endif

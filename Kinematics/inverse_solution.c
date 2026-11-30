@@ -1,11 +1,11 @@
-/**
+ï»¿/**
 *@file inverse_solution.c
-*@brief Æ½ÃæÎåÁ¬¸Ë»ú¹¹ÄæÔË¶¯Ñ§½âËã
+*@brief å¹³é¢äº”è¿æ†æœºæ„é€†è¿åŠ¨å­¦è§£ç®—
 *@Author SYi777
 *@Email jyh1621839418@163.com
 *@Date 2026-6-17
 *
-*ÏÈÓÃÓàÏÒ¶¨ÀíÉú³ÉºòÑ¡½Ç, ÔÙ¾­Ïà¶Ô²à¡¢×°Åä²æ»ıÓëÕı½â±Õ»·ÈıÖØÉ¸Ñ¡¡£
+*å…ˆç”¨ä½™å¼¦å®šç†ç”Ÿæˆå€™é€‰è§’, å†ç»ç›¸å¯¹ä¾§ã€è£…é…å‰ç§¯ä¸æ­£è§£é—­ç¯ä¸‰é‡ç­›é€‰ã€‚
 **/
 
 #include <math.h>
@@ -13,41 +13,41 @@
 #include <stdint.h>
 #include "inverse_solution.h"
 
-// ÅäÖÃÏî
+// é…ç½®é¡¹
 #define USE_ARM_DSP
 
-/* Äæ½â×¨ÓÃ¼¸ºÎÈİ²î[mm]
- * ÓëÕı½â EPS (=1e-6, ÓÃÓÚÆæÒìĞÔ/ÍË»¯¼ì²â) Ö°Ôğ·ÖÀë
- * ¼¸ºÎÆ¥Åä¸¡µãÎó²îÔ¼ 0.2mm, È¡ 0.5mm ×ã¹» */
+/* é€†è§£ä¸“ç”¨å‡ ä½•å®¹å·®[mm]
+ * ä¸æ­£è§£ EPS (=1e-6, ç”¨äºå¥‡å¼‚æ€§/é€€åŒ–æ£€æµ‹) èŒè´£åˆ†ç¦»
+ * å‡ ä½•åŒ¹é…æµ®ç‚¹è¯¯å·®çº¦ 0.2mm, å– 0.5mm è¶³å¤Ÿ */
 #define IK_POS_TOL  0.5f
 
 #ifdef USE_ARM_DSP
 # include "arm_math.h"
-// µ¥¾«¶ÈÕıÏÒ·â×°
+// å•ç²¾åº¦æ­£å¼¦å°è£…
 static float fsin(float x)  { return arm_sin_f32(x); }
-// µ¥¾«¶ÈÓàÏÒ·â×°
+// å•ç²¾åº¦ä½™å¼¦å°è£…
 static float fcos(float x)  { return arm_cos_f32(x); }
-// µ¥¾«¶È·´ÓàÏÒ·â×°
+// å•ç²¾åº¦åä½™å¼¦å°è£…
 static float facos(float x) { return acosf(x); }
 #else
-// µ¥¾«¶ÈÕıÏÒ·â×°
+// å•ç²¾åº¦æ­£å¼¦å°è£…
 static float fsin(float x)  { return sinf(x); }
-// µ¥¾«¶ÈÓàÏÒ·â×°
+// å•ç²¾åº¦ä½™å¼¦å°è£…
 static float fcos(float x)  { return cosf(x); }
-// µ¥¾«¶È·´ÓàÏÒ·â×°
+// å•ç²¾åº¦åä½™å¼¦å°è£…
 static float facos(float x) { return acosf(x); }
 #endif
 
-// µ¥¾«¶È·´ÕıÇĞ·â×°
+// å•ç²¾åº¦åæ­£åˆ‡å°è£…
 static float fatan2(float y, float x) { return atan2f(y, x); }
-// µ¥¾«¶ÈÆ½·½¸ù·â×°
+// å•ç²¾åº¦å¹³æ–¹æ ¹å°è£…
 static float fsqrt(float x)           { return sqrtf(x); }
-// µ¥¾«¶È¾ø¶ÔÖµ·â×°
+// å•ç²¾åº¦ç»å¯¹å€¼å°è£…
 static float fabsf_w(float x)         { return fabsf(x); }
 
-// ½Ç¶È¹éËã¹¤¾ß
+// è§’åº¦å½’ç®—å·¥å…·
 
-// ½Ç¶È¹éËãµ½ [-pi, pi]
+// è§’åº¦å½’ç®—åˆ° [-pi, pi]
 static inline float wrap(float a) {
     const float two_pi = 6.283185307179586f;
     const float pi     = 3.141592653589793f;
@@ -57,16 +57,16 @@ static inline float wrap(float a) {
     return a;
 }
 
-// ½Ç¶È¹éËãµ½ [0, 2*pi)
+// è§’åº¦å½’ç®—åˆ° [0, 2*pi)
 static inline float wrap_pos(float a) {
     const float two_pi = 6.283185307179586f;
     a = fmodf(a, two_pi);
     return a < 0.0f ? a + two_pi : a;
 }
 
-// ÓàÏÒ¶¨Àí
+// ä½™å¼¦å®šç†
 
-// °´ÓàÏÒ¶¨ÀíÇóÈı½ÇĞÎ¼Ğ½Ç, ²¢¼ì²é¿É´ïĞÔ
+// æŒ‰ä½™å¼¦å®šç†æ±‚ä¸‰è§’å½¢å¤¹è§’, å¹¶æ£€æŸ¥å¯è¾¾æ€§
 static bool tri_angle(float a, float b, float c, float *phi) {
     float den = 2.0f * a * b;
     if (den < 1e-6f) return false;
@@ -80,18 +80,18 @@ static bool tri_angle(float a, float b, float c, float *phi) {
 }
 
 /**
- * @brief  ÓÉÄ¿±êÂÖĞÄÎ»ÖÃÇó´®ÁªÍÈµÈĞ§´«¶¯ÊäÈë½Ç
- * @param  xb  Ä¿±êÂÖĞÄ¾Ö²¿ X ×ø±ê[mm]
- * @param  yb  Ä¿±êÂÖĞÄ¾Ö²¿ Y ×ø±ê[mm]
- * @return IKResult ½âËã½á¹û, º¬ÊäÈë½Ç¡¢ÂÖĞÄ×ø±êÓë×´Ì¬Âë
+ * @brief  ç”±ç›®æ ‡è½®å¿ƒä½ç½®æ±‚ä¸²è”è…¿ç­‰æ•ˆä¼ åŠ¨è¾“å…¥è§’
+ * @param  xb  ç›®æ ‡è½®å¿ƒå±€éƒ¨ X åæ ‡[mm]
+ * @param  yb  ç›®æ ‡è½®å¿ƒå±€éƒ¨ Y åæ ‡[mm]
+ * @return IKResult è§£ç®—ç»“æœ, å«è¾“å…¥è§’ã€è½®å¿ƒåæ ‡ä¸çŠ¶æ€ç 
  *
- * ÓÃÈı½Ç OAB¡¢OCB µÄÓàÏÒ¶¨ÀíÉú³ÉºòÑ¡½Ç, ÔÙ°´Ïà¶Ô²à¡¢×°Åä²æ»ıÓëÕı½â±Õ»·É¸Ñ¡¡£
+ * ç”¨ä¸‰è§’ OABã€OCB çš„ä½™å¼¦å®šç†ç”Ÿæˆå€™é€‰è§’, å†æŒ‰ç›¸å¯¹ä¾§ã€è£…é…å‰ç§¯ä¸æ­£è§£é—­ç¯ç­›é€‰ã€‚
  */
 IKResult fivebar_ik(float xb, float yb) {
     IKResult ik = {IK_OK, 0.0f, 0.0f, {0.0f, 0.0f}, false};
     const float pi = 3.141592653589793f;
 
-    // ¼ÆËãÂÖĞÄ¼«×ø±ê: Rob[mm], psi[rad]
+    // è®¡ç®—è½®å¿ƒæåæ ‡: Rob[mm], psi[rad]
     float Rob = fsqrt(xb*xb + yb*yb);
     if (Rob < EPS) {
         ik.status = IK_ERROR_UNREACHABLE;
@@ -99,7 +99,7 @@ IKResult fivebar_ik(float xb, float yb) {
     }
     float psi = fatan2(yb, xb);
 
-    // ÓàÏÒ¶¨ÀíÇó phi1¡¢phi2[rad]
+    // ä½™å¼¦å®šç†æ±‚ phi1ã€phi2[rad]
     float phi1, phi2;
     if (!tri_angle(L1, Rob, L3, &phi1) ||
         !tri_angle(L2, Rob, L4, &phi2)) {
@@ -107,7 +107,7 @@ IKResult fivebar_ik(float xb, float yb) {
         return ik;
     }
 
-    // Éú³ÉÇı¶¯½ÇºòÑ¡½â[rad], na¡¢nb Îª¸÷½ÇºòÑ¡Êı
+    // ç”Ÿæˆé©±åŠ¨è§’å€™é€‰è§£[rad], naã€nb ä¸ºå„è§’å€™é€‰æ•°
     float a_left   = wrap_pos(psi + phi1);
     float a_right  = wrap_pos(psi - phi1);
     float b_left   = wrap_pos(psi + phi2);
@@ -116,7 +116,7 @@ IKResult fivebar_ik(float xb, float yb) {
     int na = (phi1 > EPS && phi1 < pi - EPS) ? 2 : 1;
     int nb = (phi2 > EPS && phi2 < pi - EPS) ? 2 : 1;
 
-    // Åä¶ÔºòÑ¡½â²¢ÒÀ´ÎÉ¸Ñ¡
+    // é…å¯¹å€™é€‰è§£å¹¶ä¾æ¬¡ç­›é€‰
     for (int ia = 0; ia < na; ia++) {
         float alpha = (ia == 0) ? a_left : a_right;
 
@@ -125,7 +125,7 @@ IKResult fivebar_ik(float xb, float yb) {
         float ax = L1 * fcos(alpha);
         float ay = L1 * fsin(alpha);
 
-        // Ô¤É¸: |AB| ¡Ö L3 (Èİ²î 0.5mm)
+        // é¢„ç­›: |AB| â‰ˆ L3 (å®¹å·® 0.5mm)
         float ab_len = fsqrt((xb-ax)*(xb-ax) + (yb-ay)*(yb-ay));
         if (fabsf_w(ab_len - L3) > IK_POS_TOL) continue;
 
@@ -134,22 +134,22 @@ IKResult fivebar_ik(float xb, float yb) {
 
             float db = wrap(beta - psi);
 
-            // ©¤©¤©¤ ÅĞ¾İ¢Ù: da¡¢db Í¬ºÅÔòÌÔÌ­ (Í¬²à) ©¤©¤©¤
+            // â”€â”€â”€ åˆ¤æ®â‘ : daã€db åŒå·åˆ™æ·˜æ±° (åŒä¾§) â”€â”€â”€
             if (da > EPS && db > EPS) continue;
             if (da < -EPS && db < -EPS) continue;
 
-            // Ö÷¶¯¸Ë²»ÖØµş: |beta-alpha| >= DELTA_MIN
+            // ä¸»åŠ¨æ†ä¸é‡å : |beta-alpha| >= DELTA_MIN
             float dab = wrap(beta - alpha);
             if (fabsf_w(dab) < DELTA_MIN) continue;
 
-            // Èı½Ç ABC ¿É´ï (Èİ²î 0.5mm)
+            // ä¸‰è§’ ABC å¯è¾¾ (å®¹å·® 0.5mm)
             float cx = L2 * fcos(beta);
             float cy = L2 * fsin(beta);
             float lac = fsqrt((cx-ax)*(cx-ax) + (cy-ay)*(cy-ay));
             float d34 = L3 > L4 ? L3 - L4 : L4 - L3;
             if (lac < d34 - IK_POS_TOL || lac > L3 + L4 + IK_POS_TOL) continue;
 
-            // ©¤©¤©¤ ÅĞ¾İ¢Ú: OA¡ÁOC ²æ³Ë·ûºÅÅĞ×°Åä ©¤©¤©¤
+            // â”€â”€â”€ åˆ¤æ®â‘¡: OAÃ—OC å‰ä¹˜ç¬¦å·åˆ¤è£…é… â”€â”€â”€
             float cross_oa_oc = ax * cy - ay * cx;
 
 #if ASSEMBLY_MODE == 0
@@ -158,7 +158,7 @@ IKResult fivebar_ik(float xb, float yb) {
             if (cross_oa_oc > -EPS) continue;
 #endif
 
-            // ©¤©¤©¤ ÅĞ¾İ¢Û: Õı½â±Õ»·ÑéÖ¤ ©¤©¤©¤
+            // â”€â”€â”€ åˆ¤æ®â‘¢: æ­£è§£é—­ç¯éªŒè¯ â”€â”€â”€
             FKResult fk = fivebar_fk(alpha, beta);
             if (fk.status != FK_OK) continue;
 
@@ -166,7 +166,7 @@ IKResult fivebar_ik(float xb, float yb) {
             float dy = fk.B.y - yb;
             if (dx*dx + dy*dy > IK_POS_TOL * IK_POS_TOL) continue;
 
-            // ©¤©¤©¤ Öâ²¿ÅĞ¶Ï: c_ab Óë c_ao ÒìºÅÔòÖâÏÂ´¹ ©¤©¤©¤
+            // â”€â”€â”€ è‚˜éƒ¨åˆ¤æ–­: c_ab ä¸ c_ao å¼‚å·åˆ™è‚˜ä¸‹å‚ â”€â”€â”€
             float c_ao = (cx-ax)*(-ay) - (cy-ay)*(-ax);
             float c_ab = (cx-ax)*(fk.B.y-ay) - (cy-ay)*(fk.B.x-ax);
             bool  ed   = (c_ab * c_ao < 0.0f);

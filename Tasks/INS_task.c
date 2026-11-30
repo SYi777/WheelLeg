@@ -1,4 +1,4 @@
-/**
+ï»¿/**
  ******************************************************************************
  * @file    ins_task.c
  * @author  Wang Hongxi
@@ -27,7 +27,7 @@ const float zb[3] = {0, 0, 1};
 
 uint32_t INS_DWT_Count = 0;
 static float dt = 0, t = 0;
-float RefTemp = 40;     //Ä¿±êÎÂ¶ÈÉèÖÃ£¬·ÀÖ¹ÎÂÆ¯
+float RefTemp = 40;     //ç›®æ ‡æ¸©åº¦è®¾ç½®ï¼Œé˜²æ­¢æ¸©æ¼‚
 
 static void IMU_Param_Correction(IMU_Param_t *param, float gyro[3], float accel[3]);
 
@@ -58,7 +58,7 @@ void INS_Task(void)
     t += dt;
 
     /* === INS update === */
-    BMI088_Read(&BMI088);   // ¹Ù·½½Ì³ÌÖĞ¸ø³öµÄBMI088Çı¶¯
+    BMI088_Read(&BMI088);   // å®˜æ–¹æ•™ç¨‹ä¸­ç»™å‡ºçš„BMI088é©±åŠ¨
 
     INS.Accel[X] = BMI088.Accel[X];
     INS.Accel[Y] = BMI088.Accel[Y];
@@ -67,14 +67,14 @@ void INS_Task(void)
     INS.Gyro[Y]  = BMI088.Gyro[Y];
     INS.Gyro[Z]  = BMI088.Gyro[Z];
 
-    // demo function,ÓÃÓÚĞŞÕı°²×°Îó²î,¿ÉÒÔ²»¹Ü,±¾demoÔİÊ±Ã»ÓÃ
+    // demo function,ç”¨äºä¿®æ­£å®‰è£…è¯¯å·®,å¯ä»¥ä¸ç®¡,æœ¬demoæš‚æ—¶æ²¡ç”¨
     IMU_Param_Correction(&IMU_Param, INS.Gyro, INS.Accel);
 
-    // ¼ÆËãÖØÁ¦¼ÓËÙ¶ÈÊ¸Á¿ºÍbÏµµÄXYÁ½ÖáµÄ¼Ğ½Ç,¿ÉÓÃ×÷¹¦ÄÜÀ©Õ¹,±¾demoÔİÊ±Ã»ÓÃ
+    // è®¡ç®—é‡åŠ›åŠ é€Ÿåº¦çŸ¢é‡å’Œbç³»çš„XYä¸¤è½´çš„å¤¹è§’,å¯ç”¨ä½œåŠŸèƒ½æ‰©å±•,æœ¬demoæš‚æ—¶æ²¡ç”¨
     INS.atanxz = -atan2f(INS.Accel[X], INS.Accel[Z]) * 180 / PI;
     INS.atanyz =  atan2f(INS.Accel[Y], INS.Accel[Z]) * 180 / PI;
 
-    // ºËĞÄº¯Êı,EKF¸üĞÂËÄÔªÊı
+    // æ ¸å¿ƒå‡½æ•°,EKFæ›´æ–°å››å…ƒæ•°
     IMU_QuaternionEKF_Update(
         INS.Gyro[X], INS.Gyro[Y], INS.Gyro[Z],
         INS.Accel[X], INS.Accel[Y], INS.Accel[Z],
@@ -83,12 +83,12 @@ void INS_Task(void)
 
     memcpy(INS.q, QEKF_INS.q, sizeof(QEKF_INS.q));
 
-    // »úÌåÏµ»ùÏòÁ¿×ª»»µ½µ¼º½×ø±êÏµ£¬±¾ÀıÑ¡È¡¹ßĞÔÏµÎªµ¼º½Ïµ
+    // æœºä½“ç³»åŸºå‘é‡è½¬æ¢åˆ°å¯¼èˆªåæ ‡ç³»ï¼Œæœ¬ä¾‹é€‰å–æƒ¯æ€§ç³»ä¸ºå¯¼èˆªç³»
     BodyFrameToEarthFrame(xb, INS.xn, INS.q);
     BodyFrameToEarthFrame(yb, INS.yn, INS.q);
     BodyFrameToEarthFrame(zb, INS.zn, INS.q);
 
-    // ½«ÖØÁ¦´Óµ¼º½×ø±êÏµn×ª»»µ½»úÌåÏµb,Ëæºó¸ù¾İ¼ÓËÙ¶È¼ÆÊı¾İ¼ÆËãÔË¶¯¼ÓËÙ¶È
+    // å°†é‡åŠ›ä»å¯¼èˆªåæ ‡ç³»nè½¬æ¢åˆ°æœºä½“ç³»b,éšåæ ¹æ®åŠ é€Ÿåº¦è®¡æ•°æ®è®¡ç®—è¿åŠ¨åŠ é€Ÿåº¦
     float gravity_b[3];
     EarthFrameToBodyFrame(gravity, gravity_b, INS.q);
 
@@ -101,7 +101,7 @@ void INS_Task(void)
 
     BodyFrameToEarthFrame(INS.MotionAccel_b, INS.MotionAccel_n, INS.q);
 
-    // »ñÈ¡×îÖÕÊı¾İ
+    // è·å–æœ€ç»ˆæ•°æ®
     INS.Yaw            = QEKF_INS.Yaw / 360 * 2 * PI;
     INS.Pitch          = QEKF_INS.Pitch / 360 * 2 * PI;
     INS.Roll           = QEKF_INS.Roll / 360 * 2 * PI;
@@ -154,12 +154,12 @@ void EarthFrameToBodyFrame(const float *vecEF, float *vecBF, float *q)
 }
 
 /**
- * @brief reserved.ÓÃÓÚĞŞÕıIMU°²×°Îó²îÓë±ê¶ÈÒòÊıÎó²î,¼´ÍÓÂİÒÇÖáºÍÔÆÌ¨ÖáµÄ°²×°Æ«ÒÆ
+ * @brief reserved.ç”¨äºä¿®æ­£IMUå®‰è£…è¯¯å·®ä¸æ ‡åº¦å› æ•°è¯¯å·®,å³é™€èºä»ªè½´å’Œäº‘å°è½´çš„å®‰è£…åç§»
  *
  *
- * @param param IMU²ÎÊı
- * @param gyro  ½ÇËÙ¶È
- * @param accel ¼ÓËÙ¶È
+ * @param param IMUå‚æ•°
+ * @param gyro  è§’é€Ÿåº¦
+ * @param accel åŠ é€Ÿåº¦
  */
 static void IMU_Param_Correction(IMU_Param_t *param, float gyro[3], float accel[3])
 {
@@ -224,7 +224,7 @@ static void IMU_Param_Correction(IMU_Param_t *param, float gyro[3], float accel[
 }
 
 /**
- * @brief ÎÂ¶È¿ØÖÆ
+ * @brief æ¸©åº¦æ§åˆ¶
  * 
  */
 void IMU_Temperature_Ctrl(void)

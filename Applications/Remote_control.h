@@ -1,11 +1,11 @@
-/**
+ï»¿/**
 *@file Remote_control.h
-*@brief Ò£¿ØÆ÷ SBUS Êı¾İ½á¹¹¡¢Ğ­Òé³£Á¿Óë½Ó¿ÚÉùÃ÷
+*@brief é¥æ§å™¨ SBUS æ•°æ®ç»“æ„ã€åè®®å¸¸é‡ä¸æ¥å£å£°æ˜
 *@Author SYi777
 *@Email jyh1621839418@163.com
 *@Date
 *
-*½ÓÊÕ½âÎöÓëµôÏß¼ì²âÊµÏÖÔÚ Remote_control.c¡£
+*æ¥æ”¶è§£æä¸æ‰çº¿æ£€æµ‹å®ç°åœ¨ Remote_control.cã€‚
 **/
 #ifndef REMOTE_CONTROL_H
 #define REMOTE_CONTROL_H
@@ -15,22 +15,22 @@
 extern UART_HandleTypeDef huart5;
 extern DMA_HandleTypeDef hdma_uart5_rx;
 
-#define SBUS_RX_BUF_NUM 36u	// SBUS Ë«»º³å½ÓÊÕÇø´óĞ¡[×Ö½Ú]
-#define RC_FRAME_LENGTH 18u	// µ¥Ö¡³¤¶È[×Ö½Ú]
-#define RC_CHANNAL_ERROR_VALUE 700 // Í¨µÀ´íÎóÅĞ¶¨ãĞÖµ
+#define SBUS_RX_BUF_NUM 36u	// SBUS åŒç¼“å†²æ¥æ”¶åŒºå¤§å°[å­—èŠ‚]
+#define RC_FRAME_LENGTH 18u	// å•å¸§é•¿åº¦[å­—èŠ‚]
+#define RC_CHANNAL_ERROR_VALUE 700 // é€šé“é”™è¯¯åˆ¤å®šé˜ˆå€¼
 
 #define RC_CH_VALUE_MIN         ((uint16_t)364)
 #define RC_CH_VALUE_OFFSET      ((uint16_t)1024)
 #define RC_CH_VALUE_MAX         ((uint16_t)1684)
 
-// ²¦¸Ë¶¨Òå
+// æ‹¨æ†å®šä¹‰
 #define RC_SW_UP                ((uint16_t)1)
 #define RC_SW_MID               ((uint16_t)3)
 #define RC_SW_DOWN              ((uint16_t)2)
 #define switch_is_down(s)       (s == RC_SW_DOWN)
 #define switch_is_mid(s)        (s == RC_SW_MID)
 #define switch_is_up(s)         (s == RC_SW_UP)
-// ¼üÅÌ°´¼üÎ»¶¨Òå
+// é”®ç›˜æŒ‰é”®ä½å®šä¹‰
 #define KEY_PRESSED_OFFSET_W            ((uint16_t)1 << 0)
 #define KEY_PRESSED_OFFSET_S            ((uint16_t)1 << 1)
 #define KEY_PRESSED_OFFSET_A            ((uint16_t)1 << 2)
@@ -47,7 +47,7 @@ extern DMA_HandleTypeDef hdma_uart5_rx;
 #define KEY_PRESSED_OFFSET_C            ((uint16_t)1 << 13)
 #define KEY_PRESSED_OFFSET_V            ((uint16_t)1 << 14)
 #define KEY_PRESSED_OFFSET_B            ((uint16_t)1 << 15)
-// Êı¾İ½á¹¹
+// æ•°æ®ç»“æ„
 typedef __packed struct
 {
         __packed struct
@@ -69,44 +69,44 @@ typedef __packed struct
         } key;
 
 } RC_ctrl_t;
-// È«¾Ö±äÁ¿ÉùÃ÷
+// å…¨å±€å˜é‡å£°æ˜
 extern RC_ctrl_t remote_ctrl;
 extern UART_HandleTypeDef huart5;
 extern DMA_HandleTypeDef hdma_uart5_rx;
-// º¯ÊıÉùÃ÷
+// å‡½æ•°å£°æ˜
 /**
- * @brief  »ñÈ¡Ò£¿ØÆ÷Êı¾İÖ¸Õë
- * @return Ö¸ÏòÈ«¾ÖÒ£¿ØÆ÷Êı¾İ½á¹¹µÄ³£Á¿Ö¸Õë
+ * @brief  è·å–é¥æ§å™¨æ•°æ®æŒ‡é’ˆ
+ * @return æŒ‡å‘å…¨å±€é¥æ§å™¨æ•°æ®ç»“æ„çš„å¸¸é‡æŒ‡é’ˆ
  */
 const RC_ctrl_t *get_remote_control_point(void);
 /**
- * @brief  ÅĞ¶ÏÒ£¿ØÆ÷Êı¾İÊÇ·ñÒì³£
- * @return 0 Êı¾İÕı³££»1 Êı¾İÒì³££¬ËùÓĞ¿ØÖÆÁ¿ÒÑÇåÁã
+ * @brief  åˆ¤æ–­é¥æ§å™¨æ•°æ®æ˜¯å¦å¼‚å¸¸
+ * @return 0 æ•°æ®æ­£å¸¸ï¼›1 æ•°æ®å¼‚å¸¸ï¼Œæ‰€æœ‰æ§åˆ¶é‡å·²æ¸…é›¶
  *
- * Í¨µÀ¾ø¶ÔÖµ³¬¹ı RC_CHANNAL_ERROR_VALUE »ò²¦¸ËÖµÎª 0 Ê±ÅĞÎªÒì³££¬
- * Òì³£Ê±²¦¸ËÖÃÎª RC_SW_DOWN¡£
+ * é€šé“ç»å¯¹å€¼è¶…è¿‡ RC_CHANNAL_ERROR_VALUE æˆ–æ‹¨æ†å€¼ä¸º 0 æ—¶åˆ¤ä¸ºå¼‚å¸¸ï¼Œ
+ * å¼‚å¸¸æ—¶æ‹¨æ†ç½®ä¸º RC_SW_DOWNã€‚
  */
 uint8_t RC_data_is_error(void);
 /**
- * @brief  Ò£¿ØÆ÷Êı¾İÒì³£Ê±ÖØÆô½ÓÊÕ
- * @return ÎŞ
+ * @brief  é¥æ§å™¨æ•°æ®å¼‚å¸¸æ—¶é‡å¯æ¥æ”¶
+ * @return æ— 
  *
- * µ÷ÓÃ RC_restart ÖØÆô UART5 DMA Ë«»º³å½ÓÊÕ¡£
+ * è°ƒç”¨ RC_restart é‡å¯ UART5 DMA åŒç¼“å†²æ¥æ”¶ã€‚
  */
 void slove_data_error(void);
 /**
- * @brief  Ò£¿ØÆ÷Ä£¿éµ×²ã³õÊ¼»¯
- * @return ÎŞ
+ * @brief  é¥æ§å™¨æ¨¡å—åº•å±‚åˆå§‹åŒ–
+ * @return æ— 
  *
- * ÅäÖÃ UART5 DMA Ë«»º³å½ÓÊÕ£¬»º³åÇøÎª SBUS_MultiRx_Buf¡£
+ * é…ç½® UART5 DMA åŒç¼“å†²æ¥æ”¶ï¼Œç¼“å†²åŒºä¸º SBUS_MultiRx_Bufã€‚
  */
 void RemoteContrlInit(void);
 /**
- * @brief  Ò£¿ØÆ÷µôÏß¼ì²â£¬Ğè 1kHz ÖÜÆÚµ÷ÓÃ
- * @return ÎŞ
+ * @brief  é¥æ§å™¨æ‰çº¿æ£€æµ‹ï¼Œéœ€ 1kHz å‘¨æœŸè°ƒç”¨
+ * @return æ— 
  *
- * flag ÓÉ½ÓÊÕÖĞ¶ÏÖÃ 1£»Á¬ĞøÔ¼ 100 ms Î´ÊÕµ½ SBUS Ö¡Ê±½« rc_online ÖÃ 0£¬
- * »Ö¸´ÊÕÖ¡ºó×Ô¶¯ÖÃ 1¡£
+ * flag ç”±æ¥æ”¶ä¸­æ–­ç½® 1ï¼›è¿ç»­çº¦ 100 ms æœªæ”¶åˆ° SBUS å¸§æ—¶å°† rc_online ç½® 0ï¼Œ
+ * æ¢å¤æ”¶å¸§åè‡ªåŠ¨ç½® 1ã€‚
  */
 void RC_OnlineCheck(void);
 

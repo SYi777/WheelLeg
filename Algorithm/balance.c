@@ -1,27 +1,26 @@
-/**
+ï»¿/**
 *@file balance.c
-*@brief ¶Ô³Æ LQR Æ½ºâ×´Ì¬¸üÐÂÓëÁ¦¾Ø¼ÆËã
+*@brief å•è…¿ LQR å¹³è¡¡çŠ¶æ€æ›´æ–°ä¸ŽåŠ›çŸ©è®¡ç®—
 *@Author SYi777
 *@Email jyh1621839418@163.com
 *@Date 2026/10/11
 *
-*×óÍÈÈÎÎñÏÈ¸üÐÂ¹²Ïí x/v ÓëÆ½¾ùÍÈ½Ç, ÔÙµ÷ Balance_LQRCalc Ëã LQR
-*Îó²îÏòÁ¿¶ÔË«ÍÈÏàÍ¬, ¹ÊË«ÍÈ÷ÅÁ¦¾ØÍ¬Öµ¡¢ÂÖÁ¦¾ØÍ¬Öµ(²îËÙ×èÄáÔÚÈÎÎñ²ãµþ¼Ó)
+*å·¦å³è…¿ä½¿ç”¨å„è‡ªçš„è…¿è§’å’Œè…¿é•¿ï¼›æ•´è½¦ x/v ç”± slip_detect æä¾›ã€‚
 **/
 #include "balance.h"
 #include <string.h>
 
-// µ¥²à×ÝÏò LQR ÔöÒæ K: ×÷ÓÃÓÚ¶Ô³Æ×´Ì¬ (Æ½¾ùÍÈ½Ç + ¹²Ïí x/v)
-// Q=diag(10,1,50,10,800,1), R=diag(20,1); Ä£ÐÍÊä³ö u=-K*e
-// µÚÒ»ÐÐÎªÂÖÁ¦¾Ø, µÚ¶þÐÐÎª÷ÅÁ¦¾Ø
-// 153 mm ÑØÓÃÔ­ÓÐ¹Ì¶¨ K£¬ÆäËûÍÈ³¤Ö»¼ÆËãÔöÁ¿¡£
-// ÄâºÏ·¶Î§ 150~220 mm£»½ö¸Ä±ä Lt£¬L¡¢y¡¢Ip ÔÝ±£³Ö²»±ä¡£
+// å•ä¾§çºµå‘ LQR å¢žç›Š K: æœ¬è…¿è§’åº¦ + æ•´è½¦ x/v + æœºèº«ä¿¯ä»°
+// Q=diag(10,1,50,10,800,1), R=diag(20,1); æ¨¡åž‹è¾“å‡º u=-K*e
+// ç¬¬ä¸€è¡Œä¸ºè½®åŠ›çŸ©, ç¬¬äºŒè¡Œä¸ºé«‹åŠ›çŸ©
+// 153 mm æ²¿ç”¨åŽŸæœ‰å›ºå®š Kï¼Œå…¶ä»–è…¿é•¿åªè®¡ç®—å¢žé‡ã€‚
+// æ‹ŸåˆèŒƒå›´ 150~220 mmï¼›ä»…æ”¹å˜ Ltï¼ŒLã€yã€Ip æš‚ä¿æŒä¸å˜ã€‚
 static const float K_153[2][6] = {
     {-8.60197f, -1.19550f, -1.38274f, -1.70608f,  5.21923f, 0.91107f},
     {13.54527f,  2.08208f,  3.42935f,  3.90445f, 24.80724f, 2.06992f}
 };
 // K(s) = K_153 + C1*(s-s0) + C2*(s^2-s0^2) + C3*(s^3-s0^3).
-// µÚÒ»ÐÐÎªÄ£ÐÍÂÖÁ¦¾Ø T£¬µÚ¶þÐÐÎªÄ£ÐÍ÷ÅÁ¦¾Ø Tp£»ÁÐ°´Áù¸ö LQR ×´Ì¬ÅÅÁÐ¡£
+// ç¬¬ä¸€è¡Œä¸ºæ¨¡åž‹è½®åŠ›çŸ© Tï¼Œç¬¬äºŒè¡Œä¸ºæ¨¡åž‹é«‹åŠ›çŸ© Tpï¼›åˆ—æŒ‰å…­ä¸ª LQR çŠ¶æ€æŽ’åˆ—ã€‚
 static const float K_C[3][2][6] = {
     {
         {-0.488049398f, -0.044427405f, -0.009324498f,  0.001730705f, -0.286988637f, -0.057403374f},
@@ -37,12 +36,12 @@ static const float K_C[3][2][6] = {
     }
 };
 
-// ¸ù¾ÝÊµ²âÆ½¾ùÍÈ³¤¼ÆËã K£¬³¬³öÄâºÏ·¶Î§Ê±Ê¹ÓÃ±ß½çÖµ¡£
+// æ ¹æ®æœ¬è…¿å®žæµ‹è…¿é•¿è®¡ç®— Kï¼Œè¶…å‡ºæ‹ŸåˆèŒƒå›´æ—¶ä½¿ç”¨è¾¹ç•Œå€¼ã€‚
 static void gainAtLength(float Lt_mm, float gain[2][6])
 {
     const float s0 = (153.0f - 185.0f) / 35.0f;
     float s = (Lt_mm - 185.0f) / 35.0f;
-    if (s != s) s = s0; // ÔË¶¯Ñ§³¤¶ÈÎÞÐ§Ê±ÍË»ØÔ­ÓÐ 153 mm ÔöÒæ¡£
+    if (s != s) s = s0; // è¿åŠ¨å­¦é•¿åº¦æ— æ•ˆæ—¶é€€å›žåŽŸæœ‰ 153 mm å¢žç›Šã€‚
     if (s < -1.0f) s = -1.0f;
     if (s >  1.0f) s =  1.0f;
     const float ds1 = s - s0;
@@ -56,10 +55,10 @@ static void gainAtLength(float Lt_mm, float gain[2][6])
 
 
 /**
- * @brief  µç»ú×ª×Ó RPM »»ËãÎªÂÖÐÄÏßËÙ¶È
- * @param  rpm      µç»ú×ª×Ó×ªËÙ [RPM]
- * @param  rpm_sign ·ûºÅ (WHEEL_V_SIGN_L/R)
- * @return ÂÖÐÄÏßËÙ¶È [m/s]
+ * @brief  ç”µæœºè½¬å­ RPM æ¢ç®—ä¸ºè½®å¿ƒçº¿é€Ÿåº¦
+ * @param  rpm      ç”µæœºè½¬å­è½¬é€Ÿ [RPM]
+ * @param  rpm_sign ç¬¦å· (WHEEL_V_SIGN_L/R)
+ * @return è½®å¿ƒçº¿é€Ÿåº¦ [m/s]
  */
 float Balance_WheelVelocity(float rpm, float rpm_sign)
 {
@@ -67,26 +66,9 @@ float Balance_WheelVelocity(float rpm, float rpm_sign)
 }
 
 /**
- * @brief  ¸üÐÂÕû³µ¹²ÏíÂÖËÙÓëÎ»ÒÆ (×óÍÈÈÎÎñ¶ÀÕ¼µ÷ÓÃ)
- * @param  sh        ¹²Ïí×´Ì¬
- * @param  rpm_left  ×óÂÖ×ªËÙ [RPM]
- * @param  rpm_right ÓÒÂÖ×ªËÙ [RPM]
- * @param  dt        ¿ØÖÆÖÜÆÚ [s]
- * @return ÎÞ
- */
-void Balance_SharedUpdate(balance_shared_t *sh, float rpm_left, float rpm_right, float dt)
-{
-    sh->vL = Balance_WheelVelocity(rpm_left, WHEEL_V_SIGN_L);
-    sh->vR = Balance_WheelVelocity(rpm_right, WHEEL_V_SIGN_R);
-    sh->v = 0.5f * (sh->vL + sh->vR);
-    /* x ÎªÊµ²âÎ»ÒÆ»ý·Ö, ²»Ç¯Î» (Ç¯Î»»áÆÆ»µ x_dot=v); ¿ØÖÆ¸´Î»Ê±Ô­µãÇåÁã */
-    sh->x += sh->v * dt;
-}
-
-/**
- * @brief  ¸´Î»µ¥ÍÈÆ½ºâ×´Ì¬
- * @param  bal  µ¥ÍÈ×´Ì¬
- * @return ÎÞ
+ * @brief  å¤ä½å•è…¿å¹³è¡¡çŠ¶æ€
+ * @param  bal  å•è…¿çŠ¶æ€
+ * @return æ— 
  */
 void Balance_Reset(balance_t *bal)
 {
@@ -94,64 +76,46 @@ void Balance_Reset(balance_t *bal)
 }
 
 /**
- * @brief ¸üÐÂµ¥ÍÈ¶¯Á¦Ñ§×´Ì¬£¬×óÓÒÍÈÊ¹ÓÃÍ¬Ò»½Ó¿Ú
- * @param bal µ¥ÍÈ×´Ì¬
- * @param sh ¹²ÏíÂÖÐÄÎ»ÒÆºÍËÙ¶È [m, m/s]
- * @param theta_b »úÌåÏµÍÈ½Ç [rad]£¬µÈÓÚ theta+phi
- * @param dtheta_b »úÌåÏµÍÈ½ÇËÙ¶È [rad/s]
- * @param phi Ä£ÐÍ»úÌå¸©Ñö [rad]£¬ÓÉÈÎÎñ²ãÍê³É IMU ·ûºÅ»»Ëã
- * @param dphi Ä£ÐÍ»úÌå½ÇËÙ¶È [rad/s]
- * @return ÎÞ
+ * @brief  å°†å•è…¿æœºä½“ç³»è…¿è§’æ¢ç®—ä¸ºåŠ¨åŠ›å­¦ä¸–ç•Œç³»è…¿è§’
+ * @param  bal       æœ¬è…¿è§’åº¦çŠ¶æ€
+ * @param  theta_b   æœºä½“ç³»è…¿è§’ [rad]
+ * @param  dtheta_b  æœºä½“ç³»è…¿è§’é€Ÿåº¦ [rad/s]
+ * @param  phi       æœºèº«ä¿¯ä»° [rad]
+ * @param  dphi      æœºèº«ä¿¯ä»°è§’é€Ÿåº¦ [rad/s]
+ * @return æ— 
  */
-void Balance_StateUpdate(balance_t *bal, const balance_shared_t *sh, float theta_b, float dtheta_b, float phi, float dphi)
+void Balance_StateUpdate(balance_t *bal, float theta_b, float dtheta_b, float phi, float dphi)
 {
-    // ×ËÌ¬Óë±¾ÍÈÊÀ½çÏµÍÈ½Ç (»úÌåÏµÍÈ½Ç - »úÉí¸©Ñö)
-    bal->phi = phi;
-    bal->dphi = dphi;
-    bal->theta = LQR_LEG_SIGN * theta_b - bal->phi;
-    bal->dtheta = LQR_LEG_SIGN * dtheta_b - bal->dphi;
-
-    // ¹²ÏíÎ»ÒÆÓëËÙ¶È
-    bal->x = sh->x;
-    bal->v = sh->v;
-
+    bal->theta = LQR_LEG_SIGN * theta_b - phi;
+    bal->dtheta = LQR_LEG_SIGN * dtheta_b - dphi;
 }
 
 /**
- * @brief Ë«ÍÈ×´Ì¬È¡Æ½¾ù£¬×óÍÈÈÎÎñµ÷ÓÃÒ»´Î
- * @param sh ¹²Ïí¶¯Á¦Ñ§×´Ì¬£¬x/v ÓÉÂÖËÙ»ý·Ö½Ó¿ÚÎ¬»¤
- * @param left ×óÍÈ¶¯Á¦Ñ§×´Ì¬
- * @param right ÓÒÍÈ¶¯Á¦Ñ§×´Ì¬
- * @return ÎÞ
+ * @brief  æ ¹æ®æœ¬è…¿è§’åº¦ã€è…¿é•¿å’Œæ•´è½¦çŠ¶æ€è®¡ç®—æœ¬è…¿ LQR è¾“å‡º
+ * @param  bal    æœ¬è…¿è§’åº¦çŠ¶æ€ï¼ŒæŽ¥æ”¶ T [N*m]ã€Tp [N*mm]
+ * @param  Lt_mm  æœ¬è…¿å®žæµ‹è…¿é•¿ [mm]
+ * @param  x      æ•´è½¦ä½ç½® [m]
+ * @param  v      æ•´è½¦é€Ÿåº¦ [m/s]
+ * @param  phi    æœºèº«ä¿¯ä»° [rad]
+ * @param  dphi   æœºèº«ä¿¯ä»°è§’é€Ÿåº¦ [rad/s]
+ * @return æ— 
  */
-void Balance_MeanUpdate(balance_shared_t *sh, const balance_t *left, const balance_t *right)
+void Balance_LQRCalc(balance_t *bal, float Lt_mm, float x, float v,
+                     float phi, float dphi)
 {
-    sh->theta = 0.5f * (left->theta + right->theta);
-    sh->dtheta = 0.5f * (left->dtheta + right->dtheta);
-}
-
-/**
- * @brief ¸ù¾Ý¹²Ïí×´Ì¬¼ÆËãÒ»´Î¶Ô³Æ LQR Êä³ö
- * @param bal Ìá¹©»úÌå¸©Ñö£¬½ÓÊÕ T [N*m]¡¢Tp [N*mm]
- * @param sh ¹²Ïí¶¯Á¦Ñ§×´Ì¬
- * @param Lt_mm ×óÓÒÍÈÊµ²âÆ½¾ù³¤¶È [mm]
- * @return ÎÞ
- */
-void Balance_LQRCalc(balance_t *bal, const balance_shared_t *sh, float Lt_mm)
-{
-    // LQR ×´Ì¬Ë³Ðò: theta, theta_dot, x, x_dot, phi, phi_dot
+    // LQR çŠ¶æ€é¡ºåº: theta, theta_dot, x, x_dot, phi, phi_dot
     float gain[2][6];
     gainAtLength(Lt_mm, gain);
     float err[6] = {
-        sh->theta - THETA_E_RAD,
-        sh->dtheta,
-        sh->x,
-        sh->v,
-        bal->phi,
-        bal->dphi,
+        bal->theta - THETA_E_RAD,
+        bal->dtheta,
+        x,
+        v,
+        phi,
+        dphi,
     };
 
-    // µÚÒ»ÐÐÂÖÁ¦¾Ø, µÚ¶þÐÐ÷ÅÁ¦¾Ø, µ¥Î»¾ùÎª N*m
+    // ç¬¬ä¸€è¡Œè½®åŠ›çŸ©, ç¬¬äºŒè¡Œé«‹åŠ›çŸ©, å•ä½å‡ä¸º N*m
     float T = 0.0f;
     float Tp = 0.0f;
     for (int j = 0; j < 6; j++)
@@ -160,7 +124,7 @@ void Balance_LQRCalc(balance_t *bal, const balance_shared_t *sh, float Lt_mm)
         Tp -= gain[1][j] * err[j];
     }
 
-    // Ä£ÐÍÊä³ö -> Çý¶¯Ïµ·ûºÅ»»Ëã + ÏÞ·ù
+    // æ¨¡åž‹è¾“å‡º -> é©±åŠ¨ç³»ç¬¦å·æ¢ç®— + é™å¹…
     T *= LQR_WHEEL_SIGN;
     Tp *= LQR_TP_SIGN;
     if (T >  LQR_T_LIMIT_NM) T =  LQR_T_LIMIT_NM;

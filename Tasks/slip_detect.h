@@ -3,6 +3,17 @@
 
 #include <stdint.h>
 
+// 0: 双轮平均速度积分; 1: KF 融合速度积分 (IMU 前向轴标定后再启用)
+#define SLIP_USE_KF 0U
+
+// 整车前向运动状态, SlipDetect_task 唯一更新, 左右腿使用同一份 x/v
+typedef struct {
+    float x;                // 相对最近一次复位的前向位移 [m]
+    float v;                // 前向速度 [m/s]
+    float vL, vR;           // 左右轮换算速度 [m/s]
+    uint32_t tick_ms;       // 最近一次更新时刻 [ms]
+} slip_motion_t;
+
 // 诊断状态；只用于观察，不参与电机控制
 typedef enum {
     SLIP_UNKNOWN = 0,   // 测量条件不足，暂不判定
@@ -26,6 +37,9 @@ typedef struct {
 } slip_detect_diag_t;
 
 extern volatile slip_detect_diag_t slip_detect_diag; // 任务写入，调试器/VOFA 读取
+extern volatile slip_motion_t slip_motion;           // 对外运动状态, Keil Watch 可直接查看
+
+void SlipDetect_ResetOrigin(void);
 void SlipDetect_task(void *argument);
 
 #endif

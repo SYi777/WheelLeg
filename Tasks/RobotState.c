@@ -1,11 +1,11 @@
-/**
+ï»¿/**
 *@file RobotState.c
-*@brief ÂÖÍÈÕû³µ×´Ì¬»ú
+*@brief è½®è…¿æ•´è½¦çŠ¶æ€æœº
 *@Author SYi777
 *@Email jyh1621839418@163.com
 *@Date 2026-10-14
 *
-*°´Ò£¿ØÆ÷²¦¸Ë»ò¼üÅÌ°´¼üÇĞ»»Õû³µÄ£Ê½; Ò£¿ØÆ÷ÀëÏßÊ±Ç¿ÖÆÎŞÁ¦Ä£Ê½¡£
+*æŒ‰é¥æ§å™¨æ‹¨æ†æˆ–é”®ç›˜æŒ‰é”®åˆ‡æ¢æ•´è½¦æ¨¡å¼; é¥æ§å™¨ç¦»çº¿æ—¶å¼ºåˆ¶æ— åŠ›æ¨¡å¼ã€‚
 **/
 #include "cmsis_os.h"
 #include "RobotState.h"
@@ -13,31 +13,31 @@
 
 #define RC_ROBOT_MODE_CHANNEL 0
 
-static uint8_t RobotAuto=0;     								// ×Ô¶¯/ÊÖ¶¯Ãé×¼±êÖ¾: ÊÖ¶¯ 0, ×Ô¶¯ 1, µ±Ç°Î´Ê¹ÓÃ
-static uint8_t CtrlMode=0;     									// ¿ØÖÆÀ´Ô´: Ò£¿Ø 0, ¼üÊó 1
-static const RC_ctrl_t *rc_p;									// Ò£¿ØÆ÷Êı¾İÖ¸Õë
-static enum RobotState_e robotState=RobotState_e_Powerless;  	// µ±Ç°Õû³µÄ£Ê½, ³õÊ¼ÎªÎŞÁ¦
+static uint8_t RobotAuto=0;     								// è‡ªåŠ¨/æ‰‹åŠ¨ç„å‡†æ ‡å¿—: æ‰‹åŠ¨ 0, è‡ªåŠ¨ 1, å½“å‰æœªä½¿ç”¨
+static uint8_t CtrlMode=0;     									// æ§åˆ¶æ¥æº: é¥æ§ 0, é”®é¼  1
+static const RC_ctrl_t *rc_p;									// é¥æ§å™¨æ•°æ®æŒ‡é’ˆ
+static enum RobotState_e robotState=RobotState_e_Powerless;  	// å½“å‰æ•´è½¦æ¨¡å¼, åˆå§‹ä¸ºæ— åŠ›
 
-extern volatile uint8_t rc_online; 			// Ò£¿ØÆ÷ÔÚÏß±êÖ¾: 0 ÀëÏß, 1 ÔÚÏß
-extern volatile uint8_t flag;      			// ÖĞ¶ÏÄÚ²¿±êÖ¾Î»
-extern volatile uint32_t error_count;		// Î´ÊÕµ½Ò£¿ØÖ¡¼ÆÊı: Ã¿ 1 ms ¼Ó 1, ´ï 100 ÅĞÀëÏß
+extern volatile uint8_t rc_online; 			// é¥æ§å™¨åœ¨çº¿æ ‡å¿—: 0 ç¦»çº¿, 1 åœ¨çº¿
+extern volatile uint8_t flag;      			// ä¸­æ–­å†…éƒ¨æ ‡å¿—ä½
+extern volatile uint32_t error_count;		// æœªæ”¶åˆ°é¥æ§å¸§è®¡æ•°: æ¯ 1 ms åŠ  1, è¾¾ 100 åˆ¤ç¦»çº¿
 /**
- * @brief  Õû³µ×´Ì¬»úÈÎÎñ, °´²Ù×÷À´Ô´ÇĞ»»Õû³µÄ£Ê½
- * @param  argument  Î´Ê¹ÓÃµÄ RTOS ÈÎÎñ²ÎÊı
- * @return ÎŞ
+ * @brief  æ•´è½¦çŠ¶æ€æœºä»»åŠ¡, æŒ‰æ“ä½œæ¥æºåˆ‡æ¢æ•´è½¦æ¨¡å¼
+ * @param  argument  æœªä½¿ç”¨çš„ RTOS ä»»åŠ¡å‚æ•°
+ * @return æ— 
  *
- * Ã¿ 1 ms Ö´ĞĞÒ»´Î: ÏÈÅĞ¶ÏÒ£¿Ø/¼üÊóÀ´Ô´, ÔÙ¼ì²éÒ£¿ØÆ÷ÔÚÏß×´Ì¬;
- * ÀëÏßÇ¿ÖÆÎŞÁ¦Ä£Ê½, ÔÚÏßºó°´²¦¸Ë»ò°´¼üÇĞ»»Ä£Ê½¡£
+ * æ¯ 1 ms æ‰§è¡Œä¸€æ¬¡: å…ˆåˆ¤æ–­é¥æ§/é”®é¼ æ¥æº, å†æ£€æŸ¥é¥æ§å™¨åœ¨çº¿çŠ¶æ€;
+ * ç¦»çº¿å¼ºåˆ¶æ— åŠ›æ¨¡å¼, åœ¨çº¿åæŒ‰æ‹¨æ†æˆ–æŒ‰é”®åˆ‡æ¢æ¨¡å¼ã€‚
  */
 void RobotTotalState_Task(void *argument)
 {
-	// ³õÊ¼»¯Ò£¿ØÆ÷Êı¾İÖ¸Õë
+	// åˆå§‹åŒ–é¥æ§å™¨æ•°æ®æŒ‡é’ˆ
     rc_p=get_remote_control_point();
 	
 	while(1)
 	{
-		// ÅĞ¶Ï¿ØÖÆÀ´Ô´: ²¦¸ËÓĞÊäÈëÔòÇĞ»ØÒ£¿Ø
-		// ¼üÅÌ/Êó±êÈÎÒâ°´¼ü°´ÏÂºóÇĞ»»µ½¼üÊó¿ØÖÆ
+		// åˆ¤æ–­æ§åˆ¶æ¥æº: æ‹¨æ†æœ‰è¾“å…¥åˆ™åˆ‡å›é¥æ§
+		// é”®ç›˜/é¼ æ ‡ä»»æ„æŒ‰é”®æŒ‰ä¸‹ååˆ‡æ¢åˆ°é”®é¼ æ§åˆ¶
 		if(rc_p->rc.ch[4] != 0 || rc_p->rc.ch[0] != 0 || rc_p->rc.ch[2] != 0)
 		{
 			CtrlMode = 0;
@@ -48,8 +48,9 @@ void RobotTotalState_Task(void *argument)
 		}
 		
 		
-		// ¼üÊó²Ù×÷Í¬Ñù¾­Ò£¿ØÆ÷Á´Â··¢ËÍ
-		// Ò£¿ØÆ÷ÔÚÏß×´Ì¬ÓÉ×óÍÈÈÎÎñ RC_OnlineCheck() ¸üĞÂ, ÕâÀïÖ»¶Á
+		// é”®é¼ æ“ä½œåŒæ ·ç»é¥æ§å™¨é“¾è·¯å‘é€
+		// æ›´æ–°é¥æ§å™¨çŠ¶æ€
+		RC_OnlineCheck();
 		
 		if(rc_online == 0)
 		{
@@ -58,8 +59,8 @@ void RobotTotalState_Task(void *argument)
 			continue;
 		}
 		
-		// °´¿ØÖÆÀ´Ô´·Ö±ğ´¦ÀíÄ£Ê½ÇĞ»»
-		if(CtrlMode==0)// Ò£¿Ø²¦¸Ë
+		// æŒ‰æ§åˆ¶æ¥æºåˆ†åˆ«å¤„ç†æ¨¡å¼åˆ‡æ¢
+		if(CtrlMode==0)// é¥æ§æ‹¨æ†
         {
             if(switch_is_mid(rc_p->rc.s[RC_ROBOT_MODE_CHANNEL]))
             {
@@ -67,25 +68,25 @@ void RobotTotalState_Task(void *argument)
             }
             else if(switch_is_down(rc_p->rc.s[RC_ROBOT_MODE_CHANNEL]))
             {
-                robotState=RobotState_e_Spinner;// ²¦¸ËÏòÏÂ: Ğ¡ÍÓÂİ
+                robotState=RobotState_e_Spinner;// æ‹¨æ†å‘ä¸‹: å°é™€èº
             }
             else if(switch_is_up(rc_p->rc.s[RC_ROBOT_MODE_CHANNEL]))
             {
-                robotState=RobotState_e_CommonCar;// ²¦¸ËÏòÉÏ: µ×ÅÌ²»¶¯
+                robotState=RobotState_e_CommonCar;// æ‹¨æ†å‘ä¸Š: åº•ç›˜ä¸åŠ¨
             }
         }
-		else// ¼üÊó
+		else// é”®é¼ 
 		{
-			if(rc_p->key.v & KEY_PRESSED_OFFSET_G)   // G ¼ü: µ×ÅÌ¸úËæÔÆÌ¨
+			if(rc_p->key.v & KEY_PRESSED_OFFSET_G)   // G é”®: åº•ç›˜è·Ÿéšäº‘å°
 			{
 				robotState=RobotState_e_GimbalCar;
 			}
 			
-			if(rc_p->key.v & KEY_PRESSED_OFFSET_CTRL)   // Ctrl ¼ü: Ğ¡ÍÓÂİ
+			if(rc_p->key.v & KEY_PRESSED_OFFSET_CTRL)   // Ctrl é”®: å°é™€èº
 			{
 				robotState=RobotState_e_Spinner;
 			}
-			if(rc_p->key.v & KEY_PRESSED_OFFSET_C)		// C ¼ü: µ×ÅÌ²»¶¯
+			if(rc_p->key.v & KEY_PRESSED_OFFSET_C)		// C é”®: åº•ç›˜ä¸åŠ¨
 			{
 				robotState=RobotState_e_CommonCar;
 			}
@@ -97,9 +98,9 @@ void RobotTotalState_Task(void *argument)
 	}
 }
 /**
- * @brief  »ñÈ¡µ±Ç°Õû³µÄ£Ê½
- * @param  ÎŞ
- * @return Ö¸Ïòµ±Ç°Ä£Ê½±äÁ¿µÄ³£Á¿Ö¸Õë
+ * @brief  è·å–å½“å‰æ•´è½¦æ¨¡å¼
+ * @param  æ— 
+ * @return æŒ‡å‘å½“å‰æ¨¡å¼å˜é‡çš„å¸¸é‡æŒ‡é’ˆ
  */
 const enum RobotState_e * getRobotPresentMode(void)
 {

@@ -101,4 +101,4 @@ def run(path):
 
 if __name__ == "__main__":
     run(sys.argv[1] if len(sys.argv) > 1 else
-        ROOT / "tmp" / "control_audit_build" / "control_pair_test.axf")
+        ROOT / "tmp" / "refactor_test" / "balance_refactor_test.axf")

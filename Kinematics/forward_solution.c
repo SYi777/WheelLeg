@@ -1,41 +1,41 @@
-/**
+ï»¿/**
 *@file forward_solution.c
-*@brief Æ½ÃæÎåÁ¬¸Ë»ú¹¹ÕıÔË¶¯Ñ§½âËã
+*@brief å¹³é¢äº”è¿æ†æœºæ„æ­£è¿åŠ¨å­¦è§£ç®—
 *@Author SYi777
 *@Email jyh1621839418@163.com
 *@Date 2026-6-17
 *
-*»ú¹¹ÍØÆË
+*æœºæ„æ‹“æ‰‘
 *
-*             O (¹Ì¶¨×ø±êÏµÔ­µã, »ù×ù)
+*             O (å›ºå®šåæ ‡ç³»åŸç‚¹, åŸºåº§)
 *            / \
-*          l1   l2      ¡û ÊäÈë¸Ë (Ö÷¶¯)
+*          l1   l2      â† è¾“å…¥æ† (ä¸»åŠ¨)
 *          /     \
-*         A       C     ¡û Ö÷¶¯¹Ø½Ú (A = ×óÇı¶¯, C = ÓÒÇı¶¯)
+*         A       C     â† ä¸»åŠ¨å…³èŠ‚ (A = å·¦é©±åŠ¨, C = å³é©±åŠ¨)
 *          \     /
-*          l3   l4      ¡û ´Ó¶¯¸Ë (±»¶¯)
+*          l3   l4      â† ä»åŠ¨æ† (è¢«åŠ¨)
 *            \ /
-*             B         ¡û Ä©¶ËÖ´ĞĞµã
+*             B         â† æœ«ç«¯æ‰§è¡Œç‚¹
 *
-*½Ç¶È¶¨Òå (ËùÓĞ½Ç¶ÈÒÔÄæÊ±ÕëÎªÕı, ²Î¿¼ÖáÎª +X)
+*è§’åº¦å®šä¹‰ (æ‰€æœ‰è§’åº¦ä»¥é€†æ—¶é’ˆä¸ºæ­£, å‚è€ƒè½´ä¸º +X)
 *
-*  alpha        : ÊäÈë¸Ë OA ×ª½Ç [rad], ´Ó +X ÖáÄæÊ±ÕëÁ¿ÖÁ OA
-*  beta         : ÊäÈë¸Ë OC ×ª½Ç [rad], ´Ó +X ÖáÄæÊ±ÕëÁ¿ÖÁ OC
-*  th1          : ´Ó¶¯¸Ë AB È«¾Ö¾ø¶Ô½Ç [rad], ´Ó +X ÖáÄæÊ±ÕëÁ¿ÖÁ AB, ·¶Î§ [0, 2*pi)
-*  th2          : ´Ó¶¯¸Ë CB È«¾Ö¾ø¶Ô½Ç [rad], ´Ó +X ÖáÄæÊ±ÕëÁ¿ÖÁ CB, ·¶Î§ [0, 2*pi)
-*  delta_input  : Ö÷¶¯¸Ë (Çú±ú OA Óë OC) Ïà¶Ô¼Ğ½Ç [rad], [0, pi]; 0=Á½Çú±úÍ¬Ïò(ÉìÍÈ¼«ÏŞ),
-*                 Ô½´óÇú±úÔ½ÕÅ¿ª¡¢ÍÈÔ½¶Ì; pi=Á½Çú±ú·´Ïò¹²Ïß(ÊÕÍÈ·­×ªËÀµã); ÓÃÓÚÖ÷¶¯²àÏŞÎ»
-*  delta_passive: ´Ó¶¯¸Ë (AB Óë CB) Ïà¶Ô¼Ğ½Ç [rad], [0, pi]; 0=Á½¸ËÆ½ĞĞ(ÉìÍÈ¼«ÏŞ),
-*                 Ô½´óÍÈÔ½¶Ì; pi=Á½¸Ë¹²Ïß·´Ïò(ÑÅ¿É±ÈÆæÒì, sin(th2-th1)=0); ÓÃÓÚ´Ó¶¯²à¸ÉÉæÅĞ¶Ï
+*  alpha        : è¾“å…¥æ† OA è½¬è§’ [rad], ä» +X è½´é€†æ—¶é’ˆé‡è‡³ OA
+*  beta         : è¾“å…¥æ† OC è½¬è§’ [rad], ä» +X è½´é€†æ—¶é’ˆé‡è‡³ OC
+*  th1          : ä»åŠ¨æ† AB å…¨å±€ç»å¯¹è§’ [rad], ä» +X è½´é€†æ—¶é’ˆé‡è‡³ AB, èŒƒå›´ [0, 2*pi)
+*  th2          : ä»åŠ¨æ† CB å…¨å±€ç»å¯¹è§’ [rad], ä» +X è½´é€†æ—¶é’ˆé‡è‡³ CB, èŒƒå›´ [0, 2*pi)
+*  delta_input  : ä¸»åŠ¨æ† (æ›²æŸ„ OA ä¸ OC) ç›¸å¯¹å¤¹è§’ [rad], [0, pi]; 0=ä¸¤æ›²æŸ„åŒå‘(ä¼¸è…¿æé™),
+*                 è¶Šå¤§æ›²æŸ„è¶Šå¼ å¼€ã€è…¿è¶ŠçŸ­; pi=ä¸¤æ›²æŸ„åå‘å…±çº¿(æ”¶è…¿ç¿»è½¬æ­»ç‚¹); ç”¨äºä¸»åŠ¨ä¾§é™ä½
+*  delta_passive: ä»åŠ¨æ† (AB ä¸ CB) ç›¸å¯¹å¤¹è§’ [rad], [0, pi]; 0=ä¸¤æ†å¹³è¡Œ(ä¼¸è…¿æé™),
+*                 è¶Šå¤§è…¿è¶ŠçŸ­; pi=ä¸¤æ†å…±çº¿åå‘(é›…å¯æ¯”å¥‡å¼‚, sin(th2-th1)=0); ç”¨äºä»åŠ¨ä¾§å¹²æ¶‰åˆ¤æ–­
 *
-*×ø±êÏµ: ´Ó³µÁ¾×ó²à¿´, ³µÍ·ÔÚ»­Ãæ×ó±ß; O=(0,0), +X ³¯³µÍ·(»­Ãæ×ó), +Y ³¯ÏÂ
+*åæ ‡ç³»: ä»è½¦è¾†å·¦ä¾§çœ‹, è½¦å¤´åœ¨ç”»é¢å·¦è¾¹; O=(0,0), +X æœè½¦å¤´(ç”»é¢å·¦), +Y æœä¸‹
 *
-*ÖØÒªËµÃ÷
-*  1. th1¡¢th2 ÊÇÈ«¾Ö¾ø¶Ô½Ç, ¿ÉÂäÔÚ [0, 2*pi) ÈÎÒâÏóÏŞ, ´óÓÚ pi ÊôÓÚÕı³£ÏÖÏó
-*  2. ÑÏ½û¶Ô¾ø¶Ô½ÇÖ±½Ó¼õ pi, »áµ¼ÖÂ¸Ë³¯Ïò·´Ïò¡¢Ä©¶Ë×ø±êÍêÈ«´íÎó
-*  3. ¸ÉÉæ/ÏŞÎ»ÅĞ¶Ï±ØĞëÊ¹ÓÃÏà¶Ô¼Ğ½Ç, ÓëÁ¬¸ËÕûÌå×ËÌ¬ÎŞ¹Ø
-*  4. ½âÑ¡ÔñÊ¹ÓÃ²æ»ıÅĞ¾İ (B Ïà¶Ô AC Á¬ÏßµÄÎ»ÖÃ), Óë¾ø¶Ô½Ç´óĞ¡ÎŞ¹Ø
-*  5. ²æ»ıÅĞ¾İÌìÈ»ÃâÒßÁ¬¸ËÕûÌå·­×ª 180¡ã µÄÓ°Ïì
+*é‡è¦è¯´æ˜
+*  1. th1ã€th2 æ˜¯å…¨å±€ç»å¯¹è§’, å¯è½åœ¨ [0, 2*pi) ä»»æ„è±¡é™, å¤§äº pi å±äºæ­£å¸¸ç°è±¡
+*  2. ä¸¥ç¦å¯¹ç»å¯¹è§’ç›´æ¥å‡ pi, ä¼šå¯¼è‡´æ†æœå‘åå‘ã€æœ«ç«¯åæ ‡å®Œå…¨é”™è¯¯
+*  3. å¹²æ¶‰/é™ä½åˆ¤æ–­å¿…é¡»ä½¿ç”¨ç›¸å¯¹å¤¹è§’, ä¸è¿æ†æ•´ä½“å§¿æ€æ— å…³
+*  4. è§£é€‰æ‹©ä½¿ç”¨å‰ç§¯åˆ¤æ® (B ç›¸å¯¹ AC è¿çº¿çš„ä½ç½®), ä¸ç»å¯¹è§’å¤§å°æ— å…³
+*  5. å‰ç§¯åˆ¤æ®å¤©ç„¶å…ç–«è¿æ†æ•´ä½“ç¿»è½¬ 180Â° çš„å½±å“
 **/
 
 #include <math.h>
@@ -43,31 +43,31 @@
 #include <stdint.h>
 #include "forward_solution.h"
 
-/* ===================== ÅäÖÃÏî ===================== */
-/* ÊÇ·ñÊ¹ÓÃ ARM DSP ¿â¼ÓËÙÈı½Çº¯Êı */
+/* ===================== é…ç½®é¡¹ ===================== */
+/* æ˜¯å¦ä½¿ç”¨ ARM DSP åº“åŠ é€Ÿä¸‰è§’å‡½æ•° */
 #define USE_ARM_DSP
 
 #ifdef USE_ARM_DSP
 # include "arm_math.h"
-// µ¥¾«¶ÈÕıÏÒº¯Êı·â×°
+// å•ç²¾åº¦æ­£å¼¦å‡½æ•°å°è£…
 static float fsin(float x)  { return arm_sin_f32(x); }
-// µ¥¾«¶ÈÓàÏÒº¯Êı·â×°
+// å•ç²¾åº¦ä½™å¼¦å‡½æ•°å°è£…
 static float fcos(float x)  { return arm_cos_f32(x); }
 #else
-// µ¥¾«¶ÈÕıÏÒº¯Êı·â×°
+// å•ç²¾åº¦æ­£å¼¦å‡½æ•°å°è£…
 static float fsin(float x)  { return sinf(x); }
-// µ¥¾«¶ÈÓàÏÒº¯Êı·â×°
+// å•ç²¾åº¦ä½™å¼¦å‡½æ•°å°è£…
 static float fcos(float x)  { return cosf(x); }
 #endif
 
-// µ¥¾«¶È·´ÕıÇĞº¯Êı·â×°
+// å•ç²¾åº¦åæ­£åˆ‡å‡½æ•°å°è£…
 static float fatan2(float y, float x) { return atan2f(y, x); }
-// µ¥¾«¶ÈÆ½·½¸ùº¯Êı·â×°
+// å•ç²¾åº¦å¹³æ–¹æ ¹å‡½æ•°å°è£…
 static float fsqrt(float x)           { return sqrtf(x); }
 
-/* ===================== ½Ç¶È¹éËã¹¤¾ß ===================== */
+/* ===================== è§’åº¦å½’ç®—å·¥å…· ===================== */
 
-// ½«½Ç¶È¹éËãµ½ [-pi, pi]
+// å°†è§’åº¦å½’ç®—åˆ° [-pi, pi]
 static inline float wrap(float a) {
     const float two_pi = 6.283185307179586f;
     const float pi     = 3.141592653589793f;
@@ -77,52 +77,52 @@ static inline float wrap(float a) {
     return a;
 }
 
-// ½«½Ç¶È¹éËãµ½ [0, 2*pi)
+// å°†è§’åº¦å½’ç®—åˆ° [0, 2*pi)
 static inline float wrap_pos(float a) {
     const float two_pi = 6.283185307179586f;
     a = fmodf(a, two_pi);
     return a < 0.0f ? a + two_pi : a;
 }
 
-// ¼ÆËãÁ½¸ËÔÚ [0, pi] ÄÚµÄÏà¶Ô¼Ğ½Ç
+// è®¡ç®—ä¸¤æ†åœ¨ [0, pi] å†…çš„ç›¸å¯¹å¤¹è§’
 static inline float relative_angle(float th_a, float th_b) {
     float d = fabsf(wrap(th_b - th_a));
     const float pi = 3.141592653589793f;
     return d > pi ? 2.0f * pi - d : d;
 }
 
-// ¼ÆËãÁ½ÊäÈë¸ËµÄÏà¶Ô¼Ğ½Ç
+// è®¡ç®—ä¸¤è¾“å…¥æ†çš„ç›¸å¯¹å¤¹è§’
 static inline float delta_input(float alpha, float beta) {
     return relative_angle(alpha, beta);
 }
 
 /**
- * @brief  ÓÉÁ½Çı¶¯½ÇÇóÂÖĞÄ B µÄÕıÔË¶¯Ñ§
- * @param  alpha  µÚ 1 ¸öÇı¶¯½Ç [rad]
- * @param  beta  µÚ 2 ¸öÇı¶¯½Ç [rad]
- * @return FKResult, º¬ A¡¢C¡¢B ×ø±ê [mm]¡¢th1/th2 [rad]¡¢delta ¼Ğ½Ç [rad] ¼°×´Ì¬Âë
+ * @brief  ç”±ä¸¤é©±åŠ¨è§’æ±‚è½®å¿ƒ B çš„æ­£è¿åŠ¨å­¦
+ * @param  alpha  ç¬¬ 1 ä¸ªé©±åŠ¨è§’ [rad]
+ * @param  beta  ç¬¬ 2 ä¸ªé©±åŠ¨è§’ [rad]
+ * @return FKResult, å« Aã€Cã€B åæ ‡ [mm]ã€th1/th2 [rad]ã€delta å¤¹è§’ [rad] åŠçŠ¶æ€ç 
  *
- * Áî dx=C.x-A.x¡¢dy=C.y-A.y; ÓÉ B=A+L3*(cos(th1),sin(th1))=C+L4*(cos(th2),sin(th2)) µÃ
- * L3*L3=(dx+L4*cos(th2))^2+(dy+L4*sin(th2))^2¡£
- * Éè a=2*L4*dx¡¢b=2*L4*dy¡¢c=L3*L3-L4*L4-dx*dx-dy*dy;
- * ÓÃ t=tan(th2/2) ½â (a+c)*t*t-2*b*t+(c-a)=0, ÔÙÓÉ²æ»ıÑ¡Ôñ×°Åä½â¡£
+ * ä»¤ dx=C.x-A.xã€dy=C.y-A.y; ç”± B=A+L3*(cos(th1),sin(th1))=C+L4*(cos(th2),sin(th2)) å¾—
+ * L3*L3=(dx+L4*cos(th2))^2+(dy+L4*sin(th2))^2ã€‚
+ * è®¾ a=2*L4*dxã€b=2*L4*dyã€c=L3*L3-L4*L4-dx*dx-dy*dy;
+ * ç”¨ t=tan(th2/2) è§£ (a+c)*t*t-2*b*t+(c-a)=0, å†ç”±å‰ç§¯é€‰æ‹©è£…é…è§£ã€‚
  */
 FKResult fivebar_fk(float alpha, float beta) {
     FKResult r = {0};
 
-    // ¼ÆËãÖ÷¶¯¹Ø½Ú A¡¢C ×ø±ê [mm]
+    // è®¡ç®—ä¸»åŠ¨å…³èŠ‚ Aã€C åæ ‡ [mm]
     float sa = fsin(alpha), ca = fcos(alpha);
     float sb = fsin(beta),  cb = fcos(beta);
 
     r.A.x = L1 * ca;  r.A.y = L1 * sa;
     r.C.x = L2 * cb;  r.C.y = L2 * sb;
 
-    float dx   = r.C.x - r.A.x;    // dx: A¡úC µÄ x ·ÖÁ¿ [mm] = C.x - A.x
-    float dy   = r.C.y - r.A.y;    // dy: A¡úC µÄ y ·ÖÁ¿ [mm] = C.y - A.y
+    float dx   = r.C.x - r.A.x;    // dx: Aâ†’C çš„ x åˆ†é‡ [mm] = C.x - A.x
+    float dy   = r.C.y - r.A.y;    // dy: Aâ†’C çš„ y åˆ†é‡ [mm] = C.y - A.y
     float lac2 = dx*dx + dy*dy;
     float lac  = fsqrt(lac2);
 
-    // Ğ£Ñé A¡¢C ¼ä¾àÊÇ·ñÔÚ [|L3-L4|, L3+L4] ÄÚ
+    // æ ¡éªŒ Aã€C é—´è·æ˜¯å¦åœ¨ [|L3-L4|, L3+L4] å†…
     float sum = L3 + L4;
     float dif = L3 > L4 ? L3 - L4 : L4 - L3;
 
@@ -135,10 +135,10 @@ FKResult fivebar_fk(float alpha, float beta) {
         return r;
     }
 
-    // ¼ÆËã¸¨Öú½Ç·½³ÌÏµÊı (°ë½Ç t=tan(th2/2))
-    float a = 2.0f * L4 * dx;             // a: °ë½Ç·½³ÌÏµÊı [mm^2] = 2*L4*dx
-    float b = 2.0f * L4 * dy;             // b: °ë½Ç·½³ÌÏµÊı [mm^2] = 2*L4*dy
-    float c = L3*L3 - L4*L4 - lac2;       // c: °ë½Ç·½³ÌÏµÊı [mm^2] = L3*L3 - L4*L4 - lac2
+    // è®¡ç®—è¾…åŠ©è§’æ–¹ç¨‹ç³»æ•° (åŠè§’ t=tan(th2/2))
+    float a = 2.0f * L4 * dx;             // a: åŠè§’æ–¹ç¨‹ç³»æ•° [mm^2] = 2*L4*dx
+    float b = 2.0f * L4 * dy;             // b: åŠè§’æ–¹ç¨‹ç³»æ•° [mm^2] = 2*L4*dy
+    float c = L3*L3 - L4*L4 - lac2;       // c: åŠè§’æ–¹ç¨‹ç³»æ•° [mm^2] = L3*L3 - L4*L4 - lac2
 
     float disc = a*a + b*b - c*c;
     if (disc < -EPS) {
@@ -148,13 +148,13 @@ FKResult fivebar_fk(float alpha, float beta) {
     if (disc < 0.0f) disc = 0.0f;
     float sqrt_d = fsqrt(disc);
 
-    // ÓÃ°ë½Ç¹«Ê½Çó th2 ºòÑ¡½â, ´æÈë t_cand[2]
+    // ç”¨åŠè§’å…¬å¼æ±‚ th2 å€™é€‰è§£, å­˜å…¥ t_cand[2]
     float t_cand[2];
     int   nc = 0;
 
     if (fabsf(a + c) < EPS) {
-        // ¶ş´ÎÏîÍË»¯ (a+c¡Ö0) Ê±, t=(c-a)/(2*b)
-        // Òò´Ë th2=2*atan2(c-a, 2*b)
+        // äºŒæ¬¡é¡¹é€€åŒ– (a+câ‰ˆ0) æ—¶, t=(c-a)/(2*b)
+        // å› æ­¤ th2=2*atan2(c-a, 2*b)
         if (fabsf(b) > EPS) {
             t_cand[nc++] = 2.0f * fatan2(c - a, 2.0f * b);
         } else {
@@ -166,14 +166,14 @@ FKResult fivebar_fk(float alpha, float beta) {
         t_cand[nc++] = 2.0f * fatan2(b - sqrt_d, a + c);
     }
 
-    // ²æ»ıÅĞ¶ÏºòÑ¡ÂÖĞÄ B ÓëÔ­µã O ÔÚ AC Á¬ÏßµÄÏà¶Ô²à
+    // å‰ç§¯åˆ¤æ–­å€™é€‰è½®å¿ƒ B ä¸åŸç‚¹ O åœ¨ AC è¿çº¿çš„ç›¸å¯¹ä¾§
     // cross_B=dx*(B.y-A.y)-dy*(B.x-A.x), cross_O=dx*(0-A.y)-dy*(0-A.x)
-    // Òì²àÎªÖâÏÂ´¹, Í¬²àÎªÖâÉÏÌ§
+    // å¼‚ä¾§ä¸ºè‚˜ä¸‹å‚, åŒä¾§ä¸ºè‚˜ä¸ŠæŠ¬
 
-    // Ô¤¼ÆËã cross_O = AC ¡Á AO (ÓëºòÑ¡½âÎŞ¹Ø, Ö»ËãÒ»´Î)
+    // é¢„è®¡ç®— cross_O = AC Ã— AO (ä¸å€™é€‰è§£æ— å…³, åªç®—ä¸€æ¬¡)
     float cross_O = dx * (-r.A.y) - dy * (-r.A.x);
 
-    float best_score = -1e9f;   // Í¬²à¶àºòÑ¡Ê±µÄÔñÓÅ·ÖÊı
+    float best_score = -1e9f;   // åŒä¾§å¤šå€™é€‰æ—¶çš„æ‹©ä¼˜åˆ†æ•°
     float best_th2   = 0.0f;
     float best_th1   = 0.0f;
     int   found      = 0;
@@ -181,36 +181,36 @@ FKResult fivebar_fk(float alpha, float beta) {
     for (int i = 0; i < nc; i++) {
         float th2 = wrap_pos(t_cand[i]);
 
-        // »Ø´úÇó th1 [rad]
+        // å›ä»£æ±‚ th1 [rad]
         float rx = dx + L4 * fcos(th2);
         float ry = dy + L4 * fsin(th2);
         float th1 = wrap_pos(fatan2(ry, rx));
 
-        // Ä©¶Ë B ×ø±ê [mm] (´Ó A ²à¼ÆËã)
+        // æœ«ç«¯ B åæ ‡ [mm] (ä» A ä¾§è®¡ç®—)
         float bx = r.A.x + L3 * fcos(th1);
         float by = r.A.y + L3 * fsin(th1);
 
-        // Ë«²àÒ»ÖÂĞÔĞ£Ñé (Îó²î > 1 mm^2 Ôò¶ªÆú)
+        // åŒä¾§ä¸€è‡´æ€§æ ¡éªŒ (è¯¯å·® > 1 mm^2 åˆ™ä¸¢å¼ƒ)
         float bx2 = r.C.x + L4 * fcos(th2);
         float by2 = r.C.y + L4 * fsin(th2);
         float err = (bx - bx2)*(bx - bx2) + (by - by2)*(by - by2);
         if (err > 1.0f) continue;
 
-        // ²æ»ı: AC ¡Á AB
+        // å‰ç§¯: AC Ã— AB
         float cross_B = dx * (by - r.A.y) - dy * (bx - r.A.x);
 
-        // ÅĞ¶ÏÊÇ·ñÎªÖâÏÂ´¹
+        // åˆ¤æ–­æ˜¯å¦ä¸ºè‚˜ä¸‹å‚
         bool is_elbow_down = (cross_B * cross_O < 0.0f);
 
 #if ASSEMBLY_MODE == 0
-        // ÖâÏÂ´¹Ä£Ê½: ±ØĞëÑ¡Òì²à½â
+        // è‚˜ä¸‹å‚æ¨¡å¼: å¿…é¡»é€‰å¼‚ä¾§è§£
         if (!is_elbow_down) continue;
-        // ÔñÓÅ: Ñ¡ B.y ¸ü´óµÄ (+Y ÏòÏÂ, y Ô½´óÂÖĞÄÔ½µÍ)
+        // æ‹©ä¼˜: é€‰ B.y æ›´å¤§çš„ (+Y å‘ä¸‹, y è¶Šå¤§è½®å¿ƒè¶Šä½)
         float score = by;
 #else
-        // ÖâÉÏÌ§Ä£Ê½: ±ØĞëÑ¡Í¬²à½â
+        // è‚˜ä¸ŠæŠ¬æ¨¡å¼: å¿…é¡»é€‰åŒä¾§è§£
         if (is_elbow_down) continue;
-        // ÔñÓÅ: Ñ¡ B.y ¸üĞ¡µÄ (ÉÏÌ§¸ü¸ß)
+        // æ‹©ä¼˜: é€‰ B.y æ›´å°çš„ (ä¸ŠæŠ¬æ›´é«˜)
         float score = -by;
 #endif
         if (score > best_score) {
@@ -229,16 +229,16 @@ FKResult fivebar_fk(float alpha, float beta) {
     r.th1 = best_th1;
     r.th2 = best_th2;
 
-    // ¼ÆËãÂÖĞÄ B ×ø±ê [mm]
+    // è®¡ç®—è½®å¿ƒ B åæ ‡ [mm]
     r.B.x = r.A.x + L3 * fcos(r.th1);
     r.B.y = r.A.y + L3 * fsin(r.th1);
 
-    // Ğ£ÑéÖ÷¶¯¸ËÓë´Ó¶¯¸ËÏà¶Ô¼Ğ½Ç [rad] (²Î¿¼: Õ¾Á¢ din¡Ö145¡ã/dpa¡Ö107¡ã, ×î¶ÌÍÈÊµ²â 174.8¡ã/114.1¡ã)
+    // æ ¡éªŒä¸»åŠ¨æ†ä¸ä»åŠ¨æ†ç›¸å¯¹å¤¹è§’ [rad] (å‚è€ƒ: ç«™ç«‹ dinâ‰ˆ145Â°/dpaâ‰ˆ107Â°, æœ€çŸ­è…¿å®æµ‹ 174.8Â°/114.1Â°)
     r.delta_input   = delta_input(alpha, beta);
     r.delta_passive = relative_angle(r.th1, r.th2);
 
-    // Ö÷¶¯¸ËÉÏÏŞ 178¡ã: ×î¶ÌÍÈÎ»ĞÎÊµ²â din=174.83¡ã, Áô 3.2¡ã ÓàÁ¿; 180¡ã Îª·­×ªËÀµã
-	// 2026.10.12 23:17 jyh review ¸Ğ¾õ passive Õâ¸ö±äÁ¿´æÔÚºÍÉ¸Ñ¡Ã»ÒâÒå, delta ºê¶¨ÒåÔ­±¾¾Í²»ÊÇ¸øÏÂÃæĞ¡ÍÈµÄ
+    // ä¸»åŠ¨æ†ä¸Šé™ 178Â°: æœ€çŸ­è…¿ä½å½¢å®æµ‹ din=174.83Â°, ç•™ 3.2Â° ä½™é‡; 180Â° ä¸ºç¿»è½¬æ­»ç‚¹
+	// 2026.10.12 23:17 jyh review æ„Ÿè§‰ passive è¿™ä¸ªå˜é‡å­˜åœ¨å’Œç­›é€‰æ²¡æ„ä¹‰, delta å®å®šä¹‰åŸæœ¬å°±ä¸æ˜¯ç»™ä¸‹é¢å°è…¿çš„
     if (r.delta_input   < DELTA_MIN || r.delta_input   > (178.0f * 0.01745329252f) ||
         r.delta_passive < DELTA_MIN || r.delta_passive > DELTA_MAX) {
         r.status = FK_OUT_OF_RANGE;
@@ -250,16 +250,16 @@ FKResult fivebar_fk(float alpha, float beta) {
 }
 
 /**
- * @brief  ÓÉÇı¶¯½ÇËÙ¶ÈÇóÂÖĞÄËÙ¶ÈµÄÑÅ¿É±È
- * @param  alpha  µÚ 1 ¸öÇı¶¯½Ç [rad]
- * @param  beta  µÚ 2 ¸öÇı¶¯½Ç [rad]
- * @param  th1  ´Ó¶¯¸Ë AB µÄÈ«¾Ö¾ø¶Ô½Ç [rad]
- * @param  th2  ´Ó¶¯¸Ë CB µÄÈ«¾Ö¾ø¶Ô½Ç [rad]
- * @param  J  Êä³ö 2x2 ÑÅ¿É±È¾ØÕó [mm]
- * @return true ¿É¼ÆËã; false ·ÖÄ¸½Ó½üÁã (ÆæÒì), ´ËÊ± J ÇåÁã
+ * @brief  ç”±é©±åŠ¨è§’é€Ÿåº¦æ±‚è½®å¿ƒé€Ÿåº¦çš„é›…å¯æ¯”
+ * @param  alpha  ç¬¬ 1 ä¸ªé©±åŠ¨è§’ [rad]
+ * @param  beta  ç¬¬ 2 ä¸ªé©±åŠ¨è§’ [rad]
+ * @param  th1  ä»åŠ¨æ† AB çš„å…¨å±€ç»å¯¹è§’ [rad]
+ * @param  th2  ä»åŠ¨æ† CB çš„å…¨å±€ç»å¯¹è§’ [rad]
+ * @param  J  è¾“å‡º 2x2 é›…å¯æ¯”çŸ©é˜µ [mm]
+ * @return true å¯è®¡ç®—; false åˆ†æ¯æ¥è¿‘é›¶ (å¥‡å¼‚), æ­¤æ—¶ J æ¸…é›¶
  *
- * Áî s1=L1*sin(th1-alpha)¡¢s2=L2*sin(th2-beta);
- * J=[sin(th2)*s1, -sin(th1)*s2; -cos(th2)*s1, cos(th1)*s2]/sin(th2-th1)¡£
+ * ä»¤ s1=L1*sin(th1-alpha)ã€s2=L2*sin(th2-beta);
+ * J=[sin(th2)*s1, -sin(th1)*s2; -cos(th2)*s1, cos(th1)*s2]/sin(th2-th1)ã€‚
  */
 bool fivebar_jacobian(float alpha, float beta, float th1, float th2, Jacobian *J)
 {
@@ -285,7 +285,7 @@ bool fivebar_jacobian(float alpha, float beta, float th1, float th2, Jacobian *J
     return true;
 }
 
-// °´ J µÄ×ªÖÃ½«ÂÖĞÄÁ¦ [N] Ó³ÉäÎª¹Ø½ÚÁ¦¾Ø [N*mm]
+// æŒ‰ J çš„è½¬ç½®å°†è½®å¿ƒåŠ› [N] æ˜ å°„ä¸ºå…³èŠ‚åŠ›çŸ© [N*mm]
 void fivebar_force(const Jacobian *J, float Fx, float Fy, float *tau_a, float *tau_b)
 {
     *tau_a = J->j11 * Fx + J->j21 * Fy;
@@ -293,12 +293,12 @@ void fivebar_force(const Jacobian *J, float Fx, float Fy, float *tau_a, float *t
 }
 
 /**
- * @brief  ÒÀ´ÎÇóÕı½â¡¢ÑÅ¿É±ÈºÍÁ½Çı¶¯¹Ø½ÚÁ¦¾Ø
- * @param  alpha  µÚ 1 ¸öÇı¶¯½Ç [rad]
- * @param  beta  µÚ 2 ¸öÇı¶¯½Ç [rad]
- * @param  Fx  ÂÖĞÄ¾Ö²¿ x ·½ÏòÁ¦ [N]
- * @param  Fy  ÂÖĞÄ¾Ö²¿ y ·½ÏòÁ¦ [N]
- * @return FKSolve, º¬Õı½â¡¢ÑÅ¿É±È¼°Á½¹Ø½ÚÁ¦¾Ø [N*mm]
+ * @brief  ä¾æ¬¡æ±‚æ­£è§£ã€é›…å¯æ¯”å’Œä¸¤é©±åŠ¨å…³èŠ‚åŠ›çŸ©
+ * @param  alpha  ç¬¬ 1 ä¸ªé©±åŠ¨è§’ [rad]
+ * @param  beta  ç¬¬ 2 ä¸ªé©±åŠ¨è§’ [rad]
+ * @param  Fx  è½®å¿ƒå±€éƒ¨ x æ–¹å‘åŠ› [N]
+ * @param  Fy  è½®å¿ƒå±€éƒ¨ y æ–¹å‘åŠ› [N]
+ * @return FKSolve, å«æ­£è§£ã€é›…å¯æ¯”åŠä¸¤å…³èŠ‚åŠ›çŸ© [N*mm]
  */
 FKSolve fivebar_solve(float alpha, float beta, float Fx, float Fy)
 {

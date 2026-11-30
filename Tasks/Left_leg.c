@@ -1,11 +1,11 @@
-/**
+ï»¿/**
 *@file Left_leg.c
-*@brief ×óÍÈ¿ØÖÆ×´Ì¬ÊµÀı
+*@brief å·¦è…¿æ§åˆ¶çŠ¶æ€å®ä¾‹
 *@Author SYi777
 *@Email jyh1621839418@163.com
 *@Date
 *
-*¶¨Òå LeftLegCtrl_s ¿ØÖÆÊµÀıÊı×é LeftCtrl¡£
+*å®šä¹‰ LeftLegCtrl_s æ§åˆ¶å®ä¾‹æ•°ç»„ LeftCtrlã€‚
 **/
 #include "Left_leg.h"
 

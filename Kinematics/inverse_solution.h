@@ -1,34 +1,34 @@
-/**
+ï»¿/**
 *@file inverse_solution.h
-*@brief Æ½ÃæÎåÁ¬¸Ë»ú¹¹ÄæÔË¶¯Ñ§½âËã
+*@brief å¹³é¢äº”è¿æ†æœºæ„é€†è¿åŠ¨å­¦è§£ç®—
 *@Author SYi777
 *@Email jyh1621839418@163.com
 *@Date 2026-6-17
 *
-*Äæ½â¹«Ê½ (L1¡«L4 Óë×ø±ê¾ùÊ¹ÓÃ mm, ½Ç¶ÈÊ¹ÓÃ rad)
+*é€†è§£å…¬å¼ (L1ï½L4 ä¸åæ ‡å‡ä½¿ç”¨ mm, è§’åº¦ä½¿ç”¨ rad)
 *
-*  ÒÑÖªÄ¿±êÂÖĞÄ B=(xb, yb):
+*  å·²çŸ¥ç›®æ ‡è½®å¿ƒ B=(xb, yb):
 *    Rob = sqrt(xb*xb + yb*yb)
 *    psi = atan2(yb, xb)
 *
-*  ÓÃÈı½Ç OAB¡¢OCB µÄÓàÏÒ¶¨Àí:
+*  ç”¨ä¸‰è§’ OABã€OCB çš„ä½™å¼¦å®šç†:
 *    phi1 = acos((L1*L1 + Rob*Rob - L3*L3)/(2*L1*Rob))
 *    phi2 = acos((L2*L2 + Rob*Rob - L4*L4)/(2*L2*Rob))
 *
-*  Á½¸öÊäÈë½Ç¸÷ÓĞÁ½¸öºòÑ¡:
-*    alpha = wrap_pos(psi + phi1) »ò wrap_pos(psi - phi1)
-*    beta  = wrap_pos(psi + phi2) »ò wrap_pos(psi - phi2)
-*  Òò´Ë×î¶àÓĞËÄ×é (alpha, beta) ºòÑ¡¡£
+*  ä¸¤ä¸ªè¾“å…¥è§’å„æœ‰ä¸¤ä¸ªå€™é€‰:
+*    alpha = wrap_pos(psi + phi1) æˆ– wrap_pos(psi - phi1)
+*    beta  = wrap_pos(psi + phi2) æˆ– wrap_pos(psi - phi2)
+*  å› æ­¤æœ€å¤šæœ‰å››ç»„ (alpha, beta) å€™é€‰ã€‚
 *
-*  ºòÑ¡É¸Ñ¡Ë³ĞòÓë fivebar_ik ÊµÏÖÒ»ÖÂ:
-*  1) da=wrap(alpha-psi), db=wrap(beta-psi), da¡¢db Í¬ºÅÔòÌÔÌ­¡£
+*  å€™é€‰ç­›é€‰é¡ºåºä¸ fivebar_ik å®ç°ä¸€è‡´:
+*  1) da=wrap(alpha-psi), db=wrap(beta-psi), daã€db åŒå·åˆ™æ·˜æ±°ã€‚
 *  2) cross_oa_oc=A.x*C.y-A.y*C.x=L1*L2*sin(beta-alpha),
-*     °´ ASSEMBLY_MODE ËùĞèµÄ²æ»ı·ûºÅÑ¡Ôñ×°Åä½â¡£
-*  3) ÓÃ fivebar_fk(alpha,beta) ÑéÖ¤Ä©¶Ë×ø±ê:
+*     æŒ‰ ASSEMBLY_MODE æ‰€éœ€çš„å‰ç§¯ç¬¦å·é€‰æ‹©è£…é…è§£ã€‚
+*  3) ç”¨ fivebar_fk(alpha,beta) éªŒè¯æœ«ç«¯åæ ‡:
 *     dx=fk.B.x-xb, dy=fk.B.y-yb,
-*     dx*dx+dy*dy <= IK_POS_TOL*IK_POS_TOL¡£
+*     dx*dx+dy*dy <= IK_POS_TOL*IK_POS_TOLã€‚
 *
-*  ×ø±êÏµ: ´Ó³µÁ¾×ó²à¿´, ³µÍ·ÔÚ»­Ãæ×ó±ß; O=(0,0), +X ³¯³µÍ·(»­Ãæ×ó), +Y ³¯ÏÂ, ½Ç¶ÈÄæÊ±ÕëÎªÕı
+*  åæ ‡ç³»: ä»è½¦è¾†å·¦ä¾§çœ‹, è½¦å¤´åœ¨ç”»é¢å·¦è¾¹; O=(0,0), +X æœè½¦å¤´(ç”»é¢å·¦), +Y æœä¸‹, è§’åº¦é€†æ—¶é’ˆä¸ºæ­£
 **/
 
 #ifndef INVERSE_SOLUTION_H
@@ -38,30 +38,30 @@
 #include <stdint.h>
 #include "forward_solution.h"
 
-// Äæ½â×´Ì¬Âë
+// é€†è§£çŠ¶æ€ç 
 typedef enum {
     IK_OK = 0,
-    IK_ERROR_UNREACHABLE,       // B ³¬³ö¹¤×÷¿Õ¼ä
-    IK_ERROR_TRIANGLE,          // Èı½Ç OAB / OCB ²»³ÉÁ¢
-    IK_ERROR_NO_SOLUTION,       // ËùÓĞºòÑ¡±»ÌÔÌ­
+    IK_ERROR_UNREACHABLE,       // B è¶…å‡ºå·¥ä½œç©ºé—´
+    IK_ERROR_TRIANGLE,          // ä¸‰è§’ OAB / OCB ä¸æˆç«‹
+    IK_ERROR_NO_SOLUTION,       // æ‰€æœ‰å€™é€‰è¢«æ·˜æ±°
 } IKStatus;
 
-// Äæ½â½á¹û
+// é€†è§£ç»“æœ
 typedef struct {
     IKStatus status;
-    float    alpha;             // ×óÇı¶¯×ª½Ç[rad]
-    float    beta;              // ÓÒÇı¶¯×ª½Ç[rad]
-    Point2D  B;                 // ±Õ»·ÑéÖ¤Ä©¶Ëµã[mm]
-    bool     elbow_down;        // true ±íÊ¾ÖâÏÂ´¹
+    float    alpha;             // å·¦é©±åŠ¨è½¬è§’[rad]
+    float    beta;              // å³é©±åŠ¨è½¬è§’[rad]
+    Point2D  B;                 // é—­ç¯éªŒè¯æœ«ç«¯ç‚¹[mm]
+    bool     elbow_down;        // true è¡¨ç¤ºè‚˜ä¸‹å‚
 } IKResult;
 
-// ½Ó¿Ú
+// æ¥å£
 
 /**
- * @brief  ÄæÔË¶¯Ñ§ºËĞÄ
- * @param  xb  Ä©¶ËÄ¿±ê X ×ø±ê[mm]
- * @param  yb  Ä©¶ËÄ¿±ê Y ×ø±ê[mm]
- * @return IKResult ½âËã½á¹û (½âÑ¡ÔñÓÉ ASSEMBLY_MODE ºê¿ØÖÆ)
+ * @brief  é€†è¿åŠ¨å­¦æ ¸å¿ƒ
+ * @param  xb  æœ«ç«¯ç›®æ ‡ X åæ ‡[mm]
+ * @param  yb  æœ«ç«¯ç›®æ ‡ Y åæ ‡[mm]
+ * @return IKResult è§£ç®—ç»“æœ (è§£é€‰æ‹©ç”± ASSEMBLY_MODE å®æ§åˆ¶)
  */
 IKResult fivebar_ik(float xb, float yb);
 #endif // INVERSE_SOLUTION_H

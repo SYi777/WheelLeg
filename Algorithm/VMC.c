@@ -1,17 +1,17 @@
-/**
+ï»¿/**
 *@file VMC.c
-*@brief ĞéÄâÄ£ĞÍ¿ØÖÆÓë¹Ø½ÚÁ¦¾ØÓ³Éä
+*@brief è™šæ‹Ÿæ¨¡å‹æ§åˆ¶ä¸å…³èŠ‚åŠ›çŸ©æ˜ å°„
 *@Author SYi777
 *@Email jyh1621839418@163.com
 *@Date 2026/10/10
 *
-*Í¨¹ıµÈĞ§ÔË¶¯Ñ§µÄÑÅ¿É±È£¬½«ÍÈÖáÁ¦ºÍ÷ÅÁ¦¾ØÓ³Éäµ½¹Ø½Ú¡£
+*é€šè¿‡ç­‰æ•ˆè¿åŠ¨å­¦çš„é›…å¯æ¯”ï¼Œå°†è…¿è½´åŠ›å’Œé«‹åŠ›çŸ©æ˜ å°„åˆ°å…³èŠ‚ã€‚
 **/
 /* ====================================================================
- *  VMC - ĞéÄâÄ£ĞÍ¿ØÖÆ
- *  Á¦×ø±êÔ¼¶¨¼û VMC.h Í·²¿: ¶ÔÍâ¼«×ø±ê (F, Tp),
- *  Ö±½Ç×ø±ê (Fx, Fy) Ö»ÔÚ±¾Ä£¿éÄÚ²¿Ê¹ÓÃ (Î¹¸ø fivebar_force)¡£
- *  ¹Ø½ÚÁ¦¾Ø¾­ VMC_TorqueAllocate() °´ TORQUE_LIMIT ÏŞ·ù·ÖÅäºóÏÂ·¢¡£
+ *  VMC - è™šæ‹Ÿæ¨¡å‹æ§åˆ¶
+ *  åŠ›åæ ‡çº¦å®šè§ VMC.h å¤´éƒ¨: å¯¹å¤–æåæ ‡ (F, Tp),
+ *  ç›´è§’åæ ‡ (Fx, Fy) åªåœ¨æœ¬æ¨¡å—å†…éƒ¨ä½¿ç”¨ (å–‚ç»™ fivebar_force)ã€‚
+ *  å…³èŠ‚åŠ›çŸ©ç» VMC_TorqueAllocate() æŒ‰ TORQUE_LIMIT é™å¹…åˆ†é…åä¸‹å‘ã€‚
  * ==================================================================== */
 
 #include "VMC.h"
@@ -24,34 +24,51 @@ vmc_t vmc_left_s;
 vmc_t vmc_right_s;
 
 /**
- * @brief  ³õÊ¼»¯±¾ÍÈ VMC ×´Ì¬ÓëÕ¾Á¢ÍÈ³¤Ä¿±ê
- * @param  vmc  ±¾ÍÈ VMC ×´Ì¬
- * @return ÎŞ
+ * @brief  åˆå§‹åŒ–æœ¬è…¿ VMC çŠ¶æ€ä¸ç«™ç«‹è…¿é•¿ç›®æ ‡
+ * @param  vmc  æœ¬è…¿ VMC çŠ¶æ€
+ * @return æ— 
  *
- * ÇåÁãÁ¦ÓëÁ¦¾ØÖ¸Áî, Õı½â×´Ì¬ÖÃÎª FK_NO_SOLUTION¡£
+ * æ¸…é›¶åŠ›ä¸åŠ›çŸ©æŒ‡ä»¤, æ­£è§£çŠ¶æ€ç½®ä¸º FK_NO_SOLUTIONã€‚
  */
 void VMC_init(vmc_t *vmc)
 {
-    vmc->Lt_set = VMC_STAND_LT_MM;   // Õ¾Á¢ÍÈ³¤Ä¿±ê
+    vmc->Lt_set = VMC_STAND_LT_MM;   // ç«™ç«‹è…¿é•¿ç›®æ ‡
     vmc->first_flag = 1;
     vmc->F = 0.0f;
     vmc->Tp = 0.0f;
     vmc->fk_s.fk.status = FK_NO_SOLUTION;
 	
-	vmc->F_out = vmc->Tp_out = 0.0f;   // ·ÖÅäºóÖ¸ÁîÇåÁã
-    vmc->axis_force_limited = vmc->hip_moment_limited = 0U; // ÏŞ·ù±êÖ¾ÇåÁã
+	vmc->F_out = vmc->Tp_out = 0.0f;   // åˆ†é…åæŒ‡ä»¤æ¸…é›¶
+    vmc->axis_force_limited = vmc->hip_moment_limited = 0U; // é™å¹…æ ‡å¿—æ¸…é›¶
 }
 
 /**
- * @brief  ÓÉµÈĞ§Õı½â¼ÆËãÂÖĞÄÎ»ÖÃ¡¢ÍÈ³¤ÓëÍÈÖá½ÇËÙ¶È
- * @param  vmc  ±¾ÍÈ VMC ×´Ì¬
- * @param  joint_a_angle_rad  µÚ 1 ¸öÇı¶¯½Ç [rad]
- * @param  joint_b_angle_rad  µÚ 2 ¸öÇı¶¯½Ç [rad]
- * @param  dt  ±¾´Î¿ØÖÆÖÜÆÚ [s]
- * @return ÎŞ
+ * @brief  æ§åˆ¶å¤±èƒ½æ—¶æ¸…é™¤ VMC åŠ›çŸ©è¾“å‡ºï¼Œå¹¶é‡ç½®é€Ÿåº¦è®¡ç®—èµ·ç‚¹
+ * @param  vmc  å•è…¿ VMC çŠ¶æ€
+ * @return æ— 
+ */
+void VMC_Reset(vmc_t *vmc)
+{
+    vmc->Tp = 0.0f;
+    vmc->F_out = 0.0f;
+    vmc->Tp_out = 0.0f;
+    vmc->axis_force_limited = 0U;
+    vmc->hip_moment_limited = 0U;
+    vmc->fk_s.tau_a = 0.0f;
+    vmc->fk_s.tau_b = 0.0f;
+    vmc->first_flag = 1U;
+}
+
+/**
+ * @brief  ç”±ç­‰æ•ˆæ­£è§£è®¡ç®—è½®å¿ƒä½ç½®ã€è…¿é•¿ä¸è…¿è½´è§’é€Ÿåº¦
+ * @param  vmc  æœ¬è…¿ VMC çŠ¶æ€
+ * @param  joint_a_angle_rad  ç¬¬ 1 ä¸ªé©±åŠ¨è§’ [rad]
+ * @param  joint_b_angle_rad  ç¬¬ 2 ä¸ªé©±åŠ¨è§’ [rad]
+ * @param  dt  æœ¬æ¬¡æ§åˆ¶å‘¨æœŸ [s]
+ * @return æ— 
  *
- * ¾Ö²¿×ø±ê +x ³¯³µÍ·¡¢+y ³¯ÏÂ£»½ÇËÙ¶ÈÓÉÏàÁÚÖÜÆÚÎ»ÖÃ²î¼ÆËã¡£
- * FK Ê§°ÜÊ±ÖÃ first_flag, »Ö¸´ºóÓÃµ±Ç°ÖµÖØÖÃ²î·Ö»ù×¼, ±ÜÃâ dt ¼â·å¡£
+ * å±€éƒ¨åæ ‡ +x æœè½¦å¤´ã€+y æœä¸‹ï¼›è§’é€Ÿåº¦ç”±ç›¸é‚»å‘¨æœŸä½ç½®å·®è®¡ç®—ã€‚
+ * FK å¤±è´¥æ—¶ç½® first_flag, æ¢å¤åç”¨å½“å‰å€¼é‡ç½®å·®åˆ†åŸºå‡†, é¿å… dt å°–å³°ã€‚
  */
 void VMC_StateUpdate(vmc_t *vmc, float joint_a_angle_rad, float joint_b_angle_rad, float dt)
 {
@@ -69,7 +86,7 @@ void VMC_StateUpdate(vmc_t *vmc, float joint_a_angle_rad, float joint_b_angle_ra
 	float by = vmc->fk_s.fk.B.y;
 	
 	vmc->Lt    = sqrtf(bx*bx + by*by);
-	// FK: +x ³¯³µÍ·£¬+y ³¯ÏÂ£»B=(0,+L_t) Ê±ÍÈÊúÖ±ÏòÏÂ¡£
+	// FK: +x æœè½¦å¤´ï¼Œ+y æœä¸‹ï¼›B=(0,+L_t) æ—¶è…¿ç«–ç›´å‘ä¸‹ã€‚
 	vmc->angle  = atan2(by, bx);
 	vmc->theta_b = vmc->angle - PI/2;
 	
@@ -87,17 +104,17 @@ void VMC_StateUpdate(vmc_t *vmc, float joint_a_angle_rad, float joint_b_angle_ra
 }
 
 /**
- * @brief  ÓÃ¹Ø½Ú·´À¡ËÙ¶ÈºÍÑÅ¿É±È¸üĞÂÂÖĞÄËÙ¶È
- * @param  vmc  ±¾ÍÈ VMC ×´Ì¬
- * @param  qa  µÚ 1 ¸öÇı¶¯½Ç [rad]
- * @param  qb  µÚ 2 ¸öÇı¶¯½Ç [rad]
- * @param  dqa  µÚ 1 ¸öÇı¶¯½ÇËÙ¶È [rad/s]
- * @param  dqb  µÚ 2 ¸öÇı¶¯½ÇËÙ¶È [rad/s]
- * @param  dt  ±¾´Î¿ØÖÆÖÜÆÚ [s]
- * @return ÎŞ
+ * @brief  ç”¨å…³èŠ‚åé¦ˆé€Ÿåº¦å’Œé›…å¯æ¯”æ›´æ–°è½®å¿ƒé€Ÿåº¦
+ * @param  vmc  æœ¬è…¿ VMC çŠ¶æ€
+ * @param  qa  ç¬¬ 1 ä¸ªé©±åŠ¨è§’ [rad]
+ * @param  qb  ç¬¬ 2 ä¸ªé©±åŠ¨è§’ [rad]
+ * @param  dqa  ç¬¬ 1 ä¸ªé©±åŠ¨è§’é€Ÿåº¦ [rad/s]
+ * @param  dqb  ç¬¬ 2 ä¸ªé©±åŠ¨è§’é€Ÿåº¦ [rad/s]
+ * @param  dt  æœ¬æ¬¡æ§åˆ¶å‘¨æœŸ [s]
+ * @return æ— 
  *
- * ÓÃÑÅ¿É±È J °Ñ¹Ø½ÚËÙ¶ÈÓ³ÉäÎªÂÖĞÄËÙ¶È (vx,vy), ÔÙÍ¶Ó°µ½ÍÈÖá·½ÏòÓëÇĞÏò,
- * µÃµ½ L_t_dot Óë¼«½ÇËÙ¶È, ¾«¶ÈÓÅÓÚÎ»ÖÃ²î·Ö¡£
+ * ç”¨é›…å¯æ¯” J æŠŠå…³èŠ‚é€Ÿåº¦æ˜ å°„ä¸ºè½®å¿ƒé€Ÿåº¦ (vx,vy), å†æŠ•å½±åˆ°è…¿è½´æ–¹å‘ä¸åˆ‡å‘,
+ * å¾—åˆ° L_t_dot ä¸æè§’é€Ÿåº¦, ç²¾åº¦ä¼˜äºä½ç½®å·®åˆ†ã€‚
  */
 void VMC_StateUpdateWithVelocity(vmc_t *vmc, float qa, float qb,
                                   float dqa, float dqb, float dt)
@@ -117,18 +134,18 @@ void VMC_StateUpdateWithVelocity(vmc_t *vmc, float qa, float qb,
 }
 
 /**
- * @brief  ¼ÆËãÍÈÖáÁ¦²¢Ó³ÉäÎªÁ½Çı¶¯¹Ø½ÚÁ¦¾Ø
- * @param  vmc  ±¾ÍÈ VMC ×´Ì¬¼°Ä¿±ê÷ÅÁ¦¾Ø
- * @param  joint_a_angle_rad  µÚ 1 ¸öÇı¶¯½Ç [rad]
- * @param  joint_b_angle_rad  µÚ 2 ¸öÇı¶¯½Ç [rad]
- * @param  phi_rad  Model body pitch [rad]; world leg angle = theta_b - phi_rad.
- * @return ÎŞ
+ * @brief  è®¡ç®—è…¿è½´åŠ›å¹¶æ˜ å°„ä¸ºä¸¤é©±åŠ¨å…³èŠ‚åŠ›çŸ©
+ * @param  vmc  æœ¬è…¿ VMC çŠ¶æ€åŠç›®æ ‡é«‹åŠ›çŸ©
+ * @param  joint_a_angle_rad  ç¬¬ 1 ä¸ªé©±åŠ¨è§’ [rad]
+ * @param  joint_b_angle_rad  ç¬¬ 2 ä¸ªé©±åŠ¨è§’ [rad]
+ * @param  phi_rad  æ¨¡å‹æœºä½“ä¿¯ä»°è§’ [rad], ä¸–ç•Œç³»è…¿è§’ = theta_b-phi_rad
+ * @return æ— 
  *
- * ÍÈÖáÁ¦ = ³¤¶Èµ¯»É×èÄá + ÖØÁ¦²¹³¥ + ºá¹öĞŞÕı:
+ * è…¿è½´åŠ› = é•¿åº¦å¼¹ç°§é˜»å°¼ + é‡åŠ›è¡¥å¿ + æ¨ªæ»šä¿®æ­£:
  *   F_spring  = VMC_KP*(Lt_set-Lt) + VMC_KD*(0-dLt)  [N]
- *   F_gravity = VMC_GRAVITY_FF_N/max(cos(theta_b-phi), 0.5)        [N]
- * F_spring/F_gravity ±£´æ½Ø¶ÏÇ°·ÖÁ¿ (µ÷ÊÔ¹Û²â), F ¼Ğµ½
- * ¡ÀVMC_F_AXIS_MAX_N ºó×ªÖ±½Ç×ø±êÇó tau, ÔÙ½» VMC_TorqueAllocate() ·ÖÅä¡£
+ *   F_gravity = VMC_GRAVITY_FF_N/max(cos(theta_b-phi), VMC_GRAVITY_COS_MIN) [N]
+ * F_spring/F_gravity æ˜¯æœªé™å¹…çš„åˆ†é‡; F ç» VMC_F_AXIS_MAX_N åˆæ¬¡é™å¹…ã€‚
+ * VMC_TorqueAllocate() å†æŒ‰å…³èŠ‚åŠ›çŸ©ä¸Šé™å¾—åˆ° F_out/Tp_out åŠæœ€ç»ˆ tauã€‚
  */
 void VMC_ForceCalc(vmc_t *vmc, float joint_a_angle_rad, float joint_b_angle_rad, float phi_rad)
 {
@@ -157,7 +174,7 @@ void VMC_ForceCalc(vmc_t *vmc, float joint_a_angle_rad, float joint_b_angle_rad,
 		vmc->F = -VMC_F_AXIS_MAX_N;
 	}
 	
-	// Ä¿±ê¼«×ø±êÁ¦ -> ¾Ö²¿Ö±½Ç×ø±êÁ¦
+	// ç›®æ ‡æåæ ‡åŠ› -> å±€éƒ¨ç›´è§’åæ ‡åŠ›
 	vmc->Ft = vmc->Tp / vmc->Lt;
 	VMC_force_polar_to_cart(&vmc->fk_s.fk.B, vmc->F, vmc->Tp, &vmc->Fx, &vmc->Fy);
 	
@@ -166,7 +183,7 @@ void VMC_ForceCalc(vmc_t *vmc, float joint_a_angle_rad, float joint_b_angle_rad,
 	if(vmc->fk_s.jac_ok)
 	{
 		fivebar_force(&vmc->fk_s.J, vmc->Fx, vmc->Fy, &vmc->fk_s.tau_a, &vmc->fk_s.tau_b);
-		VMC_TorqueAllocate(vmc, TORQUE_LIMIT);// °´ TORQUE_LIMIT ÏŞ·ù·ÖÅä
+		VMC_TorqueAllocate(vmc, TORQUE_LIMIT);// æŒ‰ TORQUE_LIMIT é™å¹…åˆ†é…
 	}
 	else
 	{
@@ -176,24 +193,25 @@ void VMC_ForceCalc(vmc_t *vmc, float joint_a_angle_rad, float joint_b_angle_rad,
 	}
 }
 
+//-------------------------------private-----------------------------------------------
 
 /**
- * @brief  ½«ÍÈÖáÁ¦ºÍ÷ÅÁ¦¾Ø×ª»»µ½Õı½â¾Ö²¿Ö±½Ç×ø±ê
- * @param  B  ¾Ö²¿×ø±êÖĞµÄÂÖĞÄÎ»ÖÃ [mm]
- * @param  F  ÑØ O µ½ B µÄÍÈÖáÁ¦ [N]
- * @param  Tp  ÈÆÍÈÖá½ÇÕıÏòµÄ¹ãÒåÁ¦¾Ø [N*mm]
- * @param  Fx  Êä³ö¾Ö²¿ x ·½ÏòÁ¦ [N]
- * @param  Fy  Êä³ö¾Ö²¿ y ·½ÏòÁ¦ [N]
- * @return ÎŞ
+ * @brief  å°†è…¿è½´åŠ›å’Œé«‹åŠ›çŸ©è½¬æ¢åˆ°æ­£è§£å±€éƒ¨ç›´è§’åæ ‡
+ * @param  B  å±€éƒ¨åæ ‡ä¸­çš„è½®å¿ƒä½ç½® [mm]
+ * @param  F  æ²¿ O åˆ° B çš„è…¿è½´åŠ› [N]
+ * @param  Tp  ç»•è…¿è½´è§’æ­£å‘çš„å¹¿ä¹‰åŠ›çŸ© [N*mm]
+ * @param  Fx  è¾“å‡ºå±€éƒ¨ x æ–¹å‘åŠ› [N]
+ * @param  Fy  è¾“å‡ºå±€éƒ¨ y æ–¹å‘åŠ› [N]
+ * @return æ— 
  *
- * ÇĞÏòµ¥Î»ÏòÁ¿ n0 = (-B.y, B.x)/|B|,
- * F_cart = F_axis*e0 + F_tangent*n0, ÆäÖĞ e0 = B/|B|, F_tangent = T_p/|B|¡£
+ * åˆ‡å‘å•ä½å‘é‡ n0 = (-B.y, B.x)/|B|,
+ * F_cart = F_axis*e0 + F_tangent*n0, å…¶ä¸­ e0 = B/|B|, F_tangent = T_p/|B|ã€‚
  */
 void VMC_force_polar_to_cart(const Point2D *B, float F, float Tp,
                              float *Fx, float *Fy)
 {
     float Lt = sqrtf(B->x * B->x + B->y * B->y);
-    float inv_L_t_mm = 1.0f / Lt;          // FK ±£Ö¤ |OB| >= 40mm, ²»»á³ıÁã
+    float inv_L_t_mm = 1.0f / Lt;          // FK ä¿è¯ |OB| >= 40mm, ä¸ä¼šé™¤é›¶
     float e0_x = B->x * inv_L_t_mm;
     float e0_y = B->y * inv_L_t_mm;
     float Ft = Tp * inv_L_t_mm;
@@ -203,16 +221,16 @@ void VMC_force_polar_to_cart(const Point2D *B, float F, float Tp,
 }
 
 /**
- * @brief  ½«¾Ö²¿Ö±½Ç×ø±êÁ¦×ª»»ÎªÍÈÖáÁ¦ºÍ÷ÅÁ¦¾Ø
- * @param  B  ¾Ö²¿×ø±êÖĞµÄÂÖĞÄÎ»ÖÃ [mm]
- * @param  Fx  ¾Ö²¿ x ·½ÏòÁ¦ [N]
- * @param  Fy  ¾Ö²¿ y ·½ÏòÁ¦ [N]
- * @param  F  Êä³öÍÈÖáÁ¦ [N]
- * @param  Tp  Êä³ö¹ãÒå÷ÅÁ¦¾Ø [N*mm]
- * @return ÎŞ
+ * @brief  å°†å±€éƒ¨ç›´è§’åæ ‡åŠ›è½¬æ¢ä¸ºè…¿è½´åŠ›å’Œé«‹åŠ›çŸ©
+ * @param  B  å±€éƒ¨åæ ‡ä¸­çš„è½®å¿ƒä½ç½® [mm]
+ * @param  Fx  å±€éƒ¨ x æ–¹å‘åŠ› [N]
+ * @param  Fy  å±€éƒ¨ y æ–¹å‘åŠ› [N]
+ * @param  F  è¾“å‡ºè…¿è½´åŠ› [N]
+ * @param  Tp  è¾“å‡ºå¹¿ä¹‰é«‹åŠ›çŸ© [N*mm]
+ * @return æ— 
  *
- * Í¶Ó°: F_axis = F¡¤e0, F_tangent = F¡¤n0, T_p = F_tangent*|B|,
- * ÆäÖĞ e0 = B/|B|, n0 = (-B.y, B.x)/|B|¡£
+ * æŠ•å½±: F_axis = FÂ·e0, F_tangent = FÂ·n0, T_p = F_tangent*|B|,
+ * å…¶ä¸­ e0 = B/|B|, n0 = (-B.y, B.x)/|B|ã€‚
  */
 void VMC_force_cart_to_polar(const Point2D *B, float Fx, float Fy,
                              float *F, float *Tp)
@@ -221,87 +239,87 @@ void VMC_force_cart_to_polar(const Point2D *B, float Fx, float Fy,
     float inv_L_t_mm = 1.0f / Lt;
     float e0_x = B->x * inv_L_t_mm;
     float e0_y = B->y * inv_L_t_mm;
-    float Ft = -Fx * e0_y + Fy * e0_x;  // ÇĞÏò·ÖÁ¿ F¡¤n0 [N]
+    float Ft = -Fx * e0_y + Fy * e0_x;  // åˆ‡å‘åˆ†é‡ FÂ·n0 [N]
 
     *F = Fx * e0_x + Fy * e0_y;
     *Tp = Ft * Lt;
 }
 
 /**
- * @brief  °´¹Ø½ÚÁ¦¾ØÉÏÏŞ·ÖÅäÍÈÖáÁ¦Óë÷ÅÁ¦¾Ø, ²¢ÖØËã¹Ø½ÚÁ¦¾Ø
- * @param  vmc  ±¾ÍÈ VMC ×´Ì¬ (ÊäÈë F/Tp, Êä³ö·ÖÅä½á¹û)
- * @param  torque_limit_Nm  µ¥¹Ø½ÚÁ¦¾ØÉÏÏŞ [N*m]
- * @return ÎŞ
+ * @brief  æŒ‰å…³èŠ‚åŠ›çŸ©ä¸Šé™åˆ†é…è…¿è½´åŠ›ä¸é«‹åŠ›çŸ©, å¹¶é‡ç®—å…³èŠ‚åŠ›çŸ©
+ * @param  vmc  æœ¬è…¿ VMC çŠ¶æ€ (è¾“å…¥ F/Tp, è¾“å‡ºåˆ†é…ç»“æœ)
+ * @param  torque_limit_Nm  å•å…³èŠ‚åŠ›çŸ©ä¸Šé™ [N*m]
+ * @return æ— 
  *
- * ËÄ²½:
- * 1) ¼ÇÂ¼½Ø¶ÏÇ°Á¦¾Ø: tau_a_req/tau_b_req = µ±Ç° tau/1000;
- * 2) ÷ÅÁ¦¾ØÓÅÏÈ: °Ñ T_p ²úÉúµÄÁ½¹Ø½ÚÁ¦¾ØµÈ±ÈÑ¹½ø ¡Àtorque_limit_Nm,
- *    ³¬ÏŞÊ±ÕûÌåËõĞ¡ moment_Nm, ²¢ÖÃ hip_moment_limited = 1;
- * 3) ÓÃÊ£ÓàÅ¤¾Ø¿Õ¼ä¼Ğ F_axis: ÓÉ tau_i = force_gain[i]*F + hip_torque[i]
- *    ·´½â |tau_i| <= torque_limit_Nm µÄ¿ÉĞĞÇø¼ä²¢¼ĞÈë, ±»¼ĞÊ±ÖÃ
- *    axis_force_limited = 1, Çø¼äÎª¿ÕÔòÈ¡ F = 0;
- * 4) ÓÃ¿ÉĞĞÁ¦ÖØËã J^T F: ÓÉ F_out/Tp_out ×ªÖ±½Ç×ø±ê,
- *    µ÷ÓÃ fivebar_force() Ğ´»Ø tau_a/tau_b¡£
+ * å››æ­¥:
+ * 1) è®°å½•æˆªæ–­å‰åŠ›çŸ©: tau_a_req/tau_b_req = å½“å‰ tau/1000;
+ * 2) é«‹åŠ›çŸ©ä¼˜å…ˆ: æŠŠ T_p äº§ç”Ÿçš„ä¸¤å…³èŠ‚åŠ›çŸ©ç­‰æ¯”å‹è¿› Â±torque_limit_Nm,
+ *    è¶…é™æ—¶æ•´ä½“ç¼©å° moment_Nm, å¹¶ç½® hip_moment_limited = 1;
+ * 3) ç”¨å‰©ä½™æ‰­çŸ©ç©ºé—´å¤¹ F_axis: ç”± tau_i = force_gain[i]*F + hip_torque[i]
+ *    åè§£ |tau_i| <= torque_limit_Nm çš„å¯è¡ŒåŒºé—´å¹¶å¤¹å…¥, è¢«å¤¹æ—¶ç½®
+ *    axis_force_limited = 1, åŒºé—´ä¸ºç©ºåˆ™å– F = 0;
+ * 4) ç”¨å¯è¡ŒåŠ›é‡ç®— J^T F: ç”± F_out/Tp_out è½¬ç›´è§’åæ ‡,
+ *    è°ƒç”¨ fivebar_force() å†™å› tau_a/tau_bã€‚
  *
- * ¼Ç e0 = B/|B|, n0 = (-e0.y, e0.x), Ôò tau_i = force_gain[i]*F_axis + hip_torque[i]:
- *   force_gain[i]  = (J^T e0)_i / 1000      ÖáÏòÁ¦µ½¹Ø½ÚÁ¦¾ØµÄÔöÒæ [N*m/N]
- *   moment_gain[i] = (J^T n0)_i / |B|       ÷ÅÁ¦¾Øµ½¹Ø½ÚÁ¦¾ØµÄÔöÒæ (ÎŞÁ¿¸Ù)
- *   hip_torque[i]  = moment_gain[i]*T_p     ÷ÅÁ¦¾Ø·ÖÁ¿²úÉúµÄ¹Ø½ÚÁ¦¾Ø [N*m]
- * ·ÖÅäºóÖ¸Áî´æ F_out/Tp_out, ¹© Keil watch µ÷ÊÔ¹Û²â¡£
+ * è®° e0 = B/|B|, n0 = (-e0.y, e0.x), åˆ™ tau_i = force_gain[i]*F_axis + hip_torque[i]:
+ *   force_gain[i]  = (J^T e0)_i / 1000      è½´å‘åŠ›åˆ°å…³èŠ‚åŠ›çŸ©çš„å¢ç›Š [N*m/N]
+ *   moment_gain[i] = (J^T n0)_i / |B|       é«‹åŠ›çŸ©åˆ°å…³èŠ‚åŠ›çŸ©çš„å¢ç›Š (æ— é‡çº²)
+ *   hip_torque[i]  = moment_gain[i]*T_p     é«‹åŠ›çŸ©åˆ†é‡äº§ç”Ÿçš„å…³èŠ‚åŠ›çŸ© [N*m]
+ * åˆ†é…åæŒ‡ä»¤å­˜ F_out/Tp_out, ä¾› Keil watch è°ƒè¯•è§‚æµ‹ã€‚
  */
 void VMC_TorqueAllocate(vmc_t *vmc, float torque_limit_Nm)
 {
-    vmc->tau_a_req = vmc->fk_s.tau_a / 1000.0f;// ·ÖÅäÇ°¹Ø½ÚÁ¦¾Ø [N*m]
-    vmc->tau_b_req = vmc->fk_s.tau_b / 1000.0f;// ·ÖÅäÇ°¹Ø½ÚÁ¦¾Ø [N*m]
-    vmc->axis_force_limited = vmc->hip_moment_limited = 0U;// ÇåÏŞ·ù±êÖ¾
+    vmc->tau_a_req = vmc->fk_s.tau_a / 1000.0f;// åˆ†é…å‰å…³èŠ‚åŠ›çŸ© [N*m]
+    vmc->tau_b_req = vmc->fk_s.tau_b / 1000.0f;// åˆ†é…å‰å…³èŠ‚åŠ›çŸ© [N*m]
+    vmc->axis_force_limited = vmc->hip_moment_limited = 0U;// æ¸…é™å¹…æ ‡å¿—
     if (vmc->fk_s.fk.status != FK_OK || !vmc->fk_s.jac_ok
         || vmc->Lt <= 0.0f || torque_limit_Nm <= 0.0f)
     {
-        vmc->F_out = vmc->Tp_out = 0.0f;// ÎŞĞ§×´Ì¬ÇåÁã
+        vmc->F_out = vmc->Tp_out = 0.0f;// æ— æ•ˆçŠ¶æ€æ¸…é›¶
         vmc->fk_s.tau_a = vmc->fk_s.tau_b = 0.0f;
         return;
     }
     const Jacobian *j = &vmc->fk_s.J;
-    float ex = vmc->fk_s.fk.B.x / vmc->Lt;// ÍÈÖáµ¥Î»ÏòÁ¿ e0
-    float ey = vmc->fk_s.fk.B.y / vmc->Lt;// ÍÈÖáµ¥Î»ÏòÁ¿ e0
+    float ex = vmc->fk_s.fk.B.x / vmc->Lt;// è…¿è½´å•ä½å‘é‡ e0
+    float ey = vmc->fk_s.fk.B.y / vmc->Lt;// è…¿è½´å•ä½å‘é‡ e0
     float force_gain[2] = {(j->j11 * ex + j->j21 * ey) / 1000.0f,
                            (j->j12 * ex + j->j22 * ey) / 1000.0f};
     float moment_gain[2] = {(-j->j11 * ey + j->j21 * ex) / vmc->Lt,
                             (-j->j12 * ey + j->j22 * ex) / vmc->Lt};
-    float moment_Nm = vmc->Tp / 1000.0f;// ÆÚÍû÷ÅÁ¦¾Ø [N*m]
+    float moment_Nm = vmc->Tp / 1000.0f;// æœŸæœ›é«‹åŠ›çŸ© [N*m]
     float hip_torque[2] = {moment_gain[0] * moment_Nm,
                            moment_gain[1] * moment_Nm};
-    float peak = fmaxf(fabsf(hip_torque[0]), fabsf(hip_torque[1]));// Á½¹Ø½Ú·åÖµ [N*m]
+    float peak = fmaxf(fabsf(hip_torque[0]), fabsf(hip_torque[1]));// ä¸¤å…³èŠ‚å³°å€¼ [N*m]
     if (peak > torque_limit_Nm)
     {
-        float scale = torque_limit_Nm / peak;// µÈ±ÈËõĞ¡ÏµÊı
+        float scale = torque_limit_Nm / peak;// ç­‰æ¯”ç¼©å°ç³»æ•°
         moment_Nm *= scale;
         hip_torque[0] *= scale;
         hip_torque[1] *= scale;
         vmc->hip_moment_limited = 1U;
     }
-    float force_low = -FLT_MAX, force_high = FLT_MAX;// ¿ÉĞĞÖáÏòÁ¦Çø¼ä [N]
+    float force_low = -FLT_MAX, force_high = FLT_MAX;// å¯è¡Œè½´å‘åŠ›åŒºé—´ [N]
     for (int i = 0; i < 2; ++i)
     {
         if (fabsf(force_gain[i]) < 1e-8f) continue;
-        float a = (-torque_limit_Nm - hip_torque[i]) / force_gain[i];// tau=-limit ¶ÔÓ¦Á¦ [N]
-        float b = ( torque_limit_Nm - hip_torque[i]) / force_gain[i];// tau=+limit ¶ÔÓ¦Á¦ [N]
+        float a = (-torque_limit_Nm - hip_torque[i]) / force_gain[i];// tau=-limit å¯¹åº”åŠ› [N]
+        float b = ( torque_limit_Nm - hip_torque[i]) / force_gain[i];// tau=+limit å¯¹åº”åŠ› [N]
         float low = fminf(a, b), high = fmaxf(a, b);
         force_low = fmaxf(force_low, low);
         force_high = fminf(force_high, high);
     }
-    float force_N = vmc->F;// ¼ĞÈë¿ÉĞĞÇø¼ä
+    float force_N = vmc->F;// å¤¹å…¥å¯è¡ŒåŒºé—´
     if (force_N < force_low) force_N = force_low;
     if (force_N > force_high) force_N = force_high;
-    // ÷ÅÁ¦¾ØµÈ±ÈËõ·Åºó, ÁãÖáÏòÁ¦×ÜÊÇ¿ÉĞĞ
+    // é«‹åŠ›çŸ©ç­‰æ¯”ç¼©æ”¾å, é›¶è½´å‘åŠ›æ€»æ˜¯å¯è¡Œ
     if (force_low > force_high) force_N = 0.0f;
-    vmc->axis_force_limited = fabsf(force_N - vmc->F) > 1e-3f;// ¼ÇÂ¼ÊÇ·ñ±»¼Ğ
-    vmc->F_out = force_N;// ·ÖÅäºó¿ÉĞĞÖ¸Áî
-    vmc->Tp_out = moment_Nm * 1000.0f;// ·ÖÅäºó÷ÅÁ¦¾Ø [N*mm]
-    vmc->Ft = vmc->Tp_out / vmc->Lt;// Êµ¼ÊÇĞÏòÁ¦ [N]
+    vmc->axis_force_limited = fabsf(force_N - vmc->F) > 1e-3f;// è®°å½•æ˜¯å¦è¢«å¤¹
+    vmc->F_out = force_N;// åˆ†é…åå¯è¡ŒæŒ‡ä»¤
+    vmc->Tp_out = moment_Nm * 1000.0f;// åˆ†é…åé«‹åŠ›çŸ© [N*mm]
+    vmc->Ft = vmc->Tp_out / vmc->Lt;// å®é™…åˆ‡å‘åŠ› [N]
     VMC_force_polar_to_cart(&vmc->fk_s.fk.B, force_N, vmc->Tp_out,
                             &vmc->Fx, &vmc->Fy);
     fivebar_force(j, vmc->Fx, vmc->Fy,
-                   &vmc->fk_s.tau_a, &vmc->fk_s.tau_b);// ÓÃ¿ÉĞĞÁ¦ÖØËã¹Ø½ÚÁ¦¾Ø [N*mm]
+                   &vmc->fk_s.tau_a, &vmc->fk_s.tau_b);// ç”¨å¯è¡ŒåŠ›é‡ç®—å…³èŠ‚åŠ›çŸ© [N*mm]
 }
 

@@ -1,6 +1,6 @@
-/**
+ï»¿/**
 *@file struct_typedef.h
-*@brief ÏîÄ¿³£ÓÃ»ù±¾ÀàĞÍ±ğÃû
+*@brief é¡¹ç›®å¸¸ç”¨åŸºæœ¬ç±»å‹åˆ«å
 *@Author SYi777
 *@Email jyh1621839418@163.com
 *@Date
@@ -14,7 +14,7 @@ typedef signed short int int16_t;
 typedef signed int int32_t;
 typedef signed long long int64_t;
 
-// ¾«È·¿í¶ÈÎŞ·ûºÅÕûÊıÀàĞÍ
+// ç²¾ç¡®å®½åº¦æ— ç¬¦å·æ•´æ•°ç±»å‹
 typedef unsigned char uint8_t;
 typedef unsigned short int uint16_t;
 typedef unsigned int uint32_t;

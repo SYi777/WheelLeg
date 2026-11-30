@@ -1,235 +1,124 @@
 /**
 *@file Leg_Tasks.c
-*@brief ×óÓÒÍÈ¿ØÖÆÈÎÎñÓëµç»úÊä³ö (Ë«ÈÎÎñ)
+*@brief å·¦å³è…¿æ§åˆ¶ä»»åŠ¡ä¸ç”µæœºè¾“å‡º (åŒä»»åŠ¡)
 *@Author SYi777
 *@Email jyh1621839418@163.com
 *@Date 2026/10/10
 *
-*¹²ÏíÁ¿ÓÉ×óÍÈÈÎÎñ¼¯ÖĞ¼ÆËã (²Î¿¼´ïÃî DM-balance: ²¹³¥Á¿¼¯ÖĞÒ»²à¼ÆËã):
-*Õû³µ x/v¡¢Æ½¾ùÍÈ½Ç¡¢¶Ô³Æ LQR¡¢ºá¹öÁ¦²î¡¢·ÀÅü²æÁ¦¾ØÓë¿ØÖÆ×ÜÕ¢¶¼ÔÚ×óÍÈËãºÃ
-*Ğ´Èë bal_sh, ÓÒÍÈÈÎÎñÖ»Ëã±¾ÍÈÕı½â¡¢·¢²¼±¾ÍÈ½Ç¶È²¢È¡ÓÃ¹²ÏíÁ¿ÏÂ·¢¡£
-*Ò£¿ØÀëÏß»ò·Ç CommonCar Ä£Ê½Ê±×ÜÕ¢¶Ï¿ª, È«²¿ÁãÅ¤¾Ø¡£
+*å·¦å³ä»»åŠ¡æŒ‰æœ¬è…¿è§’åº¦å’Œè…¿é•¿å„ç®—ä¸€æ¬¡ LQRï¼Œå…±ç”¨ slip_detect çš„æ•´è½¦ x/vã€‚
+*å·¦å³è½®åŠ›çŸ©ä»ç”±å·¦ä»»åŠ¡ç»Ÿä¸€å‘é€ï¼›æ¨ªæ»šå’Œé˜²åŠˆå‰å„ä»»åŠ¡æŒ‰åŒä¸€åé¦ˆè®¡ç®—ã€‚
+*é¥æ§ç¦»çº¿æˆ–é CommonCar æ¨¡å¼æ—¶æ€»é—¸æ–­å¼€, å…¨éƒ¨é›¶æ‰­çŸ©ã€‚
 **/
 #include "Leg_Tasks.h"
-#include "VMC.h"
-#include "3508_CtrlApplications.h"
-#include "balance.h"
-#include "INS_task.h"
-#include "cmsis_os2.h"
-#include "FreeRTOS.h"
-#include "task.h"
-#include "dwt.h"
-#include "RobotState.h"
-#include "VOFA_Telemetry.h"
-
-extern volatile uint8_t rc_online;
-void RC_OnlineCheck(void);
-
-extern vmc_t vmc_left_s, vmc_right_s;
-balance_t bal_left, bal_right;
-balance_shared_t bal_sh;
-FKResult l;
-
-//Î´Ê¹ÄÜÇÒÎŞ¹ÊÕÏÊ±£¬Ã¿ 20 ms ²¹·¢Ê¹ÄÜ£»²»×Ô¶¯Çå³ı¹ÊÕÏ
-static void checkLegEnable(unsigned first, const DM_state *a, const DM_state *b, uint32_t retry[2])
-{
-    uint32_t now = HAL_GetTick();
-    if (!a->enabled && !a->fault && now - retry[0] >= 20U)
-    {
-        retry[0] = now;
-        DM_Enable(&hfdcan1, &DM8009_Ctrl[first]);
-    }
-    if (!b->enabled && !b->fault && now - retry[1] >= 20U)
-    {
-        retry[1] = now;
-        DM_Enable(&hfdcan1, &DM8009_Ctrl[first + 1]);
-    }
-}
-
-//µç»úÔÚÏß/Ê¹ÄÜ/ÎŞ¹ÊÕÏ/·´À¡/ÍÈÕı½âÓëÑÅ¿É±ÈÓĞĞ§
-static int leg_safety_ok(const DM_Motor *m0, const DM_Motor *m1, const vmc_t *vmc)
-{
-    uint32_t now = HAL_GetTick();
-    return m0->online && m1->online && m0->fb.enabled && m1->fb.enabled
-        && !m0->fb.fault && !m1->fb.fault
-        && (int32_t)(now - m0->last_fb_tick) <= DM_COMM_TIMEOUT_MS
-        && (int32_t)(now - m1->last_fb_tick) <= DM_COMM_TIMEOUT_MS
-        && vmc->fk_s.fk.status == FK_OK && vmc->fk_s.jac_ok;
-}
-
-// Total-gate condition bits; a zero bit identifies a failed prerequisite.
-static uint16_t collectGateMask(void)
-{
-    uint16_t mask = 0U;
-    uint32_t now = HAL_GetTick();
-    for (uint32_t i = 0U; i < 4U; ++i) {
-        const DM_Motor *m = &DM8009_Ctrl[i];
-        if (m->online && m->fb.enabled && !m->fb.fault
-            && (int32_t)(now - m->last_fb_tick) <= DM_COMM_TIMEOUT_MS)
-            mask |= (uint16_t)(1U << i);
-    }
-    if (vmc_left_s.fk_s.fk.status == FK_OK) mask |= 1U << 4;
-    if (vmc_right_s.fk_s.fk.status == FK_OK) mask |= 1U << 5;
-    if (vmc_left_s.fk_s.jac_ok) mask |= 1U << 6;
-    if (vmc_right_s.fk_s.jac_ok) mask |= 1U << 7;
-    if (rc_online) mask |= 1U << 8;
-    if (*getRobotPresentMode() == RobotState_e_CommonCar) mask |= 1U << 9;
-    return mask;
-}
+// é€Ÿåº¦é™å¹…
+#define MOVE_V_MAX          0.15f   // m/s
+#define MOVE_A_MAX          0.30f   // m/s^2
+#define TURN_W_MAX          0.35f   // rad/s
+#define TURN_A_MAX          0.80f   // rad/s^2
+// è½¬å‘å‚æ•°
+#define YAW_KP              0.40f   // N*m/radï¼Œåˆæ¬¡è¯•éªŒå€¼
+#define YAW_KD              0.30f   // N*m/(rad/s)
+#define YAW_T_LIMIT         3.00f   // N*mï¼Œè½¬å‘å ç”¨çš„å•ä¾§è½®åŠ›çŸ©
 
 typedef struct {
-    float start_L, start_R;
-    float progress;
-    uint8_t active;
-} rise_profile_t;
+    float x;       // ç›®æ ‡ä½ç§» [m]
+    float v;       // ç›®æ ‡é€Ÿåº¦ [m/s]
+    float yaw;     // ç›®æ ‡èˆªå‘ [rad]
+    float w;       // ç›®æ ‡åèˆªè§’é€Ÿåº¦ [rad/s]
+} motion_ctrl_t;
 
-static rise_profile_t rise;
+static motion_ctrl_t motion_ctrl;
 
-/**
- * @brief  ÆğÉíÊ±Í¬²½Éú³ÉÁ½²àÍÈ³¤Ä¿±ê£¬ÂäºóÒ»²à»áÔİÍ£¹²Í¬½ø¶È
- * @param  enabled  Ë«ÍÈ¿ØÖÆ×ÜÕ¢×´Ì¬
- * @param  dt       ×óÍÈ¿ØÖÆÖÜÆÚ [s]
- * @return ÎŞ
- */
-static void updateRiseTarget(uint8_t enabled, float dt)
-{
-    if (!enabled) {
-        rise.active = 0U;
-        rise.progress = 0.0f;
-        vmc_left_s.Lt_set = VMC_STAND_LT_MM;
-        vmc_right_s.Lt_set = VMC_STAND_LT_MM;
-        return;
-    }
-    if (!rise.active) {
-        rise.active = 1U;
-        rise.progress = 0.0f;
-        rise.start_L = vmc_left_s.Lt;
-        rise.start_R = vmc_right_s.Lt;
-        vmc_left_s.Lt_set = rise.start_L;
-        vmc_right_s.Lt_set = rise.start_R;
-        return;
-    }
-
-    if (fabsf(vmc_left_s.Lt_set - vmc_left_s.Lt) <= VMC_RISE_MAX_ERR_MM
-        && fabsf(vmc_right_s.Lt_set - vmc_right_s.Lt) <= VMC_RISE_MAX_ERR_MM
-        && rise.progress < 1.0f) {
-        rise.progress += dt / VMC_RISE_TIME_S;
-        if (rise.progress > 1.0f) rise.progress = 1.0f;
-    }
-    float s = rise.progress;
-    float blend = s * s * (3.0f - 2.0f * s);
-    vmc_left_s.Lt_set = rise.start_L + (VMC_STAND_LT_MM - rise.start_L) * blend;
-    vmc_right_s.Lt_set = rise.start_R + (VMC_STAND_LT_MM - rise.start_R) * blend;
-}
+// é¥æ§å™¨åœ¨çº¿æ ‡å¿—
+extern volatile uint8_t rc_online;
+// VMCç»“æ„ä½“
+extern vmc_t vmc_left_s, vmc_right_s;
+// LQRçŠ¶æ€ç©ºé—´ç»“æ„ä½“
+balance_t bal_left, bal_right;
+volatile uint8_t leg_ctrl_ok;
+// è¿åŠ¨å­¦è°ƒè¯•
+FKResult l;
 
 /**
- * @brief ¸üĞÂË«ÍÈ¶¯Á¦Ñ§×´Ì¬Óë¹²ÏíÆ½¾ùÖµ£¬½ö×óÈÎÎñµ÷ÓÃ
- * @param ins Í¬Ò»ÖÜÆÚµÄ»úÌå×ËÌ¬¿ìÕÕ
- * @param dt »ı·ÖÖÜÆÚ [s]
- * @param thR_out ÓÒÍÈ»úÌåÏµ½Ç¿ìÕÕ [rad]£¬¹©·ÀÅü²æ¸´ÓÃ
- * @param dthR_out Í¬Ò»¿ìÕÕµÄ½ÇËÙ¶È [rad/s]
- * @return ÎŞ
- */
-static void updateBalanceState(const INS_t *ins, float dt)
-{
-    // Õû³µ¹²Ïí x/v (ÁÙ½çÇø: ÓÒÍÈÈÎÎñ²¢·¢¶Á bal_sh)
-    taskENTER_CRITICAL();
-    Balance_SharedUpdate(&bal_sh, motor_measure_L.speed_rpm, motor_measure_R.speed_rpm, dt);
-    taskEXIT_CRITICAL();
-
-    // ÆğÁ¢Íê³É: Ë«ÍÈÍÈ³¤Ê×´ÎÍ¬Ê±½Ó½üÄ¿±êÊ±, Ò»´ÎĞÔÇåÁãÎ»ÒÆ»ı·ÖÔ­µã
-    //ÑØÓÃÔ­À´µÄµ½Î»ÇåÁã²ßÂÔ£¬´Ë´¦Ö»·â×°µ÷ÓÃ
-    static uint8_t rise_done = 0;
-    if (!bal_sh.ctrl_ok) rise_done = 0;
-    if (rise_done == 0 && rise.active && rise.progress >= 1.0f
-        && fabsf(vmc_left_s.Lt  - VMC_STAND_LT_MM) < 5.0f
-        && fabsf(vmc_right_s.Lt - VMC_STAND_LT_MM) < 5.0f)
-    {
-        rise_done = 1;
-        bal_sh.x = 0.0f;
-    }
-
-    float phi = LQR_PITCH_SIGN * ins->Pitch;
-    float dphi = LQR_PITCH_SIGN * ins->Gyro[PITCH_GYRO_AXIS];
-    Balance_StateUpdate(&bal_left, &bal_sh, vmc_left_s.theta_b, vmc_left_s.dtheta_b, phi, dphi);
-    Balance_StateUpdate(&bal_right, &bal_sh, vmc_right_s.theta_b, vmc_right_s.dtheta_b, phi, dphi);
-    Balance_MeanUpdate(&bal_sh, &bal_left, &bal_right);
-}
-
-/**
- * @brief ×ó²à¿ØÖÆ¼ÆËãÓëÊä³ö£¬¹²ÏíÁ¿ÔÚ´ËÍ³Ò»¸üĞÂ
- * @param fb0 µÚÒ»¹Ø½Ú·´À¡¿ìÕÕ
- * @param fb1 µÚ¶ş¹Ø½Ú·´À¡¿ìÕÕ
- * @param ins ×ËÌ¬¿ìÕÕ
- * @param dt ¿ØÖÆÖÜÆÚ [s]
- * @return ÎŞ
+ * @brief å·¦ä¾§ LQRã€VMC ä¸åŒè½®ç”µæœºè¾“å‡º
+ * @param fb0 ç¬¬ä¸€å…³èŠ‚åé¦ˆå¿«ç…§
+ * @param fb1 ç¬¬äºŒå…³èŠ‚åé¦ˆå¿«ç…§
+ * @param ins å§¿æ€å¿«ç…§
+ * @return æ— 
  */
 static void calcLeftControl(const DM_state *fb0, const DM_state *fb1, const INS_t *ins, float dt)
 {
-    updateBalanceState(ins, dt); 				//Ë«ÍÈ×´Ì¬¼°¹²ÏíÆ½¾ù
-    Balance_LQRCalc(&bal_left, &bal_sh, 0.5f * (vmc_left_s.Lt + vmc_right_s.Lt));      	//¶Ô³Æ LQR Ö»ËãÒ»´Î
+    leg_ctrl_ok = controlReady();
+	const RC_ctrl_t* rc_p = get_remote_control_point();
+	if (!leg_ctrl_ok)
+	{
+		SlipDetect_ResetOrigin();
+		motion_ctrl.x = 0.0f;
+		motion_ctrl.v = 0.0f;
+		motion_ctrl.yaw = ins->YawTotalAngle;
+		motion_ctrl.w = 0.0f;
+	}
+	else
+	{
+		GetMotionCtrl(get_remote_control_point(), dt);
+	}
 
-    //ºá¹öÓë·ÀÅü²æ
+    float phi = LQR_PITCH_SIGN * ins->Pitch;
+    float dphi = LQR_PITCH_SIGN * ins->Gyro[PITCH_GYRO_AXIS];
+	
+    Balance_StateUpdate(&bal_left, vmc_left_s.theta_b, vmc_left_s.dtheta_b, phi, dphi);
+	// æ¥å…¥ç§»åŠ¨
+    if (leg_ctrl_ok) Balance_LQRCalc(&bal_left, vmc_left_s.Lt, slip_motion.x - motion_ctrl.x, slip_motion.v - motion_ctrl.v, phi, dphi);
+    else    bal_left.T = bal_left.Tp = 0.0f;
+
+    //æ¨ªæ»šä¸é˜²åŠˆå‰
     float roll_f = Roll_Loop(0.0f, ins->Roll, ins->Gyro[1]);
     float anti = AntiSplit_Loop(vmc_left_s.theta_b, vmc_right_s.theta_b);
     anti += ANTI_SPLIT_KD * (vmc_left_s.dtheta_b - vmc_right_s.dtheta_b);
     if (anti >  ANTI_SPLIT_MAX) anti =  ANTI_SPLIT_MAX;
     if (anti < -ANTI_SPLIT_MAX) anti = -ANTI_SPLIT_MAX;
 
-    // ³µÂÖÁ¦¾Ø: ¹«¹² LQR ¡À ²îËÙ×èÄá
-    float vd = bal_sh.vR - bal_sh.vL;     // ×óÓÒÂÖËÙ²î[m/s]
-    float td = LQR_WHEEL_SIGN * vd * WHEEL_DIFF_KD; // ²îËÙ×èÄá[N¡¤m]
+    // è½¦è½®å·®é€Ÿé˜»å°¼
+    float vd = slip_motion.vR - slip_motion.vL; // å·¦å³è½®é€Ÿå·®[m/s]
+    float td = LQR_WHEEL_SIGN * vd * WHEEL_DIFF_KD; // å·®é€Ÿé˜»å°¼[NÂ·m]
     if (td >  WHEEL_DIFF_LIMIT_NM) td =  WHEEL_DIFF_LIMIT_NM;
     if (td < -WHEEL_DIFF_LIMIT_NM) td = -WHEEL_DIFF_LIMIT_NM;
-    float twl = bal_left.T  + td;
-    float twr = bal_left.T  - td;
+	
+	// æ¥å…¥è½¬å‘
+	float ty = YAW_KP * (motion_ctrl.yaw - ins->YawTotalAngle) + YAW_KD * (motion_ctrl.w - ins->Gyro[2]);
+	if (ty >  YAW_T_LIMIT) ty =  YAW_T_LIMIT;
+	if (ty < -YAW_T_LIMIT) ty = -YAW_T_LIMIT;
+
+    // å³ä¾§ LQR è¾“å‡ºç”±å³ä»»åŠ¡æ›´æ–°ï¼›å·¦å³è½®æ‰“åŒ…åœ¨ä¸€å¸§ CAN æŒ‡ä»¤ä¸­å‘é€
+    float right_T;
+    taskENTER_CRITICAL();
+    right_T = bal_right.T;
+    taskEXIT_CRITICAL();
+
+	float twl = bal_left.T + td + ty;
+	float twr = right_T    - td - ty;
     if (twl >  LQR_T_LIMIT_NM) twl =  LQR_T_LIMIT_NM;
     if (twl < -LQR_T_LIMIT_NM) twl = -LQR_T_LIMIT_NM;
     if (twr >  LQR_T_LIMIT_NM) twr =  LQR_T_LIMIT_NM;
     if (twr < -LQR_T_LIMIT_NM) twr = -LQR_T_LIMIT_NM;
 
-    // ¿ØÖÆ×ÜÕ¢: 4 µç»ú°²È« + Á½ÍÈ FK/Jac + Ò£¿ØÔÚÏß + CommonCar Ä£Ê½ (È«³µÎ¨Ò»ÅĞ¶¨µã)
-    int ready = leg_safety_ok(&DM8009_Ctrl[0], &DM8009_Ctrl[1], &vmc_left_s) && leg_safety_ok(&DM8009_Ctrl[2], &DM8009_Ctrl[3], &vmc_right_s);
-    int ok = ready && rc_online && *getRobotPresentMode() == RobotState_e_CommonCar;
-    uint16_t gate_mask = collectGateMask();
-    updateRiseTarget((uint8_t)ok, dt);
-    static uint8_t previous_ok = 0U;
-    uint8_t dropped_now = previous_ok && !ok;
-    previous_ok = (uint8_t)ok;
-
-    // Ìá½»¹²ÏíÊä³ö×é (ÁÙ½çÇøÒ»ÖÂ¿ìÕÕ: ÓÒÍÈÒªÃ´È«¾ÉÒªÃ´È«ĞÂ)
-    taskENTER_CRITICAL();
-    bal_sh.Tp = bal_left.Tp;
-    bal_sh.F_roll      = roll_f;
-    bal_sh.Tp_anti      = anti;
-    bal_sh.gate_mask     = gate_mask;
-    if (dropped_now) bal_sh.gate_drop_mask = gate_mask;
-    bal_sh.ctrl_ok       = (uint8_t)ok;
-    taskEXIT_CRITICAL();
-
-    // ---- ×óÍÈ÷ÅÊä³ö ----
+    // ---- å·¦è…¿é«‹è¾“å‡º ----
     float ta = 0.0f, tb = 0.0f;
-    if (ok)
+    if (leg_ctrl_ok)
     {
-        // ×óÍÈ: ¹²Ïíºá¹öÈ¡Õı, ·ÀÅü²æÈ¡¸º
-        vmc_left_s.F_roll =  roll_f;
-        vmc_left_s.Tp  =  bal_left.Tp - anti;
+        // å·¦è…¿æ¨ªæ»šå–æ­£, é˜²åŠˆå‰å–è´Ÿ
+        vmc_left_s.F_roll 	=  roll_f;
+        vmc_left_s.Tp  		=  bal_left.Tp - anti;
 
-        // Á¦Á´: J^T F -> ¹Ø½ÚÁ¦¾Ø[N¡¤mm]
-        VMC_ForceCalc(&vmc_left_s, fb0->processed_pos, fb1->processed_pos, bal_left.phi);
-        ta = vmc_left_s.fk_s.tau_a / 1000.0f;   // N¡¤mm -> N¡¤m
+		// vmcè®¡ç®—é«‹éƒ¨è¾“å‡º				//æ³¨ï¼šå¯ä»¥æ£€æŸ¥è¾“å‡ºæ˜¯ä»¥æåæ ‡è¿˜æ˜¯ç›´è§’åæ ‡å½¢å¼
+        VMC_ForceCalc(&vmc_left_s, fb0->processed_pos, fb1->processed_pos, phi);
+        ta = vmc_left_s.fk_s.tau_a / 1000.0f;   // NÂ·mm -> NÂ·m
         tb = vmc_left_s.fk_s.tau_b / 1000.0f;
     }
     else
     {
-        // ±£»¤: ¸´Î» + ÁãÅ¤¾Ø, ·ÀÖ¹±£³Ö×îºóÒ»Ö¡Á¦¾Ø
-        Balance_Reset(&bal_left);
-        vmc_left_s.Tp = 0.0f;
-        vmc_left_s.F_out = vmc_left_s.Tp_out = 0.0f;
-        vmc_left_s.axis_force_limited = vmc_left_s.hip_moment_limited = 0U;
-        vmc_left_s.fk_s.tau_a = vmc_left_s.fk_s.tau_b = 0.0f;
-        vmc_left_s.first_flag = 1U;
-        bal_sh.x = 0.0f;   // ÇåÁãÎ»ÒÆ»ı·ÖÔ­µã
+        // ä¿æŠ¤
+        VMC_Reset(&vmc_left_s);
     }
 
     if (ta >  TORQUE_LIMIT) ta =  TORQUE_LIMIT;
@@ -241,20 +130,19 @@ static void calcLeftControl(const DM_state *fb0, const DM_state *fb1, const INS_
     Set_LeftTwoTorqueMIT(&hfdcan1, &DM8009_Ctrl[1], tb);
     DM_SendCmd(&hfdcan1, &DM8009_Ctrl[1]);
 
-    // ---- ÂÖì±Êä³ö ----
-    if (ok) WheelTorque_Send(&hfdcan2, twl, twr);
+    // ---- è½®æ¯‚è¾“å‡º ----
+    if (leg_ctrl_ok) WheelTorque_Send(&hfdcan2, twl, twr);
     else    WheelTorque_Send(&hfdcan2, 0.0f, 0.0f);
 
 }
 
 /**
- * @brief  ×óÍÈ 1 ms ÖÜÆÚÈÎÎñ: ¹²Ïí×´Ì¬¼ÆËãÓë×óÍÈ/³µÂÖµç»úÊä³ö
- * @param  argument  Î´Ê¹ÓÃµÄ RTOS ÈÎÎñ²ÎÊı
- * @return ÎŞ, ÈÎÎñ³ÖĞøÑ­»·
+ * @brief  å·¦è…¿ 1 ms å‘¨æœŸä»»åŠ¡: æœ¬è…¿ LQRã€VMC ä¸åŒè½®è¾“å‡º
+ * @param  argument  æœªä½¿ç”¨çš„ RTOS ä»»åŠ¡å‚æ•°
+ * @return æ— , ä»»åŠ¡æŒç»­å¾ªç¯
  *
- * ¹²ÏíÁ¿Î¨Ò»Éú²úÕß: Õû³µ x/v »ı·Ö¡¢¶Ô³Æ LQR(Æ½¾ùÍÈ½Ç)¡¢ºá¹öÁ¦²î¡¢
- * ·ÀÅü²æÁ¦¾ØÓë¿ØÖÆ×ÜÕ¢ ctrl_ok È«²¿ÔÚ´ËËãºÃĞ´Èë bal_sh, ÓÒÍÈÈÎÎñÖ»¶Á;
- * ±¾ÈÎÎñÍ¬Ê±Íê³É×óÍÈ÷Åµç»úÓë×óÓÒÂÖì±µÄÖ¸ÁîÏÂ·¢¡£
+ * x/v ç”± slip_detect æä¾›ï¼Œå³è½®çš„ LQR åŠ›çŸ©ç”±å³ä»»åŠ¡è®¡ç®—ï¼›
+ * æœ¬ä»»åŠ¡è´Ÿè´£å·¦é«‹ä¸å·¦å³è½®æ¯‚çš„æŒ‡ä»¤ä¸‹å‘ã€‚
  */
 void LLeg_task(void *argument)
 {
@@ -278,13 +166,8 @@ void LLeg_task(void *argument)
 
     while (1)
     {
-		
-		
         float dt = DWT_GetDeltaT(&dwt_last);
         if (dt <= 0.0f || dt >= 0.01f) dt = 0.001f;
-
-        // Ò£¿ØÆ÷µôÏß¼ì²â (1kHz, È«³µÎ¨Ò»µ÷ÓÃµã)
-        RC_OnlineCheck();
 
         DM_state fb0, fb1;
         INS_t ins;
@@ -294,19 +177,20 @@ void LLeg_task(void *argument)
         ins = INS;
         taskEXIT_CRITICAL();
 
+		// æ£€æŸ¥å¹¶è¡¥å‘ä½¿èƒ½
         checkLegEnable(0, &fb0, &fb1, last_enable_retry_tick);
 
-        // ×óÍÈÕı½â + ¼«×ø±ê×´Ì¬
+        // å·¦è…¿æ­£è§£ï¼Œå¹¶é€šè¿‡é›…å„æ¯”è®¡ç®—æœ«ç«¯é€Ÿåº¦
         VMC_StateUpdateWithVelocity(&vmc_left_s, fb0.processed_pos, fb1.processed_pos, fb0.velocity, fb1.velocity, dt);
 
-        calcLeftControl(&fb0, &fb1, &ins, dt); //Æ½ºâ¼ÆËãÓëµç»úÊä³ö
-        VOFA_TelemetryTick(&ins);
+        calcLeftControl(&fb0, &fb1, &ins, dt);
+        //VOFA_TelemetryTick(&ins);
 		
 		l = fivebar_fk(fb0.processed_pos , fb1.processed_pos);
 		
 		//WheelTorque_Send(&hfdcan2, 5.0f, 5.0f);
 
-        // Î¬³ÖÈÎÎñÖÜÆÚ
+        // ç»´æŒä»»åŠ¡å‘¨æœŸ
         next_wake += period;
         if ((int32_t)(next_wake - osKernelGetTickCount()) <= 0)
             next_wake = osKernelGetTickCount() + period;
@@ -315,43 +199,49 @@ void LLeg_task(void *argument)
 }
 
 /**
- * @brief ÓÒ²à·¢²¼ÍÈ½Ç£¬¶ÁÈ¡¹²ÏíÊä³ö²¢Ö´ĞĞ±¾ÍÈÁ¦Ó³Éä
- * @param fb0 µÚÒ»¹Ø½Ú·´À¡¿ìÕÕ
- * @param fb1 µÚ¶ş¹Ø½Ú·´À¡¿ìÕÕ
- * @return ÎŞ
+ * @brief å³ä¾§ LQRã€VMC ä¸é«‹ç”µæœºè¾“å‡º
+ * @param fb0 ç¬¬ä¸€å…³èŠ‚åé¦ˆå¿«ç…§
+ * @param fb1 ç¬¬äºŒå…³èŠ‚åé¦ˆå¿«ç…§
+ * @param ins å§¿æ€å¿«ç…§
+ * @return æ— 
  */
-static void calcRightControl(const DM_state *fb0, const DM_state *fb1)
+static void calcRightControl(const DM_state *fb0, const DM_state *fb1, const INS_t *ins)
 {
-    // ---- ÷ÅÊä³ö: È¡ÓÃ¹²ÏíÁ¿ (ÁÙ½çÇøÒ»ÖÂ¿ìÕÕ) ----
-    uint8_t ok_snap; float tp_snap, rf_snap, an_snap, phi_snap;
+    float phi = LQR_PITCH_SIGN * ins->Pitch;
+    float dphi = LQR_PITCH_SIGN * ins->Gyro[PITCH_GYRO_AXIS];
+	
+    balance_t next = {0};
+    Balance_StateUpdate(&next, vmc_right_s.theta_b, vmc_right_s.dtheta_b, phi, dphi);
+    if (leg_ctrl_ok) Balance_LQRCalc(&next, vmc_right_s.Lt, slip_motion.x - motion_ctrl.x, slip_motion.v - motion_ctrl.v, phi, dphi);
+
+    // å³è½®åŠ›çŸ©ç”±å·¦ä»»åŠ¡æ‰“åŒ…å‘é€ï¼Œæœ¬ä»»åŠ¡ä¸€æ¬¡å‘å¸ƒå®Œæ•´çš„å³è…¿ LQR è¾“å‡º
     taskENTER_CRITICAL();
-    ok_snap = bal_sh.ctrl_ok;
-    tp_snap = bal_sh.Tp;
-    rf_snap = bal_sh.F_roll;
-    an_snap = bal_sh.Tp_anti;
-    phi_snap = bal_right.phi;
+    bal_right = next;
     taskEXIT_CRITICAL();
 
-    float ta = 0.0f, tb = 0.0f;
-    if (ok_snap)   // ×ÜÕ¢ÓÉ×óÍÈÈÎÎñÅĞ¶¨
-    {
-        // ÓÒÍÈ: ¹²Ïíºá¹öÈ¡¸º, ·ÀÅü²æÈ¡Õı
-        vmc_right_s.F_roll = -rf_snap;
-        vmc_right_s.Tp  =  tp_snap + an_snap;
+    // æ¨ªæ»šä¸é˜²åŠˆå‰ï¼šå³è…¿åˆ†åˆ«å–åå’Œå–æ­£
+    float roll_f = Roll_Loop(0.0f, ins->Roll, ins->Gyro[1]);
+    float anti = AntiSplit_Loop(vmc_left_s.theta_b, vmc_right_s.theta_b);
+    anti += ANTI_SPLIT_KD * (vmc_left_s.dtheta_b - vmc_right_s.dtheta_b);
+    if (anti >  ANTI_SPLIT_MAX) anti =  ANTI_SPLIT_MAX;
+    if (anti < -ANTI_SPLIT_MAX) anti = -ANTI_SPLIT_MAX;
 
-        // Á¦Á´: J^T F -> ¹Ø½ÚÁ¦¾Ø[N¡¤mm] (³öÔË¶¯Ñ§ºóÈ¡·´)
-        VMC_ForceCalc(&vmc_right_s, -fb0->processed_pos, -fb1->processed_pos, phi_snap);
+    // ---- å³è…¿é«‹è¾“å‡º ----
+    float ta = 0.0f, tb = 0.0f;
+    if (leg_ctrl_ok)
+    {
+        vmc_right_s.F_roll = -roll_f;
+        vmc_right_s.Tp  =  next.Tp + anti;
+
+        // åŠ›é“¾: J^T F -> å…³èŠ‚åŠ›çŸ©[NÂ·mm] (å‡ºè¿åŠ¨å­¦åå–å)
+        VMC_ForceCalc(&vmc_right_s, -fb0->processed_pos, -fb1->processed_pos, phi);
         ta = -vmc_right_s.fk_s.tau_a / 1000.0f;
         tb = -vmc_right_s.fk_s.tau_b / 1000.0f;
     }
     else
     {
-        // ±£»¤: ¸´Î» + ÁãÅ¤¾Ø, ·ÀÖ¹±£³Ö×îºóÒ»Ö¡Á¦¾Ø
-        vmc_right_s.Tp = 0.0f;
-        vmc_right_s.F_out = vmc_right_s.Tp_out = 0.0f;
-        vmc_right_s.axis_force_limited = vmc_right_s.hip_moment_limited = 0U;
-        vmc_right_s.fk_s.tau_a = vmc_right_s.fk_s.tau_b = 0.0f;
-        vmc_right_s.first_flag = 1U;
+        // ä¿æŠ¤
+        VMC_Reset(&vmc_right_s);
     }
 
     if (ta >  TORQUE_LIMIT) ta =  TORQUE_LIMIT;
@@ -366,13 +256,12 @@ static void calcRightControl(const DM_state *fb0, const DM_state *fb1)
 }
 
 /**
- * @brief  ÓÒÍÈ 1 ms ÖÜÆÚÈÎÎñ: Ö»Ëã±¾ÍÈ²¢ÏÂ·¢÷Åµç»úÖ¸Áî
- * @param  argument  Î´Ê¹ÓÃµÄ RTOS ÈÎÎñ²ÎÊı
- * @return ÎŞ, ÈÎÎñ³ÖĞøÑ­»·
+ * @brief  å³è…¿ 1 ms å‘¨æœŸä»»åŠ¡: æœ¬è…¿ LQRã€VMC ä¸é«‹ç”µæœºè¾“å‡º
+ * @param  argument  æœªä½¿ç”¨çš„ RTOS ä»»åŠ¡å‚æ•°
+ * @return æ— , ä»»åŠ¡æŒç»­å¾ªç¯
  *
- * ¹²Ïí×´Ì¬´¿Ïû·ÑÕß: Ö»×ö±¾ÍÈ·´À¡¿ìÕÕ¡¢±¾ÍÈÕı½â¡¢Ïò bal_sh ·¢²¼±¾ÍÈ½Ç¶È,
- * È»ºóÈ¡ÓÃ×óÍÈÈÎÎñËãºÃµÄ Tp/F_roll/Tp_anti Óë×ÜÕ¢ ctrl_ok,
- * Íê³É±¾ÍÈÁ¦¾ØÓ³ÉäÓëÏÂ·¢; ²»ÅÜ LQR¡¢ºá¹ö¡¢·ÀÅü²æÓëÒ£¿Ø¼ì²â¡£
+ * ä» slip_detect è¯»å–æ•´è½¦ x/vï¼ŒæŒ‰æœ¬è…¿è…¿è§’ä¸è…¿é•¿è®¡ç®— LQRï¼›
+ * å³è½®åŠ›çŸ©ä¾›å·¦ä»»åŠ¡æ‰“åŒ…å‘é€ï¼Œé«‹ç”µæœºç”±æœ¬ä»»åŠ¡ç›´æ¥å‘é€ã€‚
  */
 void RLeg_task(void *argument)
 {
@@ -400,18 +289,20 @@ void RLeg_task(void *argument)
         if (dt <= 0.0f || dt >= 0.01f) dt = 0.001f;
 
         DM_state fb0, fb1;
+        INS_t ins;
         taskENTER_CRITICAL();
         fb0 = DM8009_Ctrl[2].fb;
         fb1 = DM8009_Ctrl[3].fb;
+        ins = INS;
         taskEXIT_CRITICAL();
 
         checkLegEnable(2, &fb0, &fb1, last_enable_retry_tick);
 
-        // ÓÒÍÈÕı½â (¾µÏñ: ½øÔË¶¯Ñ§Ç°È¡·´)
+        // å³è…¿æ­£è§£ (é•œåƒ: è¿›è¿åŠ¨å­¦å‰å–å)
         VMC_StateUpdateWithVelocity(&vmc_right_s, -fb0.processed_pos, -fb1.processed_pos, -fb0.velocity, -fb1.velocity, dt);
-        calcRightControl(&fb0, &fb1); //·¢²¼×´Ì¬²¢Ö´ĞĞ¹²ÏíÖ¸Áî
+        calcRightControl(&fb0, &fb1, &ins);
 
-        // Î¬³ÖÈÎÎñÖÜÆÚ
+        // ç»´æŒä»»åŠ¡å‘¨æœŸ
         next_wake += period;
         if ((int32_t)(next_wake - osKernelGetTickCount()) <= 0)
             next_wake = osKernelGetTickCount() + period;
@@ -419,12 +310,58 @@ void RLeg_task(void *argument)
     }
 }
 
+// è·å–ç§»åŠ¨æ“ä½œæŒ‡ä»¤
+void GetMotionCtrl(const RC_ctrl_t* rc_p, float dt)
+{
+	motion_ctrl.v = 0.15 * rc_p->rc.ch[3] / 660.0f;
+	motion_ctrl.w = 0.35 * rc_p->rc.ch[2] / 660.0f;
+	
+	motion_ctrl.x 	+= motion_ctrl.v * dt;
+	motion_ctrl.yaw += motion_ctrl.w * dt;
+}
+
+//æœªä½¿èƒ½ä¸”æ— æ•…éšœæ—¶ï¼Œæ¯ 20 ms è¡¥å‘ä½¿èƒ½ï¼›ä¸è‡ªåŠ¨æ¸…é™¤æ•…éšœ
+static void checkLegEnable(unsigned first, const DM_state *a, const DM_state *b, uint32_t retry[2])
+{
+    uint32_t now = HAL_GetTick();
+    if (!a->enabled && !a->fault && now - retry[0] >= 20U)
+    {
+        retry[0] = now;
+        DM_Enable(&hfdcan1, &DM8009_Ctrl[first]);
+    }
+    if (!b->enabled && !b->fault && now - retry[1] >= 20U)
+    {
+        retry[1] = now;
+        DM_Enable(&hfdcan1, &DM8009_Ctrl[first + 1]);
+    }
+}
+
+//ç”µæœºåœ¨çº¿/ä½¿èƒ½/æ— æ•…éšœ/åé¦ˆ/è…¿æ­£è§£ä¸é›…å¯æ¯”æœ‰æ•ˆ
+static int leg_safety_ok(const DM_Motor *m0, const DM_Motor *m1, const vmc_t *vmc)
+{
+    uint32_t now = HAL_GetTick();
+    return m0->online && m1->online && m0->fb.enabled && m1->fb.enabled
+        && !m0->fb.fault && !m1->fb.fault
+        && (int32_t)(now - m0->last_fb_tick) <= DM_COMM_TIMEOUT_MS
+        && (int32_t)(now - m1->last_fb_tick) <= DM_COMM_TIMEOUT_MS
+        && vmc->fk_s.fk.status == FK_OK && vmc->fk_s.jac_ok;
+}
+
+// å·¦ä»»åŠ¡åˆ¤å®šä¸€æ¬¡åŒè…¿æ§åˆ¶æ¡ä»¶ï¼Œå³ä»»åŠ¡æ²¿ç”¨åŒä¸€æ€»é—¸
+static uint8_t controlReady(void)
+{
+    int ready = leg_safety_ok(&DM8009_Ctrl[0], &DM8009_Ctrl[1], &vmc_left_s)
+             && leg_safety_ok(&DM8009_Ctrl[2], &DM8009_Ctrl[3], &vmc_right_s);
+    return (uint8_t)(ready && rc_online
+        && *getRobotPresentMode() == RobotState_e_CommonCar);
+}
+
 /**
- * @brief  ºá¹ö PD »·: ÓÉºá¹ö½ÇÓë½ÇËÙ¶È¼ÆËã×óÓÒÍÈÁ¦²î
- * @param  roll_set   Ä¿±êºá¹ö½Ç[rad]
- * @param  roll       µ±Ç°ºá¹ö½Ç[rad]
- * @param  roll_gyro  ºá¹ö½ÇËÙ¶È[rad/s]
- * @return ºá¹öÁ¦²î[N], ÒÑÏŞ·ù
+ * @brief  æ¨ªæ»š PD ç¯: ç”±æ¨ªæ»šè§’ä¸è§’é€Ÿåº¦è®¡ç®—å·¦å³è…¿åŠ›å·®
+ * @param  roll_set   ç›®æ ‡æ¨ªæ»šè§’[rad]
+ * @param  roll       å½“å‰æ¨ªæ»šè§’[rad]
+ * @param  roll_gyro  æ¨ªæ»šè§’é€Ÿåº¦[rad/s]
+ * @return æ¨ªæ»šåŠ›å·®[N], å·²é™å¹…
  */
 float Roll_Loop(float roll_set, float roll, float roll_gyro)
 {
@@ -435,10 +372,10 @@ float Roll_Loop(float roll_set, float roll, float roll_gyro)
 }
 
 /**
- * @brief  ·ÀÅü²æ P »·: ÓÉ×óÓÒÍÈÏà¶Ô»úÉí½Ç²î¼ÆËãĞŞÕıÁ¦¾Ø
- * @param  theta_left   ×óÍÈÏà¶Ô»úÉí½Ç[rad]
- * @param  theta_right  ÓÒÍÈÏà¶Ô»úÉí½Ç[rad]
- * @return ĞŞÕıÁ¦¾Ø[N¡¤mm], ÒÑÏŞ·ù
+ * @brief  é˜²åŠˆå‰ P ç¯: ç”±å·¦å³è…¿ç›¸å¯¹æœºèº«è§’å·®è®¡ç®—ä¿®æ­£åŠ›çŸ©
+ * @param  theta_left   å·¦è…¿ç›¸å¯¹æœºèº«è§’[rad]
+ * @param  theta_right  å³è…¿ç›¸å¯¹æœºèº«è§’[rad]
+ * @return ä¿®æ­£åŠ›çŸ©[NÂ·mm], å·²é™å¹…
  */
 float AntiSplit_Loop(float theta_left, float theta_right)
 {

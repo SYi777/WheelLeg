@@ -1,23 +1,93 @@
 #include "balance.h"
+#include "balance_refactor_legacy.h"
 #include "VMC.h"
 #include "INS_task.h"
 #include <math.h>
 #include <stdio.h>
-void Old_Update(balance_t *, const balance_shared_t *, const vmc_t *, const INS_t *);
-int main(void) {
- balance_t l={0},r={0},old={0}; balance_shared_t sh={0},ref={0}; vmc_t vmc={0}; INS_t ins={0};
- for(int i=0;i<1000;i++) {
-  float a=(i%37-18)*0.013f,b=(i%41-20)*0.017f;
-  vmc.theta_b=a; vmc.dtheta_b=b; ins.Pitch=(i%17-8)*.02f; ins.Gyro[PITCH_GYRO_AXIS]=(i%19-9)*.11f;
-  sh.x=(i%23-11)*.3f; sh.v=(i%29-14)*.12f;
-  Balance_StateUpdate(&l,&sh,a,b,LQR_PITCH_SIGN*ins.Pitch,LQR_PITCH_SIGN*ins.Gyro[PITCH_GYRO_AXIS]);
-  Balance_StateUpdate(&r,&sh,b,a,LQR_PITCH_SIGN*ins.Pitch,LQR_PITCH_SIGN*ins.Gyro[PITCH_GYRO_AXIS]);
-  Balance_MeanUpdate(&sh,&l,&r);
-  ref=sh; ref.theta=.5f*(LQR_LEG_SIGN*a+LQR_LEG_SIGN*b)-LQR_PITCH_SIGN*ins.Pitch;
-  ref.dtheta=.5f*(LQR_LEG_SIGN*b+LQR_LEG_SIGN*a)-LQR_PITCH_SIGN*ins.Gyro[PITCH_GYRO_AXIS];
-  Old_Update(&old,&ref,&vmc,&ins); Balance_LQRCalc(&l,&sh,212.48f);
-  // The frozen reference K is rounded to four decimals; the fit is anchored at 153 mm.
-  if(fabsf(old.T-l.T)>5e-4f || fabsf(old.Tp-l.Tp)>.5f || fabsf(old.theta-l.theta)>1e-6f) {printf("FAIL: %d\n",i);return 1;}
- }
- printf("PASS: 1000 original/refactored state and LQR comparisons\n");return 0;
+
+void Old_Update(old_balance_t *, const legacy_shared_t *, const vmc_t *, const INS_t *);
+
+static int closeEnough(float a, float b, float tolerance)
+{
+    return fabsf(a - b) <= tolerance;
+}
+
+int main(void)
+{
+    balance_t left = {0}, right = {0};
+    old_balance_t old = {0};
+    legacy_shared_t legacy = {0};
+    vmc_t vmc = {0};
+    INS_t ins = {0};
+
+    // 等长、等角时，两套 LQR 都应与原有单套 LQR 输出一致。
+    for (int i = 0; i < 1000; ++i) {
+        float theta_b = (i % 37 - 18) * 0.013f;
+        float dtheta_b = (i % 41 - 20) * 0.017f;
+        float x = (i % 23 - 11) * 0.3f;
+        float v = (i % 29 - 14) * 0.12f;
+        float phi, dphi;
+
+        vmc.theta_b = theta_b;
+        vmc.dtheta_b = dtheta_b;
+        ins.Pitch = (i % 17 - 8) * 0.02f;
+        ins.Gyro[PITCH_GYRO_AXIS] = (i % 19 - 9) * 0.11f;
+        phi = LQR_PITCH_SIGN * ins.Pitch;
+        dphi = LQR_PITCH_SIGN * ins.Gyro[PITCH_GYRO_AXIS];
+
+        Balance_StateUpdate(&left, theta_b, dtheta_b, phi, dphi);
+        Balance_StateUpdate(&right, theta_b, dtheta_b, phi, dphi);
+        Balance_LQRCalc(&left, 212.48f, x, v, phi, dphi);
+        Balance_LQRCalc(&right, 212.48f, x, v, phi, dphi);
+
+        legacy.theta = left.theta;
+        legacy.dtheta = left.dtheta;
+        legacy.x = x;
+        legacy.v = v;
+        Old_Update(&old, &legacy, &vmc, &ins);
+
+        // 冻结的固定 K 只有四位小数，现有腿长曲线在 153 mm 锚定。
+        if (!closeEnough(old.theta, left.theta, 1e-6f) ||
+            !closeEnough(old.T, left.T, 5e-4f) ||
+            !closeEnough(old.Tp, left.Tp, 0.5f) ||
+            !closeEnough(left.T, right.T, 1e-6f) ||
+            !closeEnough(left.Tp, right.Tp, 1e-3f)) {
+            printf("FAIL: equal legs, sample %d\n", i);
+            return 1;
+        }
+    }
+
+    // 同一份 x/v 和机身姿态；不同腿角与腿长应各自产生输出。
+    {
+        const float x = 0.008f, v = -0.012f;
+        const float phi = 0.005f, dphi = -0.003f;
+        float left_T, left_Tp, right_T, right_Tp;
+        Balance_StateUpdate(&left, 0.02f, 0.01f, phi, dphi);
+        Balance_StateUpdate(&right, -0.015f, -0.02f, phi, dphi);
+        Balance_LQRCalc(&left, 170.0f, x, v, phi, dphi);
+        Balance_LQRCalc(&right, 210.0f, x, v, phi, dphi);
+        left_T = left.T; left_Tp = left.Tp;
+        right_T = right.T; right_Tp = right.Tp;
+        if (closeEnough(left_T, right_T, 1e-3f) ||
+            closeEnough(left_Tp, right_Tp, 1.0f)) {
+            printf("FAIL: distinct legs produced the same output\n");
+            return 1;
+        }
+
+        // 互换左右输入后，输出也应互换；不能隐含使用平均腿角或平均腿长。
+        Balance_StateUpdate(&left, -0.015f, -0.02f, phi, dphi);
+        Balance_StateUpdate(&right, 0.02f, 0.01f, phi, dphi);
+        Balance_LQRCalc(&left, 210.0f, x, v, phi, dphi);
+        Balance_LQRCalc(&right, 170.0f, x, v, phi, dphi);
+        if (!closeEnough(left.T, right_T, 1e-6f) ||
+            !closeEnough(left.Tp, right_Tp, 1e-3f) ||
+            !closeEnough(right.T, left_T, 1e-6f) ||
+            !closeEnough(right.Tp, left_Tp, 1e-3f)) {
+            printf("FAIL: swapping legs changed the outputs\n");
+            return 1;
+        }
+    }
+
+    printf("PASS: 1000 equal-leg regressions and separate-leg symmetry\n");
+    return 0;
 }

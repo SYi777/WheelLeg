@@ -1,34 +1,34 @@
-/**
+ï»¿/**
 *@file Remote_control.c
-*@brief Ò£¿ØÆ÷ SBUS Êı¾İ½ÓÊÕ¡¢½âÎöÓëµôÏß¼ì²â
-*@Author Íõ²İ·² SYi777
+*@brief é¥æ§å™¨ SBUS æ•°æ®æ¥æ”¶ã€è§£æä¸æ‰çº¿æ£€æµ‹
+*@Author ç‹è‰å‡¡ SYi777
 *@Email jyh1621839418@163.com
 *@Date 2026-10-13
 *
-*²Î¿¼Íõ²İ·²µÄ C °åÊµÏÖ£¬ÒÆÖ²µ½ H7 ²¢Ê¹ÓÃ HAL ³õÊ¼»¯ DMA£¬Ôö¼ÓÒ£¿ØÆ÷ÀëÏß±£»¤¡£
+*å‚è€ƒç‹è‰å‡¡çš„ C æ¿å®ç°ï¼Œç§»æ¤åˆ° H7 å¹¶ä½¿ç”¨ HAL åˆå§‹åŒ– DMAï¼Œå¢åŠ é¥æ§å™¨ç¦»çº¿ä¿æŠ¤ã€‚
 **/
-// SBUS Ğ­ÒéËµÃ÷²Î¿¼Íõ²İ·²µÄÒ£¿ØÆ÷ÊµÏÖ
-// ½âÎöÂß¼­ÒÆÖ²×Ô C °å£¬DMA ÓÉ HAL ³õÊ¼»¯
+// SBUS åè®®è¯´æ˜å‚è€ƒç‹è‰å‡¡çš„é¥æ§å™¨å®ç°
+// è§£æé€»è¾‘ç§»æ¤è‡ª C æ¿ï¼ŒDMA ç”± HAL åˆå§‹åŒ–
 #include "Remote_control.h"
 #include "struct_typedef.h"
 
-volatile uint8_t rc_online = 0;			// Ò£¿ØÆ÷ÔÚÏß±êÖ¾[0 ÀëÏß, 1 ÔÚÏß]
-volatile uint8_t flag      = 0;			// ĞÂÖ¡±êÖ¾[1 ±íÊ¾ÊÕµ½ĞÂÖ¡]
-volatile uint32_t error_count = 0;		// Á¬ĞøÎŞÖ¡¼ÆÊı[ms]
+volatile uint8_t rc_online = 0;			// é¥æ§å™¨åœ¨çº¿æ ‡å¿—[0 ç¦»çº¿, 1 åœ¨çº¿]
+volatile uint8_t flag      = 0;			// æ–°å¸§æ ‡å¿—[1 è¡¨ç¤ºæ”¶åˆ°æ–°å¸§]
+volatile uint32_t error_count = 0;		// è¿ç»­æ— å¸§è®¡æ•°[ms]
 
-RC_ctrl_t remote_ctrl;// Ò£¿ØÆ÷Êı¾İ
-__attribute__ ((section(".ARM.__at_0x24000000"))) uint8_t SBUS_MultiRx_Buf[2][SBUS_RX_BUF_NUM];// SBUS Ë«»º³å½ÓÊÕÇø£¬¹Ì¶¨ÓÚ 0x24000000£¬·ÀÖ¹ DMA Ô½½ç
-// ÄÚ²¿º¯ÊıÉùÃ÷
+RC_ctrl_t remote_ctrl;// é¥æ§å™¨æ•°æ®
+__attribute__ ((section(".ARM.__at_0x24000000"))) uint8_t SBUS_MultiRx_Buf[2][SBUS_RX_BUF_NUM];// SBUS åŒç¼“å†²æ¥æ”¶åŒºï¼Œå›ºå®šäº 0x24000000ï¼Œé˜²æ­¢ DMA è¶Šç•Œ
+// å†…éƒ¨å‡½æ•°å£°æ˜
 static void SBUS_TO_RC(volatile const uint8_t *sbus_buf, RC_ctrl_t *rc_ctrl);
 static int16_t RC_abs(int16_t value);
 static void USER_USART5_RxHandler(UART_HandleTypeDef *huart, uint16_t Size);
 /**
- * @brief  ½âÎöÒ»Ö¡ SBUS Êı¾İ²¢¸üĞÂÒ£¿ØÆ÷×´Ì¬
- * @param  sbus_buf     ÊÕµ½µÄ SBUS Ô­Ê¼Êı¾İ
- * @param  remote_ctrl  Êä³öµÄÒ£¿ØÆ÷×´Ì¬
- * @return ÎŞ
+ * @brief  è§£æä¸€å¸§ SBUS æ•°æ®å¹¶æ›´æ–°é¥æ§å™¨çŠ¶æ€
+ * @param  sbus_buf     æ”¶åˆ°çš„ SBUS åŸå§‹æ•°æ®
+ * @param  remote_ctrl  è¾“å‡ºçš„é¥æ§å™¨çŠ¶æ€
+ * @return æ— 
  *
- * ¸÷Í¨µÀÎª 11 Î»Ô­Ê¼Öµ£¬½âÎöºóÍ³Ò»¿Û³ı RC_CH_VALUE_OFFSET ÁãÆ«¡£
+ * å„é€šé“ä¸º 11 ä½åŸå§‹å€¼ï¼Œè§£æåç»Ÿä¸€æ‰£é™¤ RC_CH_VALUE_OFFSET é›¶åã€‚
  */
 static void SBUS_TO_RC(volatile const uint8_t *sbus_buf, RC_ctrl_t *remote_ctrl)
 {
@@ -37,20 +37,20 @@ static void SBUS_TO_RC(volatile const uint8_t *sbus_buf, RC_ctrl_t *remote_ctrl)
         return;
     }
 
-    remote_ctrl->rc.ch[0] = (sbus_buf[0] | (sbus_buf[1] << 8)) & 0x07ff;        // Í¨µÀ 0
-    remote_ctrl->rc.ch[1] = ((sbus_buf[1] >> 3) | (sbus_buf[2] << 5)) & 0x07ff; // Í¨µÀ 1
-    remote_ctrl->rc.ch[2] = ((sbus_buf[2] >> 6) | (sbus_buf[3] << 2) |          // Í¨µÀ 2
+    remote_ctrl->rc.ch[0] = (sbus_buf[0] | (sbus_buf[1] << 8)) & 0x07ff;        // é€šé“ 0
+    remote_ctrl->rc.ch[1] = ((sbus_buf[1] >> 3) | (sbus_buf[2] << 5)) & 0x07ff; // é€šé“ 1
+    remote_ctrl->rc.ch[2] = ((sbus_buf[2] >> 6) | (sbus_buf[3] << 2) |          // é€šé“ 2
                          (sbus_buf[4] << 10)) &0x07ff;
-    remote_ctrl->rc.ch[3] = ((sbus_buf[4] >> 1) | (sbus_buf[5] << 7)) & 0x07ff; // Í¨µÀ 3
-    remote_ctrl->rc.s[0] = ((sbus_buf[5] >> 4) & 0x0003);                  		// ×ó²¦¸Ë
-    remote_ctrl->rc.s[1] = ((sbus_buf[5] >> 4) & 0x000C) >> 2;                  // ÓÒ²¦¸Ë
-    remote_ctrl->mouse.x = sbus_buf[6] | (sbus_buf[7] << 8);                    // Êó±ê X Öá
-    remote_ctrl->mouse.y = sbus_buf[8] | (sbus_buf[9] << 8);                    // Êó±ê Y Öá
-    remote_ctrl->mouse.z = sbus_buf[10] | (sbus_buf[11] << 8);                  // Êó±ê Z Öá
-    remote_ctrl->mouse.press_l = sbus_buf[12];                                  // Êó±ê×ó¼ü
-    remote_ctrl->mouse.press_r = sbus_buf[13];                                  // Êó±êÓÒ¼ü
-    remote_ctrl->key.v = sbus_buf[14] | (sbus_buf[15] << 8);                    // ¼üÅÌ°´¼ü
-    remote_ctrl->rc.ch[4] = sbus_buf[16] | (sbus_buf[17] << 8);                 // Í¨µÀ 4
+    remote_ctrl->rc.ch[3] = ((sbus_buf[4] >> 1) | (sbus_buf[5] << 7)) & 0x07ff; // é€šé“ 3
+    remote_ctrl->rc.s[0] = ((sbus_buf[5] >> 4) & 0x0003);                  		// å·¦æ‹¨æ†
+    remote_ctrl->rc.s[1] = ((sbus_buf[5] >> 4) & 0x000C) >> 2;                  // å³æ‹¨æ†
+    remote_ctrl->mouse.x = sbus_buf[6] | (sbus_buf[7] << 8);                    // é¼ æ ‡ X è½´
+    remote_ctrl->mouse.y = sbus_buf[8] | (sbus_buf[9] << 8);                    // é¼ æ ‡ Y è½´
+    remote_ctrl->mouse.z = sbus_buf[10] | (sbus_buf[11] << 8);                  // é¼ æ ‡ Z è½´
+    remote_ctrl->mouse.press_l = sbus_buf[12];                                  // é¼ æ ‡å·¦é”®
+    remote_ctrl->mouse.press_r = sbus_buf[13];                                  // é¼ æ ‡å³é”®
+    remote_ctrl->key.v = sbus_buf[14] | (sbus_buf[15] << 8);                    // é”®ç›˜æŒ‰é”®
+    remote_ctrl->rc.ch[4] = sbus_buf[16] | (sbus_buf[17] << 8);                 // é€šé“ 4
 
     remote_ctrl->rc.ch[0] -= RC_CH_VALUE_OFFSET;
     remote_ctrl->rc.ch[1] -= RC_CH_VALUE_OFFSET;
@@ -59,29 +59,29 @@ static void SBUS_TO_RC(volatile const uint8_t *sbus_buf, RC_ctrl_t *remote_ctrl)
     remote_ctrl->rc.ch[4] -= RC_CH_VALUE_OFFSET;
 }
 
-// ÇóÍ¨µÀÖµµÄ¾ø¶ÔÖµ
+// æ±‚é€šé“å€¼çš„ç»å¯¹å€¼
 static int16_t RC_abs(int16_t value)
 {
     return (value > 0) ? value : -value;
 }
 
 /**
- * @brief  ´¦Àí UART5 DMA Ë«»º³å½ÓÊÕÊÂ¼ş
- * @param  huart  UART ¾ä±ú
- * @param  Size   ±¾´Î½ÓÊÕµÄ×Ö½ÚÊı
- * @return ÎŞ
+ * @brief  å¤„ç† UART5 DMA åŒç¼“å†²æ¥æ”¶äº‹ä»¶
+ * @param  huart  UART å¥æŸ„
+ * @param  Size   æœ¬æ¬¡æ¥æ”¶çš„å­—èŠ‚æ•°
+ * @return æ— 
  *
- * ¸ù¾İ DMA Ä¿±ê»º³åÇøÎ»ÅĞ¶Ï½ÓÊÕÍê³ÉµÄÊÇÄÄ¸ö»º³åÇø£¬
- * ½öÔÚ³¤¶ÈµÈÓÚ RC_FRAME_LENGTH Ê±½âÎö¡£
+ * æ ¹æ® DMA ç›®æ ‡ç¼“å†²åŒºä½åˆ¤æ–­æ¥æ”¶å®Œæˆçš„æ˜¯å“ªä¸ªç¼“å†²åŒºï¼Œ
+ * ä»…åœ¨é•¿åº¦ç­‰äº RC_FRAME_LENGTH æ—¶è§£æã€‚
  */
 static void USER_USART5_RxHandler(UART_HandleTypeDef *huart, uint16_t Size)
 {
-    flag = 1;   // ÊÕµ½½ÓÊÕÊÂ¼ş£¬Î¹¹·
+    flag = 1;   // æ”¶åˆ°æ¥æ”¶äº‹ä»¶ï¼Œå–‚ç‹—
 	
 	
     if (((((DMA_Stream_TypeDef *)huart->hdmarx->Instance)->CR) & DMA_SxCR_CT) == RESET)
     {
-        // »º³åÇø 0 ½ÓÊÕÍê³É
+        // ç¼“å†²åŒº 0 æ¥æ”¶å®Œæˆ
         __HAL_DMA_DISABLE(huart->hdmarx);
         ((DMA_Stream_TypeDef *)huart->hdmarx->Instance)->CR |= DMA_SxCR_CT;
         __HAL_DMA_SET_COUNTER(huart->hdmarx, SBUS_RX_BUF_NUM);
@@ -92,7 +92,7 @@ static void USER_USART5_RxHandler(UART_HandleTypeDef *huart, uint16_t Size)
     }
     else
     {
-        // »º³åÇø 1 ½ÓÊÕÍê³É
+        // ç¼“å†²åŒº 1 æ¥æ”¶å®Œæˆ
         __HAL_DMA_DISABLE(huart->hdmarx);
         ((DMA_Stream_TypeDef *)huart->hdmarx->Instance)->CR &= ~(DMA_SxCR_CT);
         __HAL_DMA_SET_COUNTER(huart->hdmarx, SBUS_RX_BUF_NUM);
@@ -105,10 +105,10 @@ static void USER_USART5_RxHandler(UART_HandleTypeDef *huart, uint16_t Size)
 }
 
 /**
- * @brief  ½« UART5 ½ÓÊÕÊÂ¼ş×ª½»¸øÒ£¿ØÆ÷´¦Àíº¯Êı
- * @param  huart  ´¥·¢ÊÂ¼şµÄ UART ¾ä±ú
- * @param  Size   ±¾´Î½ÓÊÕµÄ×Ö½ÚÊı
- * @return ÎŞ
+ * @brief  å°† UART5 æ¥æ”¶äº‹ä»¶è½¬äº¤ç»™é¥æ§å™¨å¤„ç†å‡½æ•°
+ * @param  huart  è§¦å‘äº‹ä»¶çš„ UART å¥æŸ„
+ * @param  Size   æœ¬æ¬¡æ¥æ”¶çš„å­—èŠ‚æ•°
+ * @return æ— 
  */
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 {
@@ -117,18 +117,18 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
         USER_USART5_RxHandler(huart, Size);
     }
 }
-// »ñÈ¡È«¾ÖÒ£¿ØÆ÷Êı¾İÖ¸Õë
+// è·å–å…¨å±€é¥æ§å™¨æ•°æ®æŒ‡é’ˆ
 const RC_ctrl_t *get_remote_control_point(void)
 {
     return &remote_ctrl;
 }
 
 /**
- * @brief  ¼ì²âÒ£¿ØÆ÷Í¨µÀÓë²¦¸ËÊı¾İÊÇ·ñÒì³£
- * @return 0 Õı³££»1 Òì³££¬ÇÒÒ£¿ØÆ÷×´Ì¬ÒÑÇåÁã
+ * @brief  æ£€æµ‹é¥æ§å™¨é€šé“ä¸æ‹¨æ†æ•°æ®æ˜¯å¦å¼‚å¸¸
+ * @return 0 æ­£å¸¸ï¼›1 å¼‚å¸¸ï¼Œä¸”é¥æ§å™¨çŠ¶æ€å·²æ¸…é›¶
  *
- * ÈÎÒ»Í¨µÀ¾ø¶ÔÖµ³¬¹ı RC_CHANNAL_ERROR_VALUE »ò²¦¸ËÖµÎª 0 ¼´ÅĞÎªÒì³££¬
- * Òì³£Ê±½«Ò£¿ØÆ÷Êı¾İÈ«²¿ÇåÁã£¬²¦¸ËÖÃÎª RC_SW_DOWN¡£
+ * ä»»ä¸€é€šé“ç»å¯¹å€¼è¶…è¿‡ RC_CHANNAL_ERROR_VALUE æˆ–æ‹¨æ†å€¼ä¸º 0 å³åˆ¤ä¸ºå¼‚å¸¸ï¼Œ
+ * å¼‚å¸¸æ—¶å°†é¥æ§å™¨æ•°æ®å…¨éƒ¨æ¸…é›¶ï¼Œæ‹¨æ†ç½®ä¸º RC_SW_DOWNã€‚
  */
 uint8_t RC_data_is_error(void)
 {
@@ -155,15 +155,15 @@ error:
     remote_ctrl.key.v = 0;
     return 1;
 }
-// ÖØÆô UART5 DMA Ë«»º³å½ÓÊÕ
+// é‡å¯ UART5 DMA åŒç¼“å†²æ¥æ”¶
 void slove_data_error(void)
 {
     RC_restart(SBUS_RX_BUF_NUM, SBUS_MultiRx_Buf[0], SBUS_MultiRx_Buf[1]);
 }
-// ³õÊ¼»¯ UART5 DMA Ë«»º³å½ÓÊÕ
+// åˆå§‹åŒ– UART5 DMA åŒç¼“å†²æ¥æ”¶
 void RemoteContrlInit(void)
 {
-	// Æô¶¯ DMA Ë«»º³å½ÓÊÕ
+	// å¯åŠ¨ DMA åŒç¼“å†²æ¥æ”¶
 	USART_RxDMA_DoubleBuffer_Init(&huart5,(uint32_t *)SBUS_MultiRx_Buf[0],(uint32_t *)SBUS_MultiRx_Buf[1],SBUS_RX_BUF_NUM);
 }
 
@@ -173,23 +173,23 @@ volatile uint8_t* GetRCOnlineFlag(void)
 }
 
 /**
- * @brief  Ò£¿ØÆ÷µôÏß¼ì²â£¬Ğè 1kHz ÖÜÆÚµ÷ÓÃ
- * @return ÎŞ
+ * @brief  é¥æ§å™¨æ‰çº¿æ£€æµ‹ï¼Œéœ€ 1kHz å‘¨æœŸè°ƒç”¨
+ * @return æ— 
  *
- * flag ÓÉ½ÓÊÕÖĞ¶ÏÖÃ 1£¬±¾º¯ÊıÓÉ×óÍÈÈÎÎñ°´ 1 kHz µ÷ÓÃ£¨È«³µÎ¨Ò»µ÷ÓÃµã£©£»
- * Á¬ĞøÔ¼ 100 ms Î´ÊÕµ½Ö¡Ê±Çå³ı rc_online£¬»Ö¸´ÊÕÖ¡ºó×Ô¶¯ÖÃ 1¡£
+ * flag ç”±æ¥æ”¶ä¸­æ–­ç½® 1ï¼Œæœ¬å‡½æ•°ç”±å·¦è…¿ä»»åŠ¡æŒ‰ 1 kHz è°ƒç”¨ï¼ˆå…¨è½¦å”¯ä¸€è°ƒç”¨ç‚¹ï¼‰ï¼›
+ * è¿ç»­çº¦ 100 ms æœªæ”¶åˆ°å¸§æ—¶æ¸…é™¤ rc_onlineï¼Œæ¢å¤æ”¶å¸§åè‡ªåŠ¨ç½® 1ã€‚
  */
 void RC_OnlineCheck(void)
 {
     if (flag)
     {
-        flag = 0;               // Çå±êÖ¾£¬µÈ´ıÏÂÒ»Ö¡
-        rc_online = 1;          // ÓĞÖ¡£¬ÅĞÎªÔÚÏß
+        flag = 0;               // æ¸…æ ‡å¿—ï¼Œç­‰å¾…ä¸‹ä¸€å¸§
+        rc_online = 1;          // æœ‰å¸§ï¼Œåˆ¤ä¸ºåœ¨çº¿
         error_count = 0;
     }
     else
     {
-        if (error_count < 100U) error_count++;   // Ã¿ºÁÃë¼ÓÒ»£¬·â¶¥·ÀÒç³ö
-        if (error_count >= 100U) rc_online = 0;  // Ô¼ 100 ms ÎŞÖ¡ÅĞµôÏß
+        if (error_count < 100U) error_count++;   // æ¯æ¯«ç§’åŠ ä¸€ï¼Œå°é¡¶é˜²æº¢å‡º
+        if (error_count >= 100U) rc_online = 0;  // çº¦ 100 ms æ— å¸§åˆ¤æ‰çº¿
     }
 }

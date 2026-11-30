@@ -37,9 +37,9 @@
 #endif
 
 extern volatile uint8_t rc_online;
+extern volatile uint8_t leg_ctrl_ok;
 extern vmc_t vmc_left_s, vmc_right_s;
 extern balance_t bal_left, bal_right;
-extern balance_shared_t bal_sh;
 
 typedef struct {
     float ch[VOFA_CHANNELS];
@@ -131,9 +131,9 @@ void VOFA_TelemetryTick(const INS_t *ins)
 
 #if VOFA_SLIP_DIAG
     frame.ch[0]  = (float)now * 0.001f;
-    frame.ch[1]  = (float)bal_sh.ctrl_ok;
-    frame.ch[2]  = bal_sh.vL;
-    frame.ch[3]  = bal_sh.vR;
+    frame.ch[1]  = (float)leg_ctrl_ok;
+    frame.ch[2]  = slip_motion.vL;
+    frame.ch[3]  = slip_motion.vR;
     frame.ch[4]  = ins->MotionAccel_b[0];
     frame.ch[5]  = ins->MotionAccel_b[1];
     frame.ch[6]  = ins->MotionAccel_n[0];
@@ -146,8 +146,8 @@ void VOFA_TelemetryTick(const INS_t *ins)
     frame.ch[13] = vmc_right_s.dLt;
     frame.ch[14] = vmc_left_s.dtheta_b;
     frame.ch[15] = vmc_right_s.dtheta_b;
-    frame.ch[16] = bal_left.phi;
-    frame.ch[17] = bal_sh.theta;
+    frame.ch[16] = LQR_PITCH_SIGN * ins->Pitch;
+    frame.ch[17] = bal_left.theta;
     frame.ch[18] = (float)wheel_drive_diag.current_cmd_raw[0];
     frame.ch[19] = (float)wheel_drive_diag.current_cmd_raw[1];
     frame.ch[20] = slip_detect_diag.est_v_m_s;
@@ -157,11 +157,10 @@ void VOFA_TelemetryTick(const INS_t *ins)
     frame.ch[24] = (float)slip_detect_diag.state;
 #elif VOFA_MOTOR_DIAG
     // Commands are MIT feedforward torque in motor sign; feedback uses the same sign.
-    (void)ins;
     frame.ch[0]  = (float)now * 0.001f;
-    frame.ch[1]  = (float)bal_sh.ctrl_ok;
-    frame.ch[2]  = (float)bal_sh.gate_mask;
-    frame.ch[3]  = (float)bal_sh.gate_drop_mask;
+    frame.ch[1]  = (float)leg_ctrl_ok;
+    frame.ch[2]  = bal_left.T;
+    frame.ch[3]  = bal_right.T;
     frame.ch[4]  = (float)hip_state_mask();
     frame.ch[5]  = (float)hip_error_codes();
     frame.ch[6]  = (float)hip_tx_fail_mask();
@@ -191,17 +190,17 @@ void VOFA_TelemetryTick(const INS_t *ins)
     frame.ch[29] = (float)motor_measure_R.given_current;
     frame.ch[30] = (float)motor_measure_L.speed_rpm;
     frame.ch[31] = (float)motor_measure_R.speed_rpm;
-    frame.ch[32] = bal_left.phi;
-    frame.ch[33] = bal_left.dphi;
+    frame.ch[32] = LQR_PITCH_SIGN * ins->Pitch;
+    frame.ch[33] = LQR_PITCH_SIGN * ins->Gyro[PITCH_GYRO_AXIS];
     frame.ch[34] = bal_left.theta;
     frame.ch[35] = bal_right.theta;
     frame.ch[36] = vmc_left_s.Tp_out * 0.001f;
     frame.ch[37] = bal_left.Tp * 0.001f;
-    frame.ch[38] = bal_sh.Tp_anti * 0.001f;
+    frame.ch[38] = bal_right.Tp * 0.001f;
     frame.ch[39] = vmc_right_s.Tp_out * 0.001f;
     frame.ch[40] = slip_detect_diag.wheel_x_m;
     frame.ch[41] = slip_detect_diag.est_x_m;
-    frame.ch[42] = bal_sh.x;
+    frame.ch[42] = slip_motion.x;
     frame.ch[43] = (float)(now - DM8009_Ctrl[2].last_fb_tick);
     frame.ch[44] = (float)(now - DM8009_Ctrl[3].last_fb_tick);
     frame.ch[45] = (float)DM8009_Ctrl[2].tx_fail_cnt;
@@ -225,19 +224,19 @@ void VOFA_TelemetryTick(const INS_t *ins)
                         | (vmc_right_s.hip_moment_limited ? 8U : 0U);
 
     frame.ch[0]  = (float)now * 0.001f;
-    frame.ch[1]  = (float)bal_sh.ctrl_ok;
+    frame.ch[1]  = (float)leg_ctrl_ok;
     frame.ch[2]  = (float)rc_online;
     frame.ch[3]  = (float)motor_enable_mask();
     frame.ch[4]  = (float)fk_mask;
     frame.ch[5]  = (float)jac_mask;
-    frame.ch[6]  = bal_sh.theta;
-    frame.ch[7]  = bal_sh.dtheta;
-    frame.ch[8]  = bal_left.phi;
-    frame.ch[9]  = bal_left.dphi;
-    frame.ch[10] = bal_sh.x;
-    frame.ch[11] = bal_sh.v;
-    frame.ch[12] = bal_sh.vL;
-    frame.ch[13] = bal_sh.vR;
+    frame.ch[6]  = 0.5f * (bal_left.theta + bal_right.theta);
+    frame.ch[7]  = 0.5f * (bal_left.dtheta + bal_right.dtheta);
+    frame.ch[8]  = LQR_PITCH_SIGN * ins->Pitch;
+    frame.ch[9]  = LQR_PITCH_SIGN * ins->Gyro[PITCH_GYRO_AXIS];
+    frame.ch[10] = slip_motion.x;
+    frame.ch[11] = slip_motion.v;
+    frame.ch[12] = slip_motion.vL;
+    frame.ch[13] = slip_motion.vR;
     frame.ch[14] = vmc_left_s.Lt;
     frame.ch[15] = vmc_right_s.Lt;
     frame.ch[16] = vmc_left_s.Lt_set;
@@ -247,15 +246,15 @@ void VOFA_TelemetryTick(const INS_t *ins)
     frame.ch[20] = vmc_left_s.theta_b;
     frame.ch[21] = vmc_right_s.theta_b;
     frame.ch[22] = bal_left.T;
-    frame.ch[23] = bal_left.Tp * 0.001f;
+    frame.ch[23] = bal_right.T;
     frame.ch[24] = vmc_left_s.F_out;
     frame.ch[25] = vmc_right_s.F_out;
     frame.ch[26] = vmc_left_s.Tp_out * 0.001f;
     frame.ch[27] = vmc_right_s.Tp_out * 0.001f;
     frame.ch[28] = vmc_left_s.F_spring;
     frame.ch[29] = vmc_right_s.F_spring;
-    frame.ch[30] = bal_sh.F_roll;
-    frame.ch[31] = bal_sh.Tp_anti * 0.001f;
+    frame.ch[30] = vmc_left_s.F_roll;
+    frame.ch[31] = (bal_left.Tp - vmc_left_s.Tp) * 0.001f;
     frame.ch[32] = (float)wheel_drive_diag.current_cmd_raw[0];
     frame.ch[33] = (float)wheel_drive_diag.current_cmd_raw[1];
     frame.ch[34] = (float)motor_measure_L.given_current;

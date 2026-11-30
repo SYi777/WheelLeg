@@ -1,14 +1,14 @@
-/**
+ï»¿/**
 *@file 3508_CtrlApplications.h
-*@brief C620 ÂÖµç»ú¿ØÖÆÖ¡Óë·´À¡Êı¾İ½Ó¿Ú
+*@brief C620 è½®ç”µæœºæ§åˆ¶å¸§ä¸åé¦ˆæ•°æ®æ¥å£
 *@Author SYi777
 *@Email jyh1621839418@163.com
 *@Date
 *
-*¿ØÖÆÖ¡ CAN ID 0x200£»×ó¡¢ÓÒÂÖ·´À¡ ID ·Ö±ğÎª 0x201¡¢0x202¡£
-*·´À¡Ö¡ 8 ×Ö½Ú: ecd[0..1] ±àÂëÆ÷Ô­Ê¼Öµ [0~8191], speed_rpm[2..3] ×ªËÙ [rpm],
-*given_current[4..5] µçÁ÷Ô­Ê¼Öµ, temperate[6] ÎÂ¶È [¡æ]¡£
-*motor_measure_t.last_ecd ±£´æÉÏÒ»ÖÜÆÚ ecd£¬ÓÃÓÚÍ³¼ÆÈ¦Êı¡£
+*æ§åˆ¶å¸§ CAN ID 0x200ï¼›å·¦ã€å³è½®åé¦ˆ ID åˆ†åˆ«ä¸º 0x201ã€0x202ã€‚
+*åé¦ˆå¸§ 8 å­—èŠ‚: ecd[0..1] ç¼–ç å™¨åŸå§‹å€¼ [0~8191], speed_rpm[2..3] è½¬é€Ÿ [rpm],
+*given_current[4..5] ç”µæµåŸå§‹å€¼, temperate[6] æ¸©åº¦ [â„ƒ]ã€‚
+*motor_measure_t.last_ecd ä¿å­˜ä¸Šä¸€å‘¨æœŸ ecdï¼Œç”¨äºç»Ÿè®¡åœˆæ•°ã€‚
 **/
 #ifndef __3508_CTRLAPPLICATIONS_H
 #define __3508_CTRLAPPLICATIONS_H
@@ -17,9 +17,9 @@
 #include "fdcan.h"
 #include <string.h>
 
-#define CTRL_ID 		0x200	// Á¦¾Ø¿ØÖÆÖ¡ ID
-#define CAN_3508_ML_ID  0x201	// ×óÂÖ·´À¡±¨ÎÄ ID
-#define CAN_3508_MR_ID  0x202	// ÓÒÂÖ·´À¡±¨ÎÄ ID
+#define CTRL_ID 		0x200	// åŠ›çŸ©æ§åˆ¶å¸§ ID
+#define CAN_3508_ML_ID  0x201	// å·¦è½®åé¦ˆæŠ¥æ–‡ ID
+#define CAN_3508_MR_ID  0x202	// å³è½®åé¦ˆæŠ¥æ–‡ ID
 
 typedef struct
 {
@@ -39,17 +39,17 @@ typedef struct
 	(ptr)->temperate = (data)[6];                                  \
 }
 
-extern motor_measure_t motor_measure_L;   // ×óÂÖ·´À¡Êı¾İ
-extern motor_measure_t motor_measure_R;   // ÓÒÂÖ·´À¡Êı¾İ
+extern motor_measure_t motor_measure_L;   // å·¦è½®åé¦ˆæ•°æ®
+extern motor_measure_t motor_measure_R;   // å³è½®åé¦ˆæ•°æ®
 
-/* ½ö×÷Õï¶Ï¼ÇÂ¼£¬²»²ÎÓë¿ØÖÆ£»Ö¸ÁîÓë·´À¡¾ù±£Áô C620 Ô­Ê¼·ûºÅÔ¼¶¨
- * current_cmd_raw[2]  ×î½üÒ»´ÎÏÂ·¢µÄÔ­Ê¼µçÁ÷Ö¸Áî, [0] ×óÂÖ¡¢[1] ÓÒÂÖ
- * tx_status           ×î½üÒ»´Î FDCAN ·¢ËÍ·µ»Ø×´Ì¬
- * tx_cnt              ·¢ËÍ³É¹¦ÀÛ¼Æ´ÎÊı
- * tx_fail_cnt         ·¢ËÍÊ§°ÜÀÛ¼Æ´ÎÊı
- * last_cmd_tick       ×î½üÒ»´Î·¢ËÍ³É¹¦Ê±¿Ì [ms]
- * last_fb_tick[2]     ×ó¡¢ÓÒÂÖ×î½üÒ»´Î·´À¡Ê±¿Ì [ms]
- * rx_cnt[2]           ×ó¡¢ÓÒÂÖ·´À¡Ö¡ÀÛ¼Æ¼ÆÊı
+/* ä»…ä½œè¯Šæ–­è®°å½•ï¼Œä¸å‚ä¸æ§åˆ¶ï¼›æŒ‡ä»¤ä¸åé¦ˆå‡ä¿ç•™ C620 åŸå§‹ç¬¦å·çº¦å®š
+ * current_cmd_raw[2]  æœ€è¿‘ä¸€æ¬¡ä¸‹å‘çš„åŸå§‹ç”µæµæŒ‡ä»¤, [0] å·¦è½®ã€[1] å³è½®
+ * tx_status           æœ€è¿‘ä¸€æ¬¡ FDCAN å‘é€è¿”å›çŠ¶æ€
+ * tx_cnt              å‘é€æˆåŠŸç´¯è®¡æ¬¡æ•°
+ * tx_fail_cnt         å‘é€å¤±è´¥ç´¯è®¡æ¬¡æ•°
+ * last_cmd_tick       æœ€è¿‘ä¸€æ¬¡å‘é€æˆåŠŸæ—¶åˆ» [ms]
+ * last_fb_tick[2]     å·¦ã€å³è½®æœ€è¿‘ä¸€æ¬¡åé¦ˆæ—¶åˆ» [ms]
+ * rx_cnt[2]           å·¦ã€å³è½®åé¦ˆå¸§ç´¯è®¡è®¡æ•°
  */
 typedef struct
 {

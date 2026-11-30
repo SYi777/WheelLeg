@@ -1,75 +1,52 @@
 /**
 *@file balance.h
-*@brief ¶Ô³Æ LQR Æ½ºâ²ÎÊı¡¢×´Ì¬Óë½Ó¿ÚÉùÃ÷
+*@brief å•è…¿ LQR å¹³è¡¡å‚æ•°ã€çŠ¶æ€ä¸æ¥å£å£°æ˜
 *@Author SYi777
 *@Email jyh1621839418@163.com
 *@Date 2026/10/11
 *
-*×´Ì¬Ë³ĞòÎª theta¡¢theta_dot¡¢x¡¢x_dot¡¢phi¡¢phi_dot¡£
-*Ë«ÈÎÎñ¼Ü¹¹: ¹²ÏíÁ¿ÓÉ×óÍÈÈÎÎñ¼¯ÖĞ¼ÆËã, ÓÒÍÈÈÎÎñÖ»¶Á¡£
+*çŠ¶æ€é¡ºåºä¸º thetaã€theta_dotã€xã€x_dotã€phiã€phi_dotã€‚
+*å·¦å³è…¿å„ç”¨æœ¬è…¿è§’åº¦å’Œè…¿é•¿è®¡ç®— LQRï¼Œæ•´è½¦ x/v ç”± slip_detect ç»Ÿä¸€æä¾›ã€‚
 **/
 #ifndef __BALANCE_H
 #define __BALANCE_H
 #include <stdint.h>
 
-// ´«¸ĞÆ÷×ø±êÏµÏÂµÄÆ½ºâ½Ç [rad], ²»ÊÇÖÊĞÄÆ«ÒÆ y [m]
+// åŠ¨åŠ›å­¦ä¸–ç•Œç³»ä¸‹çš„å¹³è¡¡è…¿è§’ [rad]ï¼Œä¸æ˜¯è´¨å¿ƒåç§» y [m]
 #define THETA_E_RAD         0//(0.065042f)
 #define PITCH_GYRO_AXIS     0
-// Ä£ĞÍÏµ -> ´«¸ĞÆ÷/Çı¶¯Ïµ µÄ·ûºÅ»»Ëã
-#define LQR_LEG_SIGN        (1.0f)   // ÍÈ½Ç
-#define LQR_PITCH_SIGN      (1.0f)   // ¸©Ñö
-#define LQR_TP_SIGN         (1.0f)   // ÷ÅÁ¦¾Ø
-#define LQR_WHEEL_SIGN      (-1.0f)  // ÂÖÁ¦¾Ø
-#define WHEEL_V_SIGN_L      (-1.0f)  // ×óÂÖ×ªËÙ·ûºÅ
-#define WHEEL_V_SIGN_R      (1.0f)   // ÓÒÂÖ×ªËÙ·ûºÅ
+// æ¨¡å‹ç³» -> ä¼ æ„Ÿå™¨/é©±åŠ¨ç³»çš„ç¬¦å·æ¢ç®—
+#define LQR_LEG_SIGN        (1.0f)   // è…¿è§’
+#define LQR_PITCH_SIGN      (1.0f)   // ä¿¯ä»°
+#define LQR_TP_SIGN         (1.0f)   // é«‹åŠ›çŸ©
+#define LQR_WHEEL_SIGN      (-1.0f)  // è½®åŠ›çŸ©
+#define WHEEL_V_SIGN_L      (-1.0f)  // å·¦è½®è½¬é€Ÿç¬¦å·
+#define WHEEL_V_SIGN_R      (1.0f)   // å³è½®è½¬é€Ÿç¬¦å·
 #define WHEEL_RADIUS_M      0.06f
-// µç»ú×ª×Ó RPM -> ÂÖĞÄÏßËÙ¶È»»ËãÏµÊı [m/s/RPM] (ÑØÓÃÏÖÓĞÖµ)
-#define WHEEL_RPM_TO_M_S    0.000327f
-// ÏŞ·ù
-#define LQR_T_LIMIT_NM      5.0f     // ÂÖÁ¦¾Ø [N*m]
-#define LQR_TP_LIMIT_NMM    13000.0f // ÷ÅÁ¦¾Ø [N*mm]
-// ¶Ô v_R-v_L µÄ¸º·´À¡ (²îËÙ×èÄá), ÒÔÄ£ĞÍÇ°ÏòÂÖÁ¦¾Ø±íÊ¾
-#define WHEEL_DIFF_KD       0.0f     // ×èÄáÔöÒæ [N*m/(m/s)]
-#define WHEEL_DIFF_LIMIT_NM 0.8f     // ²îËÙ×èÄáÏŞ·ù [N*m]
 
-//¶¯Á¦Ñ§ÊÀ½çÏµ£ºX Ïò³µÇ°¡¢Z ÏòÉÏ£»theta = theta_b - phi
-//x/v Îª¹²ÏíÀï³ÌµÄ¹Û²ì¸±±¾£¬²»µ¥¶À»ı·Ö£»T/Tp Ö»ÓÉ LQR µ÷ÓÃÕß¸üĞÂ
+// ç”µæœºè½¬å­ RPM -> è½®å¿ƒçº¿é€Ÿåº¦æ¢ç®—ç³»æ•° [m/s/RPM] (æ²¿ç”¨ç°æœ‰å€¼)
+#define WHEEL_RPM_TO_M_S    0.000327f
+
+// é™å¹…
+#define LQR_T_LIMIT_NM      10.0f     // è½®åŠ›çŸ© [N*m]
+#define LQR_TP_LIMIT_NMM    13000.0f // é«‹åŠ›çŸ© [N*mm]
+// å¯¹ v_R-v_L çš„è´Ÿåé¦ˆ (å·®é€Ÿé˜»å°¼)ï¼Œä»¥æ¨¡å‹å‰å‘è½®åŠ›çŸ©è¡¨ç¤º
+#define WHEEL_DIFF_KD       1.0f     // é˜»å°¼å¢ç›Š [N*m/(m/s)]
+#define WHEEL_DIFF_LIMIT_NM 8.0f     // å·®é€ŸåŠ›çŸ©é™å¹… [N*m]
+
+// æœ¬è…¿ä¸–ç•Œç³»è…¿è§’åŠæœ¬è…¿ LQR è¾“å‡º
 typedef struct
 {
-    float theta, dtheta;                   // ÊÀ½çÏµÍÈ½Ç [rad] / ÍÈ½ÇËÙ¶È [rad/s]
-    float x, v;                            // ¾µÏñ¹²ÏíÎ»ÒÆ [m] / ËÙ¶È [m/s]
-    float phi, dphi;                       // »úÉí¸©Ñö [rad] / ½ÇËÙ¶È [rad/s]
-    float T;                               // ±¾ÍÈÂÖÅ¤¾ØÖ¸Áî [N*m] (Çı¶¯Ïµ, ÒÑ³Ë LQR_WHEEL_SIGN)
-    float Tp;                              // ±¾ÍÈ÷ÅÁ¦¾ØÖ¸Áî [N*mm]
+    float theta, dtheta;                   // ä¸–ç•Œç³»è…¿è§’ [rad] / è…¿è§’é€Ÿåº¦ [rad/s]
+    float T, Tp;                           // è½®åŠ›çŸ© [N*m] / é«‹åŠ›çŸ© [N*mm]
 } balance_t;
 
-//Ë«ÍÈºÏ²¢×´Ì¬Óë¹«¹²Êä³ö£º×óÈÎÎñĞ´Èë£¬ÓÒÈÎÎñÖ»¶Á
-typedef struct
-{
-    // ×óÍÈÈÎÎñ¸üĞÂµÄ¹²ÏíÁ¿
-    float x;                               // Õû³µ¹²ÏíÎ»ÒÆ [m] (µ¥»ı·ÖÆ÷)
-    float v;                               // Õû³µ¹²ÏíËÙ¶È [m/s] (Á½ÂÖÆ½¾ù)
-    float vL, vR;                          // ×ó/ÓÒÂÖËÙ¶È [m/s] (²îËÙ×èÄáÓÃ)
-    float theta;                           // Ë«ÍÈÆ½¾ùÍÈ½Ç [rad] (ÊÀ½çÏµ, ÒÑ¼õ¸©Ñö)
-    float dtheta;                          // Ë«ÍÈÆ½¾ùÍÈ½ÇËÙ¶È [rad/s]
-    float Tp;                              // ¹²Ïí÷ÅÁ¦¾Ø [N*mm] (¶Ô³Æ LQR Êä³ö, Ë«ÍÈÍ¬Öµ)
-    float F_roll;                          // ¹²Ïíºá¹öÁ¦²î [N] (×óÍÈ +, ÓÒÍÈ -)
-    float Tp_anti;                         // ¹²Ïí·ÀÅü²æÁ¦¾Ø [N*mm] (×óÍÈ -, ÓÒÍÈ +)
-    uint8_t ctrl_ok;                       // ¿ØÖÆ×ÜÕ¢: µç»ú°²È«/Á½ÍÈFK/Ò£¿Ø/Ä£Ê½ (×óÍÈÈÎÎñÅĞ¶¨)
-    uint16_t gate_mask;                   // µ±Ç°×ÜÕ¢Ìõ¼şÎ»Í¼£¬¶¨Òå¼û VOFA Í¨µÀÎÄµµ
-    uint16_t gate_drop_mask;              // ×î½üÒ»´Î ctrl_ok ´Ó 1 µ½ 0 Ê±µÄÌõ¼şÎ»Í¼
-
-} balance_shared_t;
-
-//×´Ì¬¸üĞÂÓë¼ÆËã·Ö¿ª£¬½Ç¶ÈÊäÈëÎªÒÑÍê³É¾µÏñ»»ËãµÄ»úÌåÏµÖµ
-void Balance_StateUpdate(balance_t *bal, const balance_shared_t *sh,
-                         float theta_b, float dtheta_b, float phi, float dphi);
-void Balance_MeanUpdate(balance_shared_t *sh, const balance_t *left,
-                        const balance_t *right);
-void Balance_LQRCalc(balance_t *bal, const balance_shared_t *sh, float Lt_mm);
+// æœ¬è…¿è§’åº¦æ›´æ–°ä¸å•è…¿ LQRï¼›x/v æ˜¯åŒä¸€ä»½æ•´è½¦ä¼°è®¡ï¼Œä¸åœ¨ balance_t å†…é‡å¤ä¿å­˜
+void Balance_StateUpdate(balance_t *bal, float theta_b, float dtheta_b,
+                         float phi, float dphi);
+void Balance_LQRCalc(balance_t *bal, float Lt_mm, float x, float v,
+                     float phi, float dphi);
 
 float Balance_WheelVelocity(float rpm, float rpm_sign);
-void Balance_SharedUpdate(balance_shared_t *sh, float rpm_left, float rpm_right,
-                          float dt);
 void Balance_Reset(balance_t *bal);
 #endif

@@ -1,22 +1,23 @@
-/* Frozen pre-refactor implementation for numerical regression only. */
+ï»¿/* Frozen pre-refactor implementation for numerical regression only. */
 /**
 *@file balance.c
-*@brief ¶Ô³Æ LQR Æ½ºâ×´Ì¬¸üĞÂÓëÁ¦¾Ø¼ÆËã
+*@brief å¯¹ç§° LQR å¹³è¡¡çŠ¶æ€æ›´æ–°ä¸åŠ›çŸ©è®¡ç®—
 *@Author SYi777
 *@Email jyh1621839418@163.com
 *@Date 2026/10/11
 *
-*×óÍÈÈÎÎñÏÈ¸üĞÂ¹²Ïí x/v ÓëÆ½¾ùÍÈ½Ç, ÔÙµ÷ Old_Update Ëã LQR
-*Îó²îÏòÁ¿¶ÔË«ÍÈÏàÍ¬, ¹ÊË«ÍÈ÷ÅÁ¦¾ØÍ¬Öµ¡¢ÂÖÁ¦¾ØÍ¬Öµ(²îËÙ×èÄáÔÚÈÎÎñ²ãµş¼Ó)
+*å·¦è…¿ä»»åŠ¡å…ˆæ›´æ–°å…±äº« x/v ä¸å¹³å‡è…¿è§’, å†è°ƒ Old_Update ç®— LQR
+*è¯¯å·®å‘é‡å¯¹åŒè…¿ç›¸åŒ, æ•…åŒè…¿é«‹åŠ›çŸ©åŒå€¼ã€è½®åŠ›çŸ©åŒå€¼(å·®é€Ÿé˜»å°¼åœ¨ä»»åŠ¡å±‚å åŠ )
 **/
 #include "balance.h"
+#include "balance_refactor_legacy.h"
 #include "VMC.h"
 #include "INS_task.h"
 #include <string.h>
 
-// µ¥²à×İÏò LQR ÔöÒæ K: ×÷ÓÃÓÚ¶Ô³Æ×´Ì¬ (Æ½¾ùÍÈ½Ç + ¹²Ïí x/v)
-// Q=diag(10,1,50,10,800,1), R=diag(20,1); Ä£ĞÍÊä³ö u=-K*e
-// µÚÒ»ĞĞÎªÂÖÁ¦¾Ø, µÚ¶şĞĞÎª÷ÅÁ¦¾Ø
+// å•ä¾§çºµå‘ LQR å¢ç›Š K: ä½œç”¨äºå¯¹ç§°çŠ¶æ€ (å¹³å‡è…¿è§’ + å…±äº« x/v)
+// Q=diag(10,1,50,10,800,1), R=diag(20,1); æ¨¡å‹è¾“å‡º u=-K*e
+// ç¬¬ä¸€è¡Œä¸ºè½®åŠ›çŸ©, ç¬¬äºŒè¡Œä¸ºé«‹åŠ›çŸ©
 static const float K[2][6] = {
     {-9.4389f, -1.2684f, -1.3967f, -1.6995f, 4.7310f, 0.8119f},
     {14.3380f,  2.1396f,  3.3143f,  3.7405f,25.7565f, 2.2509f}
@@ -25,10 +26,10 @@ static const float K[2][6] = {
 
 
 /**
- * @brief  µç»ú×ª×Ó RPM »»ËãÎªÂÖĞÄÏßËÙ¶È
- * @param  rpm      µç»ú×ª×Ó×ªËÙ [RPM]
- * @param  rpm_sign ·ûºÅ (WHEEL_V_SIGN_L/R)
- * @return ÂÖĞÄÏßËÙ¶È [m/s]
+ * @brief  ç”µæœºè½¬å­ RPM æ¢ç®—ä¸ºè½®å¿ƒçº¿é€Ÿåº¦
+ * @param  rpm      ç”µæœºè½¬å­è½¬é€Ÿ [RPM]
+ * @param  rpm_sign ç¬¦å· (WHEEL_V_SIGN_L/R)
+ * @return è½®å¿ƒçº¿é€Ÿåº¦ [m/s]
  */
 float Old_WheelVelocity(float rpm, float rpm_sign)
 {
@@ -36,55 +37,55 @@ float Old_WheelVelocity(float rpm, float rpm_sign)
 }
 
 /**
- * @brief  ¸üĞÂÕû³µ¹²ÏíÂÖËÙÓëÎ»ÒÆ (×óÍÈÈÎÎñ¶ÀÕ¼µ÷ÓÃ)
- * @param  sh        ¹²Ïí×´Ì¬
- * @param  rpm_left  ×óÂÖ×ªËÙ [RPM]
- * @param  rpm_right ÓÒÂÖ×ªËÙ [RPM]
- * @param  dt        ¿ØÖÆÖÜÆÚ [s]
- * @return ÎŞ
+ * @brief  æ›´æ–°æ•´è½¦å…±äº«è½®é€Ÿä¸ä½ç§» (å·¦è…¿ä»»åŠ¡ç‹¬å è°ƒç”¨)
+ * @param  sh        å…±äº«çŠ¶æ€
+ * @param  rpm_left  å·¦è½®è½¬é€Ÿ [RPM]
+ * @param  rpm_right å³è½®è½¬é€Ÿ [RPM]
+ * @param  dt        æ§åˆ¶å‘¨æœŸ [s]
+ * @return æ— 
  */
-void Old_SharedUpdate(balance_shared_t *sh, float rpm_left, float rpm_right,
+void Old_SharedUpdate(legacy_shared_t *sh, float rpm_left, float rpm_right,
                           float dt)
 {
     sh->vL = Old_WheelVelocity(rpm_left, WHEEL_V_SIGN_L);
     sh->vR = Old_WheelVelocity(rpm_right, WHEEL_V_SIGN_R);
     sh->v = 0.5f * (sh->vL + sh->vR);
-    /* x ÎªÊµ²âÎ»ÒÆ»ı·Ö, ²»Ç¯Î» (Ç¯Î»»áÆÆ»µ x_dot=v); ¿ØÖÆ¸´Î»Ê±Ô­µãÇåÁã */
+    /* x ä¸ºå®æµ‹ä½ç§»ç§¯åˆ†, ä¸é’³ä½ (é’³ä½ä¼šç ´å x_dot=v); æ§åˆ¶å¤ä½æ—¶åŸç‚¹æ¸…é›¶ */
     sh->x += sh->v * dt;
 }
 
 /**
- * @brief  ¸´Î»µ¥ÍÈÆ½ºâ×´Ì¬
- * @param  bal  µ¥ÍÈ×´Ì¬
- * @return ÎŞ
+ * @brief  å¤ä½å•è…¿å¹³è¡¡çŠ¶æ€
+ * @param  bal  å•è…¿çŠ¶æ€
+ * @return æ— 
  */
-void Old_Reset(balance_t *bal)
+void Old_Reset(old_balance_t *bal)
 {
     memset(bal, 0, sizeof(*bal));
 }
 
 /**
- * @brief  ¶Ô³Æ LQR: Æ½¾ùÍÈ½Ç + ¹²Ïí x/v -> ±¾ÍÈÂÖÁ¦¾ØÓë÷ÅÁ¦¾Ø
- * @param  bal  ±¾ÍÈ×´Ì¬ (Êä³ö T/Tp; Îó²îÏòÁ¿¶Ô³Æ, Ë«ÍÈÊä³öÍ¬Öµ)
- * @param  sh   ¹²Ïí×´Ì¬ (Æ½¾ùÍÈ½ÇÓë x/v)
- * @param  vmc  ±¾ÍÈ VMC ×´Ì¬
- * @param  ins  ×ËÌ¬Êı¾İ
- * @return ÎŞ
+ * @brief  å¯¹ç§° LQR: å¹³å‡è…¿è§’ + å…±äº« x/v -> æœ¬è…¿è½®åŠ›çŸ©ä¸é«‹åŠ›çŸ©
+ * @param  bal  æœ¬è…¿çŠ¶æ€ (è¾“å‡º T/Tp; è¯¯å·®å‘é‡å¯¹ç§°, åŒè…¿è¾“å‡ºåŒå€¼)
+ * @param  sh   å†å²å…±äº«çŠ¶æ€ (å¹³å‡è…¿è§’ä¸ x/v)
+ * @param  vmc  æœ¬è…¿ VMC çŠ¶æ€
+ * @param  ins  å§¿æ€æ•°æ®
+ * @return æ— 
  */
-void Old_Update(balance_t *bal, const balance_shared_t *sh,
+void Old_Update(old_balance_t *bal, const legacy_shared_t *sh,
                     const vmc_t *vmc, const INS_t *ins)
 {
-    // ×ËÌ¬Óë±¾ÍÈÊÀ½çÏµÍÈ½Ç (»úÌåÏµÍÈ½Ç - »úÉí¸©Ñö)
+    // å§¿æ€ä¸æœ¬è…¿ä¸–ç•Œç³»è…¿è§’ (æœºä½“ç³»è…¿è§’ - æœºèº«ä¿¯ä»°)
     bal->phi = LQR_PITCH_SIGN * ins->Pitch;
     bal->dphi = LQR_PITCH_SIGN * ins->Gyro[PITCH_GYRO_AXIS];
     bal->theta = LQR_LEG_SIGN * vmc->theta_b - bal->phi;
     bal->dtheta = LQR_LEG_SIGN * vmc->dtheta_b - bal->dphi;
 
-    // ¹²ÏíÎ»ÒÆÓëËÙ¶È
+    // å…±äº«ä½ç§»ä¸é€Ÿåº¦
     bal->x = sh->x;
     bal->v = sh->v;
 
-    // LQR ×´Ì¬Ë³Ğò: theta, theta_dot, x, x_dot, phi, phi_dot
+    // LQR çŠ¶æ€é¡ºåº: theta, theta_dot, x, x_dot, phi, phi_dot
     float state_error[6] = {
         sh->theta - THETA_E_RAD,
         sh->dtheta,
@@ -94,7 +95,7 @@ void Old_Update(balance_t *bal, const balance_shared_t *sh,
         bal->dphi,
     };
 
-    // µÚÒ»ĞĞÂÖÁ¦¾Ø, µÚ¶şĞĞ÷ÅÁ¦¾Ø, µ¥Î»¾ùÎª N*m
+    // ç¬¬ä¸€è¡Œè½®åŠ›çŸ©, ç¬¬äºŒè¡Œé«‹åŠ›çŸ©, å•ä½å‡ä¸º N*m
     float wheel_torque_Nm = 0.0f;
     float hip_torque_Nm = 0.0f;
     for (int j = 0; j < 6; j++)
@@ -103,7 +104,7 @@ void Old_Update(balance_t *bal, const balance_shared_t *sh,
         hip_torque_Nm -= K[1][j] * state_error[j];
     }
 
-    // Ä£ĞÍÊä³ö -> Çı¶¯Ïµ·ûºÅ»»Ëã + ÏŞ·ù
+    // æ¨¡å‹è¾“å‡º -> é©±åŠ¨ç³»ç¬¦å·æ¢ç®— + é™å¹…
     wheel_torque_Nm *= LQR_WHEEL_SIGN;
     hip_torque_Nm *= LQR_TP_SIGN;
     if (wheel_torque_Nm >  LQR_T_LIMIT_NM) wheel_torque_Nm =  LQR_T_LIMIT_NM;

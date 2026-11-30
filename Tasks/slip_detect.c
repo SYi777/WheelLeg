@@ -27,10 +27,12 @@
 #define SLIP_MAX_FB_AGE_MS   20U      // 轮电机反馈最大允许间隔 [ms]
 
 volatile slip_detect_diag_t slip_detect_diag; // 对外发布的诊断快照
+volatile slip_motion_t slip_motion;           // 平衡控制读取的整车前向运动状态
 extern vmc_t vmc_left_s, vmc_right_s;
 static KalmanFilter_t kf;                    // 二状态 KF，仅由本任务更新
 static float bad_time_s, good_time_s;        // 超限/正常持续时间 [s]
 static uint8_t initialized;                  // 当前有效观测段是否完成初始化
+static float motion_abs_x, motion_origin_x;  // 最近发布的积分位移及控制原点 [m]
 
 // 一次读取到的 IMU、轮电机与双腿状态
 typedef struct {
@@ -168,6 +170,45 @@ static void updateFilter(const slip_sample_t *s, float dt)
 }
 
 /**
+ * @brief  发布一帧前向运动状态
+ * @param  s  本周期轮速采样
+ * @return 无
+ */
+static void publishMotion(const slip_sample_t *s)
+{
+    float vl = Balance_WheelVelocity(s->rpm_l, WHEEL_V_SIGN_L);
+    float vr = Balance_WheelVelocity(s->rpm_r, WHEEL_V_SIGN_R);
+#if SLIP_USE_KF
+    float x = slip_detect_diag.est_x_m;
+    float v = slip_detect_diag.est_v_m_s;
+#else
+    float x = slip_detect_diag.wheel_x_m;
+    float v = slip_detect_diag.wheel_v_m_s;
+#endif
+
+    taskENTER_CRITICAL();
+    motion_abs_x = x;
+    slip_motion.x = x - motion_origin_x;
+    slip_motion.v = v;
+    slip_motion.vL = vl;
+    slip_motion.vR = vr;
+    slip_motion.tick_ms = slip_detect_diag.tick_ms;
+    taskEXIT_CRITICAL();
+}
+
+/**
+ * @brief  将当前车轮位置设为控制位移原点
+ * @return 无
+ */
+void SlipDetect_ResetOrigin(void)
+{
+    taskENTER_CRITICAL();
+    motion_origin_x = motion_abs_x;
+    slip_motion.x = 0.0f;
+    taskEXIT_CRITICAL();
+}
+
+/**
  * @brief  每 3 ms 更新一次 IMU 与轮速融合诊断
  * @param  argument  未使用
  * @return 无
@@ -187,6 +228,7 @@ void SlipDetect_task(void *argument)
         if (dt <= 0.0f || dt > 0.03f) dt = 0.003f;
         readSample(&sample);
         updateFilter(&sample, dt);
+        publishMotion(&sample);
         next_wake += SLIP_PERIOD_MS;
         if ((int32_t)(next_wake - osKernelGetTickCount()) <= 0)
             next_wake = osKernelGetTickCount() + SLIP_PERIOD_MS;

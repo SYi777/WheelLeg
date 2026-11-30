@@ -1,25 +1,25 @@
-/**
+ï»¿/**
 *@file RobotState.h
-*@brief ÂÖÍÈÕû³µ×´Ì¬»ú
+*@brief è½®è…¿æ•´è½¦çŠ¶æ€æœº
 *@Author SYi777
 *@Email jyh1621839418@163.com
 *@Date 2026-10-13
 *
-*¶¨ÒåÕû³µÄ£Ê½Ã¶¾ÙÓë×´Ì¬²éÑ¯½Ó¿Ú¡£
+*å®šä¹‰æ•´è½¦æ¨¡å¼æšä¸¾ä¸çŠ¶æ€æŸ¥è¯¢æ¥å£ã€‚
 **/
 #ifndef __ROBOTSTATE_H
 #define __ROBOTSTATE_H
 
 #include "struct_typedef.h"
 
-enum RobotState_e{						// Õû³µÄ£Ê½Ã¶¾Ù
-    RobotState_e_Powerless=0,     		// ÎŞÁ¦Ä£Ê½: ²»Êä³öÁ¦¾Ø
+enum RobotState_e{						// æ•´è½¦æ¨¡å¼æšä¸¾
+    RobotState_e_Powerless=0,     		// æ— åŠ›æ¨¡å¼: ä¸è¾“å‡ºåŠ›çŸ©
 
-    RobotState_e_CommonCar=3,     		// µ×ÅÌ²»¶¯Ä£Ê½
+    RobotState_e_CommonCar=3,     		// åº•ç›˜ä¸åŠ¨æ¨¡å¼
 
-    RobotState_e_GimbalCar=1,        	// µ×ÅÌ¸úËæÔÆÌ¨
+    RobotState_e_GimbalCar=1,        	// åº•ç›˜è·Ÿéšäº‘å°
                                 
-    RobotState_e_Spinner=2,     		// Ğ¡ÍÓÂİÄ£Ê½
+    RobotState_e_Spinner=2,     		// å°é™€èºæ¨¡å¼
 };
 
 void RobotTotalState_Task(void *argument);

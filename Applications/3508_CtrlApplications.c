@@ -1,38 +1,33 @@
-/**
+ï»¿/**
 *@file 3508_CtrlApplications.c
-*@brief C620 ÂÖµç»úÁ¦¾ØÏÂ·¢Óë·¢ËÍ×´Ì¬¼ÇÂ¼
+*@brief C620 è½®ç”µæœºåŠ›çŸ©ä¸‹å‘ä¸Žå‘é€çŠ¶æ€è®°å½•
 *@Author SYi777
 *@Email jyh1621839418@163.com
 *@Date
 *
-*×óÓÒÂÖ¹²ÓÃ CAN ID 0x200 ¿ØÖÆÖ¡£¬·´À¡ ID ·Ö±ðÎª 0x201¡¢0x202¡£
-*ÓÒÂÖµçÁ÷·½ÏòÔÚ WheelTorque_Send ÖÐÈ¡·´¡£
-*Á¦¾ØÖ¸Áî³ËÒÔ 3000 »»ËãÎª C620 Ô­Ê¼µçÁ÷Öµ¡£
+*å·¦å³è½®å…±ç”¨ CAN ID 0x200 æŽ§åˆ¶å¸§ï¼Œåé¦ˆ ID åˆ†åˆ«ä¸º 0x201ã€0x202ã€‚
+*å³è½®ç”µæµæ–¹å‘åœ¨ WheelTorque_Send ä¸­å–åã€‚
+*åŠ›çŸ©æŒ‡ä»¤ä¹˜ä»¥ 3000 æ¢ç®—ä¸º C620 åŽŸå§‹ç”µæµå€¼ã€‚
 **/
 #include "3508_CtrlApplications.h"
 
 volatile wheel_drive_diag_t wheel_drive_diag;
 
-motor_measure_t motor_measure_L;   // ×óÂÖ·´À¡Êý¾Ý
-motor_measure_t motor_measure_R;   // ÓÒÂÖ·´À¡Êý¾Ý
+motor_measure_t motor_measure_L;   // å·¦è½®åé¦ˆæ•°æ®
+motor_measure_t motor_measure_R;   // å³è½®åé¦ˆæ•°æ®
 
 /**
- * @brief  ÏÂ·¢×óÓÒÂÖÁ¦¾Ø¶ÔÓ¦µÄ C620 µçÁ÷Ö¡
- * @param  hfdcan   ÂÖµç»ú CAN ¾ä±ú
- * @param  T_left   ×óÂÖÁ¦¾ØÖ¸Áî [N*m]
- * @param  T_right  ÓÒÂÖÁ¦¾ØÖ¸Áî [N*m]
- * @return ÎÞ
- *
- * Á¦¾ØÖ¸Áî³ËÒÔ 3000 »»ËãÎª C620 Ô­Ê¼µçÁ÷Öµ£¬ÓÒÂÖÔÙÈ¡·´£»
- * cur[2]¡¢cur[3] ¹Ì¶¨Îª 0£¨C620 µÚ 3¡¢4 Í¨µÀÎ´Ê¹ÓÃ£©¡£
- * ·¢ËÍ×´Ì¬ÓëÔ­Ê¼µçÁ÷Ö¸Áî¼ÇÂ¼µ½ wheel_drive_diag¡£
+ * @brief  ä¸‹å‘å·¦å³è½®åŠ›çŸ©å¯¹åº”çš„ C620 ç”µæµå¸§
+ * @param  hfdcan   è½®ç”µæœº CAN å¥æŸ„
+ * @param  T_left   å·¦è½®åŠ›çŸ©æŒ‡ä»¤ [N*m]
+ * @param  T_right  å³è½®åŠ›çŸ©æŒ‡ä»¤ [N*m]
+ * @return æ— 
  */
 void WheelTorque_Send(FDCAN_HandleTypeDef *hfdcan, float T_left, float T_right)
 {
     int16_t cur[4];
     float left_raw = T_left * 3000.0f;
     float right_raw = -T_right * 3000.0f;
-    // Clamp before float-to-int16 conversion; 50 N*m would overflow.
     if (left_raw > 15000.0f) left_raw = 15000.0f;
     if (left_raw < -15000.0f) left_raw = -15000.0f;
     if (right_raw > 15000.0f) right_raw = 15000.0f;
@@ -44,13 +39,13 @@ void WheelTorque_Send(FDCAN_HandleTypeDef *hfdcan, float T_left, float T_right)
 
     FDCAN_TxHeaderTypeDef tx_header;
     uint8_t data[8];
-    for (int i = 0; i < 4; i++)          // C620 0x200 Ö¡: 4 Â·µçÁ÷¸÷ 2 ×Ö½Ú, ¸ß×Ö½ÚÔÚÇ°
+    for (int i = 0; i < 4; i++)          // C620 0x200 å¸§: 4 è·¯ç”µæµå„ 2 å­—èŠ‚, é«˜å­—èŠ‚åœ¨å‰
     {
         uint16_t raw = (uint16_t)cur[i];
         data[2*i]     = (uint8_t)(raw >> 8);
         data[2*i + 1] = (uint8_t)(raw & 0xFF);
     }
-    tx_header.Identifier          = CTRL_ID;                 // ¿ØÖÆÖ¡ ID 0x200
+    tx_header.Identifier          = CTRL_ID;                 // æŽ§åˆ¶å¸§ ID 0x200
     tx_header.IdType              = FDCAN_STANDARD_ID;
     tx_header.TxFrameType         = FDCAN_DATA_FRAME;
     tx_header.DataLength          = FDCAN_DLC_BYTES_8;

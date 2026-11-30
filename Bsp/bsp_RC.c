@@ -1,26 +1,26 @@
-#include "bsp_RC.h"
+ï»¿#include "bsp_RC.h"
 
 /**
- * @brief  ³õÊ¼»¯ UART DMA Ë«»º³å½ÓÊÕ¡£
- * @param  huart             ´®¿Ú¾ä±ú¡£
- * @param  DstAddress        µÚÒ»¸ö»º³åÇøµØÖ·¡£
- * @param  SecondMemAddress  µÚ¶þ¸ö»º³åÇøµØÖ·¡£
- * @param  DataLength        ×Ü´«Êä×Ö½ÚÊý£¨Á½Ö¡Ö®ºÍ£©¡£
+ * @brief  åˆå§‹åŒ– UART DMA åŒç¼“å†²æŽ¥æ”¶ã€‚
+ * @param  huart             ä¸²å£å¥æŸ„ã€‚
+ * @param  DstAddress        ç¬¬ä¸€ä¸ªç¼“å†²åŒºåœ°å€ã€‚
+ * @param  SecondMemAddress  ç¬¬äºŒä¸ªç¼“å†²åŒºåœ°å€ã€‚
+ * @param  DataLength        æ€»ä¼ è¾“å­—èŠ‚æ•°ï¼ˆä¸¤å¸§ä¹‹å’Œï¼‰ã€‚
  */
 void USART_RxDMA_DoubleBuffer_Init(UART_HandleTypeDef *huart,
                                    uint32_t *DstAddress,
                                    uint32_t *SecondMemAddress,
                                    uint32_t DataLength)
 {
-    /* ÅäÖÃ½ÓÊÕÀàÐÍÎª¿ÕÏÐÖÐ¶ÏÄ£Ê½ */
+    /* é…ç½®æŽ¥æ”¶ç±»åž‹ä¸ºç©ºé—²ä¸­æ–­æ¨¡å¼ */
     huart->ReceptionType = HAL_UART_RECEPTION_TOIDLE;
     huart->RxEventType   = HAL_UART_RXEVENT_IDLE;
     huart->RxXferSize    = DataLength;
-    /* Ê¹ÄÜ UART DMA ½ÓÊÕÇëÇó */
+    /* ä½¿èƒ½ UART DMA æŽ¥æ”¶è¯·æ±‚ */
     SET_BIT(huart->Instance->CR3, USART_CR3_DMAR);
-    /* Ê¹ÄÜ UART ¿ÕÏÐÖÐ¶Ï */
+    /* ä½¿èƒ½ UART ç©ºé—²ä¸­æ–­ */
     __HAL_UART_ENABLE_IT(huart, UART_IT_IDLE);
-    /* Æô¶¯ DMA Ë«»º³åÄ£Ê½ */
+    /* å¯åŠ¨ DMA åŒç¼“å†²æ¨¡å¼ */
     HAL_DMAEx_MultiBufferStart(huart->hdmarx,
                                (uint32_t)&huart->Instance->RDR,
                                (uint32_t)DstAddress,
@@ -28,27 +28,27 @@ void USART_RxDMA_DoubleBuffer_Init(UART_HandleTypeDef *huart,
                                DataLength);
 }
 /**
- * @brief  ÖØÆô DMA Ë«»º³å½ÓÊÕ¡£
- *         ÖØÐÂÅäÖÃÍâÉèµØÖ·¡¢»º³åÇøµØÖ·¡¢´«Êä³¤¶È²¢È·±£´Ó Buffer0 ¿ªÊ¼¡£
- * @param  dma_buf_num ´«ÊäÊý¾ÝÏî×ÜÊý£¨ÀýÈç 36£©¡£
- * @param  Buffer1     »º³åÇø0µØÖ·¡£
- * @param  Buffer2     »º³åÇø1µØÖ·¡£
+ * @brief  é‡å¯ DMA åŒç¼“å†²æŽ¥æ”¶ã€‚
+ *         é‡æ–°é…ç½®å¤–è®¾åœ°å€ã€ç¼“å†²åŒºåœ°å€ã€ä¼ è¾“é•¿åº¦å¹¶ç¡®ä¿ä»Ž Buffer0 å¼€å§‹ã€‚
+ * @param  dma_buf_num ä¼ è¾“æ•°æ®é¡¹æ€»æ•°ï¼ˆä¾‹å¦‚ 36ï¼‰ã€‚
+ * @param  Buffer1     ç¼“å†²åŒº0åœ°å€ã€‚
+ * @param  Buffer2     ç¼“å†²åŒº1åœ°å€ã€‚
  */
 void RC_restart(uint16_t dma_buf_num,uint8_t *Buffer1,uint8_t *Buffer2)
 {
-    //¹Ø±ÕDMA
+    //å…³é—­DMA
     __HAL_DMA_DISABLE(&hdma_uart5_rx);
-    //µÈ´ýDMAÕæÕýÍ£Ö¹
+    //ç­‰å¾…DMAçœŸæ­£åœæ­¢
     while (((DMA_Stream_TypeDef *)hdma_uart5_rx.Instance)->CR & DMA_SxCR_EN);
-    //ÖØÐÂÅäÖÃ DMA Ë«»º³åµÄºËÐÄ¼Ä´æÆ÷
+    //é‡æ–°é…ç½® DMA åŒç¼“å†²çš„æ ¸å¿ƒå¯„å­˜å™¨
     DMA_Stream_TypeDef *dma = (DMA_Stream_TypeDef *)hdma_uart5_rx.Instance;
-    dma->PAR  = (uint32_t)&huart5.Instance->RDR;        // ÍâÉèµØÖ· = ´®¿Ú½ÓÊÕÊý¾Ý¼Ä´æÆ÷
-    dma->M0AR = (uint32_t)Buffer1;          			// »º³åÇø0
-    dma->M1AR = (uint32_t)Buffer2;          			// »º³åÇø1
-    dma->NDTR = dma_buf_num;                            // ´«Êä×ÜÊý = RC_FRAME_LENGTH * 2
-    //È·±£Ë«»º³åÄ£Ê½Ê¹ÄÜ£¬ÇÒ´Ó Buffer0 ¿ªÊ¼
-    dma->CR |= DMA_SxCR_DBM;        // ÖÃÎ» DBM£¨Ë«»º³åÄ£Ê½£©
-    dma->CR &= ~DMA_SxCR_CT;        // ÇåÁã CT£¬´Ó M0£¨Buffer0£©¿ªÊ¼½ÓÊÕ
-    //ÖØÐÂÊ¹ÄÜDMA
+    dma->PAR  = (uint32_t)&huart5.Instance->RDR;        // å¤–è®¾åœ°å€ = ä¸²å£æŽ¥æ”¶æ•°æ®å¯„å­˜å™¨
+    dma->M0AR = (uint32_t)Buffer1;          			// ç¼“å†²åŒº0
+    dma->M1AR = (uint32_t)Buffer2;          			// ç¼“å†²åŒº1
+    dma->NDTR = dma_buf_num;                            // ä¼ è¾“æ€»æ•° = RC_FRAME_LENGTH * 2
+    //ç¡®ä¿åŒç¼“å†²æ¨¡å¼ä½¿èƒ½ï¼Œä¸”ä»Ž Buffer0 å¼€å§‹
+    dma->CR |= DMA_SxCR_DBM;        // ç½®ä½ DBMï¼ˆåŒç¼“å†²æ¨¡å¼ï¼‰
+    dma->CR &= ~DMA_SxCR_CT;        // æ¸…é›¶ CTï¼Œä»Ž M0ï¼ˆBuffer0ï¼‰å¼€å§‹æŽ¥æ”¶
+    //é‡æ–°ä½¿èƒ½DMA
     __HAL_DMA_ENABLE(&hdma_uart5_rx);
 }

@@ -1,4 +1,4 @@
-#ifndef __BSP_RC_H
+ï»¿#ifndef __BSP_RC_H
 #define __BSP_RC_H
 #include "stm32h7xx_hal.h"
 #include "struct_typedef.h"
@@ -7,23 +7,23 @@ extern UART_HandleTypeDef huart5;
 extern DMA_HandleTypeDef hdma_uart5_rx;
 
 /**
- * @brief  ³õÊ¼»¯ UART DMA Ë«»º³å½ÓÊÕ¡£
- *         ÅäÖÃ´®¿ÚÎª¿ÕÏĞÖĞ¶ÏÄ£Ê½£¬Æô¶¯ DMA ½«Êı¾İ°áÔËµ½Ë«»º³åÇø¡£
- * @param  huart             ´®¿Ú¾ä±ú¡£
- * @param  DstAddress        µÚÒ»¸ö»º³åÇøµØÖ·¡£
- * @param  SecondMemAddress  µÚ¶ş¸ö»º³åÇøµØÖ·¡£
- * @param  DataLength        ×Ü´«Êä×Ö½ÚÊı£¨Á½Ö¡Ö®ºÍ£©¡£
+ * @brief  åˆå§‹åŒ– UART DMA åŒç¼“å†²æ¥æ”¶ã€‚
+ *         é…ç½®ä¸²å£ä¸ºç©ºé—²ä¸­æ–­æ¨¡å¼ï¼Œå¯åŠ¨ DMA å°†æ•°æ®æ¬è¿åˆ°åŒç¼“å†²åŒºã€‚
+ * @param  huart             ä¸²å£å¥æŸ„ã€‚
+ * @param  DstAddress        ç¬¬ä¸€ä¸ªç¼“å†²åŒºåœ°å€ã€‚
+ * @param  SecondMemAddress  ç¬¬äºŒä¸ªç¼“å†²åŒºåœ°å€ã€‚
+ * @param  DataLength        æ€»ä¼ è¾“å­—èŠ‚æ•°ï¼ˆä¸¤å¸§ä¹‹å’Œï¼‰ã€‚
  */
 void USART_RxDMA_DoubleBuffer_Init(UART_HandleTypeDef *huart,
                                    uint32_t *DstAddress,
                                    uint32_t *SecondMemAddress,
                                    uint32_t DataLength);
 /**
- * @brief  ÖØÆô DMA Ë«»º³å½ÓÊÕ£¨ÀıÈçÔÚÊı¾İ´íÎóºóÖØĞÂ¿ªÊ¼£©¡£
- *         ¹Ø±Õ DMA ²¢½«¸÷¹Ø¼ü¼Ä´æÆ÷»Ö¸´Îª³õÊ¼Öµ¡£
- * @param  dma_buf_num ´«ÊäÊı¾İÏî×ÜÊı£¨Á½Ö¡Ö®ºÍ£©¡£
- * @param  Buffer1     »º³åÇø0µØÖ·¡£
- * @param  Buffer2     »º³åÇø1µØÖ·¡£
+ * @brief  é‡å¯ DMA åŒç¼“å†²æ¥æ”¶ï¼ˆä¾‹å¦‚åœ¨æ•°æ®é”™è¯¯åé‡æ–°å¼€å§‹ï¼‰ã€‚
+ *         å…³é—­ DMA å¹¶å°†å„å…³é”®å¯„å­˜å™¨æ¢å¤ä¸ºåˆå§‹å€¼ã€‚
+ * @param  dma_buf_num ä¼ è¾“æ•°æ®é¡¹æ€»æ•°ï¼ˆä¸¤å¸§ä¹‹å’Œï¼‰ã€‚
+ * @param  Buffer1     ç¼“å†²åŒº0åœ°å€ã€‚
+ * @param  Buffer2     ç¼“å†²åŒº1åœ°å€ã€‚
  */
 void RC_restart(uint16_t dma_buf_num, uint8_t *Buffer1, uint8_t *Buffer2);
 
