@@ -66,7 +66,8 @@ void VMC_StateUpdate(vmc_t *vmc, float joint_a_angle_rad, float joint_b_angle_ra
 
 void VMC_StateUpdateWithVelocity(vmc_t *vmc, float qa, float qb,
                                   float dqa, float dqb, float dt);
-void VMC_ForceCalc(vmc_t *vmc, float joint_a_angle_rad, float joint_b_angle_rad, float phi_rad);
+void VMC_ForceCalc(vmc_t *vmc, float joint_a_angle_rad, float joint_b_angle_rad,
+                   float phi_rad, float dLt_set);
 void VMC_TorqueAllocate(vmc_t *vmc, float torque_limit_Nm);
 
 // 力坐标变换: 极坐标 (F,Tp) <-> 直角坐标 (Fx,Fy), 沿 OB 轴及其正切向分解

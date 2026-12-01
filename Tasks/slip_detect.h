@@ -4,7 +4,7 @@
 #include <stdint.h>
 
 // 0: 双轮平均速度积分; 1: KF 融合速度积分 (IMU 前向轴标定后再启用)
-#define SLIP_USE_KF 0U
+#define SLIP_USE_KF 	1U
 
 // 整车前向运动状态, SlipDetect_task 唯一更新, 左右腿使用同一份 x/v
 typedef struct {

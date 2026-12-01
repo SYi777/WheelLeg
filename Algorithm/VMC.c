@@ -21,7 +21,7 @@
 #include <float.h>
 
 // 腿长控制参数
-#define VMC_STAND_LT_MM      	170.0f 	// 站立腿长 [mm]
+#define VMC_STAND_LT_MM      	155.0f 	// 站立腿长 [mm]
 #define VMC_KP               	10.0f 	// 腿长比例 [N/mm]
 #define VMC_KD                	0.1f 	// 腿长阻尼 [N/(mm/s)]
 #define VMC_GRAVITY_FF_N     	50.0f	// 经验支撑前馈 [N]
@@ -148,15 +148,17 @@ void VMC_StateUpdateWithVelocity(vmc_t *vmc, float qa, float qb,
  * @param  joint_a_angle_rad  第 1 个驱动角 [rad]
  * @param  joint_b_angle_rad  第 2 个驱动角 [rad]
  * @param  phi_rad  模型机体俯仰角 [rad], 世界系腿角 = theta_b-phi_rad
+ * @param  dLt_set  目标伸缩速度 [mm/s]
  * @return 无
  *
  * 腿轴力 = 长度弹簧阻尼 + 重力补偿 + 横滚修正:
- *   F_spring  = VMC_KP*(Lt_set-Lt) + VMC_KD*(0-dLt)  [N]
+ *   F_spring  = VMC_KP*(Lt_set-Lt) + VMC_KD*(dLt_set-dLt)  [N]
  *   F_gravity = VMC_GRAVITY_FF_N/max(cos(theta_b-phi), VMC_GRAVITY_COS_MIN) [N]
  * F_spring/F_gravity 是未限幅的分量; F 经 VMC_F_AXIS_MAX_N 初次限幅。
  * VMC_TorqueAllocate() 再按关节力矩上限得到 F_out/Tp_out 及最终 tau。
  */
-void VMC_ForceCalc(vmc_t *vmc, float joint_a_angle_rad, float joint_b_angle_rad, float phi_rad)
+void VMC_ForceCalc(vmc_t *vmc, float joint_a_angle_rad, float joint_b_angle_rad,
+                   float phi_rad, float dLt_set)
 {
 	if(vmc->fk_s.fk.status != FK_OK)
 	{
@@ -166,7 +168,7 @@ void VMC_ForceCalc(vmc_t *vmc, float joint_a_angle_rad, float joint_b_angle_rad,
 		return;
 	}
 	
-	float F_spring = VMC_KP * (vmc->Lt_set - vmc->Lt) + VMC_KD * (0.0F - vmc->dLt);
+	float F_spring = VMC_KP * (vmc->Lt_set - vmc->Lt) + VMC_KD * (dLt_set - vmc->dLt);
 	float theta_world = vmc->theta_b - phi_rad;
 	float gravity_cos = cosf(theta_world);
 	if (gravity_cos < VMC_GRAVITY_COS_MIN) gravity_cos = VMC_GRAVITY_COS_MIN;

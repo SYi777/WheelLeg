@@ -27,11 +27,16 @@
 #include <math.h>
 
 // 遥控目标限制
-#define MOVE_V_MAX          1.5f   // m/s
-#define MOVE_A_MAX          3.0f   // m/s^2
-#define TURN_W_MAX          3.5f   // rad/s
-#define TURN_A_MAX          8.0f   // rad/s^2
-#define RC_DEADZONE          10.0f   // 摇杆中位死区
+#define MOVE_V_MAX          1.0f   	// m/s
+#define MOVE_A_MAX          5.0f   	// m/s^2
+#define TURN_W_MAX          5.0f   	// rad/s
+#define TURN_A_MAX          10.0f  	// rad/s^2
+#define RC_DEADZONE         3.0f   	// 摇杆中位死区
+
+#define LEG_LT_MIN    		155.0f  // 最短目标腿长 [mm]
+#define LEG_LT_MAX    		320.0f  // 最长目标腿长 [mm]，留 5 mm 机械余量
+#define LEG_LT_RATE    		80.0f   // 满杆伸缩速度 [mm/s]
+#define LEG_LT_ACCEL       400.0f  // 伸缩加减速度 [mm/s^2]
 
 // 轮轴力矩估算与转向、差速限制
 #define WHEEL_TORQUE_PER_AMP 0.30f   // M3508 标称转矩常数 [N*m/A], 待实测校准
@@ -55,8 +60,8 @@ typedef struct {
     float v;       // 目标速度 [m/s]
     float yaw;     // 目标航向 [rad]
     float w;       // 目标偏航角速度 [rad/s]
+    float dLt;     // 双腿目标伸缩速度 [mm/s]
 } motion_ctrl_t;
-// 本质为打给lqr状态空间的期望控制量，做加减速平滑就对输入的这个控制量做分步
 static motion_ctrl_t motion_ctrl;
 
 // 本文件内部控制函数
@@ -96,6 +101,7 @@ static void calcLeftControl(const DM_state *fb0, const DM_state *fb1, const INS_
 		motion_ctrl.v = 0.0f;
 		motion_ctrl.yaw = ins->YawTotalAngle;
 		motion_ctrl.w = 0.0f;
+		motion_ctrl.dLt = 0.0f;
 	}
 	else
 	{
@@ -150,7 +156,7 @@ static void calcLeftControl(const DM_state *fb0, const DM_state *fb1, const INS_
         vmc_left_s.Tp  		=  bal_left.Tp - anti;
 
         // VMC 将腿轴力和虚拟髋力矩映射为关节力矩
-        VMC_ForceCalc(&vmc_left_s, fb0->processed_pos, fb1->processed_pos, phi);
+        VMC_ForceCalc(&vmc_left_s, fb0->processed_pos, fb1->processed_pos, phi, motion_ctrl.dLt);
         ta = vmc_left_s.fk_s.tau_a; // 关节力矩 [N*m]
         tb = vmc_left_s.fk_s.tau_b;
     }
@@ -268,7 +274,7 @@ static void calcRightControl(const DM_state *fb0, const DM_state *fb1, const INS
         vmc_right_s.Tp  =  next.Tp + anti;
 
         // 力链: 0.001*J^T F -> 关节力矩 [N*m], 右侧电机取反
-        VMC_ForceCalc(&vmc_right_s, -fb0->processed_pos, -fb1->processed_pos, phi);
+        VMC_ForceCalc(&vmc_right_s, -fb0->processed_pos, -fb1->processed_pos, phi, motion_ctrl.dLt);
         ta = -vmc_right_s.fk_s.tau_a; // 右侧电机符号反向, 力矩仍为 N*m
         tb = -vmc_right_s.fk_s.tau_b;
     }
@@ -342,7 +348,34 @@ void RLeg_task(void *argument)
     }
 }
 
-// 摇杆生成限速、限加速度目标, 再积分位置与航向
+// 摇杆控制共同腿长，靠近端点提前减速，回中后减速停住
+static void UpdateLegLength(float ch, float dt)
+{
+    float Lt_set = vmc_left_s.Lt_set;
+    if (fabsf(ch) <= RC_DEADZONE) ch = 0.0f;
+    float stick = fmaxf(-1.0f, fminf(1.0f, ch / 660.0f));
+    float v_ref = LEG_LT_RATE * stick;
+
+    // 剩余距离要容纳本周期位移和后续刹车距离
+    float remaining = v_ref >= 0.0f ? LEG_LT_MAX - Lt_set : Lt_set - LEG_LT_MIN;
+    float step = LEG_LT_ACCEL * dt;
+    float v_end = sqrtf(2.0f * LEG_LT_ACCEL * fmaxf(0.0f, remaining) + step * step) - step;
+    v_ref = fmaxf(-v_end, fminf(v_end, v_ref));
+
+    float dv = v_ref - motion_ctrl.dLt;
+    float dLt = motion_ctrl.dLt + fmaxf(-step, fminf(step, dv));
+    float next = Lt_set + dLt * dt;
+    next = fmaxf(LEG_LT_MIN, fminf(LEG_LT_MAX, next));
+    if ((next == LEG_LT_MIN && dLt < 0.0f) || (next == LEG_LT_MAX && dLt > 0.0f)) dLt = 0.0f;
+
+    taskENTER_CRITICAL();
+    motion_ctrl.dLt = dLt;
+    vmc_left_s.Lt_set  = next;
+    vmc_right_s.Lt_set = next;
+    taskEXIT_CRITICAL();
+}
+
+// 摇杆生成平移、转向和伸缩目标
 static void GetMotionCtrl(const RC_ctrl_t *rc_p, float dt)
 {
     float ch_v = (float)rc_p->rc.ch[3];
@@ -360,6 +393,7 @@ static void GetMotionCtrl(const RC_ctrl_t *rc_p, float dt)
     motion_ctrl.w += dw;
     motion_ctrl.x += motion_ctrl.v * dt;
     motion_ctrl.yaw += motion_ctrl.w * dt;
+    UpdateLegLength((float)rc_p->rc.ch[1], dt);
 }
 
 //未使能且无故障时，每 20 ms 补发使能；不自动清除故障

@@ -1,4 +1,4 @@
-﻿/**
+/**
 *@file forward_solution.h
 *@brief 平面五连杆机构正运动学解算
 *@Author SYi777
