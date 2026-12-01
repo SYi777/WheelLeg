@@ -3,7 +3,7 @@
 <title>Static Call Graph - [WheelLeg\WheelLeg.axf]</title></head>
 <body><HR>
 <H1>Static Call Graph for image WheelLeg\WheelLeg.axf</H1><HR>
-<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 5060960: Last Updated: Tue Dec 01 05:16:27 2026
+<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 5060960: Last Updated: Tue Dec 01 22:14:41 2026
 <BR><P>
 <H3>Maximum Stack Usage =        688 bytes + Unknown(Functions without stacksize, Cycles, Untraceable Function Pointers)</H3><H3>
 Call chain for Maximum Stack Depth:</H3>
@@ -2384,8 +2384,8 @@ Global Symbols
 <BR><BR>[Called By]<UL><LI><a href="#[a7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;RobotTotalState_Task
 </UL>
 
-<P><STRONG><a name="[a6]"></a>RLeg_task</STRONG> (Thumb, 314 bytes, Stack size 216 bytes, leg_tasks.o(i.RLeg_task))
-<BR><BR>[Stack]<UL><LI>Max Depth = 648<LI>Call Chain = RLeg_task &rArr; VMC_StateUpdateWithVelocity &rArr; VMC_StateUpdate &rArr; fivebar_fk &rArr; relative_angle &rArr; wrap &rArr; __hardfp_fmodf &rArr; _frem &rArr; __fpl_fnaninf
+<P><STRONG><a name="[a6]"></a>RLeg_task</STRONG> (Thumb, 354 bytes, Stack size 256 bytes, leg_tasks.o(i.RLeg_task))
+<BR><BR>[Stack]<UL><LI>Max Depth = 688<LI>Call Chain = RLeg_task &rArr; VMC_StateUpdateWithVelocity &rArr; VMC_StateUpdate &rArr; fivebar_fk &rArr; relative_angle &rArr; wrap &rArr; __hardfp_fmodf &rArr; _frem &rArr; __fpl_fnaninf
 </UL>
 <BR>[Calls]<UL><LI><a href="#[189]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osKernelGetTickFreq
 <LI><a href="#[188]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osKernelGetTickCount
@@ -2399,6 +2399,7 @@ Global Symbols
 <LI><a href="#[f2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM_Enable
 <LI><a href="#[f0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM_CtrlStop
 <LI><a href="#[101]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DWT_GetDeltaT
+<LI><a href="#[19a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fivebar_fk
 <LI><a href="#[197]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;checkLegEnable
 <LI><a href="#[1ba]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;calcRightControl
 <LI><a href="#[196]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;VMC_init
@@ -2890,7 +2891,8 @@ Global Symbols
 <LI><a href="#[1f2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fatan2
 <LI><a href="#[1f6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fabsf
 </UL>
-<BR>[Called By]<UL><LI><a href="#[a5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LLeg_task
+<BR>[Called By]<UL><LI><a href="#[a6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;RLeg_task
+<LI><a href="#[a5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LLeg_task
 <LI><a href="#[1d5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;VMC_StateUpdate
 </UL>
 
@@ -3197,8 +3199,8 @@ Global Symbols
 <P><STRONG><a name="[232]"></a>vTaskPlaceOnEventList</STRONG> (Thumb, 52 bytes, Stack size 16 bytes, tasks.o(i.vTaskPlaceOnEventList))
 <BR><BR>[Stack]<UL><LI>Max Depth = 48<LI>Call Chain = vTaskPlaceOnEventList &rArr; prvAddCurrentTaskToDelayedList &rArr; vListInsert
 </UL>
-<BR>[Calls]<UL><LI><a href="#[208]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvAddCurrentTaskToDelayedList
-<LI><a href="#[20a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vListInsert
+<BR>[Calls]<UL><LI><a href="#[20a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vListInsert
+<LI><a href="#[208]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvAddCurrentTaskToDelayedList
 </UL>
 <BR>[Called By]<UL><LI><a href="#[221]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xQueueReceive
 </UL>
@@ -3814,7 +3816,7 @@ Local Symbols
 <LI><a href="#[199]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;calcLeftControl
 </UL>
 
-<P><STRONG><a name="[106]"></a>GetMotionCtrl</STRONG> (Thumb, 392 bytes, Stack size 48 bytes, leg_tasks.o(i.GetMotionCtrl))
+<P><STRONG><a name="[106]"></a>GetMotionCtrl</STRONG> (Thumb, 396 bytes, Stack size 48 bytes, leg_tasks.o(i.GetMotionCtrl))
 <BR><BR>[Stack]<UL><LI>Max Depth = 80<LI>Call Chain = GetMotionCtrl &rArr; __hardfp_fminf &rArr; __ARM_fcmp4
 </UL>
 <BR>[Calls]<UL><LI><a href="#[107]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_fminf
@@ -3828,7 +3830,7 @@ Local Symbols
 <LI><a href="#[199]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;calcLeftControl
 </UL>
 
-<P><STRONG><a name="[199]"></a>calcLeftControl</STRONG> (Thumb, 936 bytes, Stack size 88 bytes, leg_tasks.o(i.calcLeftControl))
+<P><STRONG><a name="[199]"></a>calcLeftControl</STRONG> (Thumb, 848 bytes, Stack size 88 bytes, leg_tasks.o(i.calcLeftControl))
 <BR><BR>[Stack]<UL><LI>Max Depth = 288<LI>Call Chain = calcLeftControl &rArr; VMC_ForceCalc &rArr; VMC_TorqueAllocate &rArr; VMC_force_polar_to_cart &rArr; __hardfp_sqrtf &rArr; __set_errno
 </UL>
 <BR>[Calls]<UL><LI><a href="#[1bd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;get_remote_control_point
@@ -3851,7 +3853,7 @@ Local Symbols
 <BR>[Called By]<UL><LI><a href="#[a5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LLeg_task
 </UL>
 
-<P><STRONG><a name="[1ba]"></a>calcRightControl</STRONG> (Thumb, 548 bytes, Stack size 64 bytes, leg_tasks.o(i.calcRightControl))
+<P><STRONG><a name="[1ba]"></a>calcRightControl</STRONG> (Thumb, 460 bytes, Stack size 64 bytes, leg_tasks.o(i.calcRightControl))
 <BR><BR>[Stack]<UL><LI>Max Depth = 264<LI>Call Chain = calcRightControl &rArr; VMC_ForceCalc &rArr; VMC_TorqueAllocate &rArr; VMC_force_polar_to_cart &rArr; __hardfp_sqrtf &rArr; __set_errno
 </UL>
 <BR>[Calls]<UL><LI><a href="#[1c2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Set_RightTwoTorqueMIT
@@ -4023,8 +4025,8 @@ Local Symbols
 </UL>
 <BR>[Calls]<UL><LI><a href="#[f9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPortExitCritical
 <LI><a href="#[f7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPortEnterCritical
-<LI><a href="#[212]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvDeleteTCB
 <LI><a href="#[209]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;uxListRemove
+<LI><a href="#[212]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvDeleteTCB
 </UL>
 <BR>[Called By]<UL><LI><a href="#[aa]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvIdleTask
 </UL>
@@ -4049,8 +4051,8 @@ Local Symbols
 <LI>Call Chain = prvInitialiseNewTask
 </UL>
 <BR>[Calls]<UL><LI><a href="#[c5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memset
-<LI><a href="#[21a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;pxPortInitialiseStack
 <LI><a href="#[219]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vListInitialiseItem
+<LI><a href="#[21a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;pxPortInitialiseStack
 </UL>
 <BR>[Called By]<UL><LI><a href="#[206]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xTaskCreateStatic
 <LI><a href="#[207]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xTaskCreate
@@ -4107,9 +4109,9 @@ Local Symbols
 <P><STRONG><a name="[21f]"></a>prvProcessReceivedCommands</STRONG> (Thumb, 326 bytes, Stack size 40 bytes, timers.o(i.prvProcessReceivedCommands))
 <BR><BR>[Stack]<UL><LI>Max Depth = 136<LI>Call Chain = prvProcessReceivedCommands &rArr; xQueueReceive &rArr; vTaskPlaceOnEventList &rArr; prvAddCurrentTaskToDelayedList &rArr; vListInsert
 </UL>
-<BR>[Calls]<UL><LI><a href="#[215]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPortFree
+<BR>[Calls]<UL><LI><a href="#[209]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;uxListRemove
+<LI><a href="#[215]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPortFree
 <LI><a href="#[221]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xQueueReceive
-<LI><a href="#[209]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;uxListRemove
 <LI><a href="#[220]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvSampleTimeNow
 <LI><a href="#[21e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvReloadTimer
 <LI><a href="#[21b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvInsertTimerInActiveList

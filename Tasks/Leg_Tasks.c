@@ -27,10 +27,10 @@
 #include <math.h>
 
 // 遥控目标限制
-#define MOVE_V_MAX          0.15f   // m/s
-#define MOVE_A_MAX          0.30f   // m/s^2
-#define TURN_W_MAX          0.35f   // rad/s
-#define TURN_A_MAX          0.80f   // rad/s^2
+#define MOVE_V_MAX          1.5f   // m/s
+#define MOVE_A_MAX          3.0f   // m/s^2
+#define TURN_W_MAX          3.5f   // rad/s
+#define TURN_A_MAX          8.0f   // rad/s^2
 #define RC_DEADZONE          10.0f   // 摇杆中位死区
 
 // 轮轴力矩估算与转向、差速限制
@@ -75,7 +75,7 @@ extern vmc_t vmc_left_s, vmc_right_s;
 balance_t bal_left, bal_right;
 volatile uint8_t leg_ctrl_ok;
 // 运动学调试
-FKResult l;
+FKResult l,r;
 
 /**
  * @brief 左侧 LQR、VMC 与双轮电机输出
@@ -331,6 +331,8 @@ void RLeg_task(void *argument)
         // 右腿正解 (镜像: 进运动学前取反)
         VMC_StateUpdateWithVelocity(&vmc_right_s, -fb0.processed_pos, -fb1.processed_pos, -fb0.velocity, -fb1.velocity, dt);
         calcRightControl(&fb0, &fb1, &ins);
+		
+		r = fivebar_fk(-fb0.processed_pos, -fb1.processed_pos);
 
         // 维持任务周期
         next_wake += period;
@@ -344,7 +346,7 @@ void RLeg_task(void *argument)
 static void GetMotionCtrl(const RC_ctrl_t *rc_p, float dt)
 {
     float ch_v = (float)rc_p->rc.ch[3];
-    float ch_w = (float)rc_p->rc.ch[2];
+    float ch_w = -(float)rc_p->rc.ch[2];
     if (fabsf(ch_v) < RC_DEADZONE) ch_v = 0.0f;
     if (fabsf(ch_w) < RC_DEADZONE) ch_w = 0.0f;
 

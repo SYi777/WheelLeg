@@ -38,20 +38,25 @@ typedef struct
     float theta_b;                         // angle-pi/2 [rad], 世界角 theta=theta_b-phi
     float dLt;                             // 腿长速度 [mm/s]
     float dtheta_b;                        // 机体系腿角速度 [rad/s]
-    float last_Lt, last_angle;             // 差分用上周期值
+    float last_Lt;                         // 差分用上周期腿长 [mm]
+    float last_angle;                      // 差分用上周期极角 [rad]
     uint8_t first_flag;                    // 首周期重置差分基准
 
-    // 力矩分配: 先保 Tp, 再用剩余关节力矩分配 F
+    // 力链中间量
     float F;                               // 分配前轴力请求 [N], 已做轴力限幅
+    float Ft;                              // 切向力 [N]
+    float Fx, Fy;                          // 轮心局部 x/y 力 [N]
+
+    // 力矩分配: 先保 Tp, 再用剩余关节力矩分配 F
     float F_spring, F_gravity;             // 腿长 PD / 重力补偿分量 [N]
     float F_out, Tp_out;                   // 分配后的轴力 [N] / 腿角力矩 [N*m]
     float tau_a_req, tau_b_req;            // 分配前关节力矩 [N*m]
     uint8_t axis_force_limited, hip_moment_limited; // 关节限幅标志
     FKSolve fk_s;                          // FK、雅可比及关节输出 tau_a/b [N*m]
 
-    // VMC 内部直角坐标量, 仅供计算与 Watch
-    float Ft;                              // 切向力 [N]
-    float Fx, Fy;                          // 轮心局部 x/y 力 [N]
+    float ddLt;                            // 预留腿长加速度 [mm/s^2]
+    float FN;                              // 预留地面支持力 [N]
+    uint8_t leg_flag;                      // 预留腿长完成标志
 } vmc_t;
 
 void VMC_init(vmc_t *vmc);

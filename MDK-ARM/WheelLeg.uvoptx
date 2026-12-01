@@ -188,7 +188,7 @@
         <Ww>
           <count>6</count>
           <WinNumber>1</WinNumber>
-          <ItemText>remote_ctrl</ItemText>
+          <ItemText>remote_ctrl,0x0A</ItemText>
         </Ww>
         <Ww>
           <count>7</count>
@@ -229,6 +229,11 @@
           <count>14</count>
           <WinNumber>1</WinNumber>
           <ItemText>vmc_right_s</ItemText>
+        </Ww>
+        <Ww>
+          <count>15</count>
+          <WinNumber>1</WinNumber>
+          <ItemText>motion_ctrl</ItemText>
         </Ww>
       </WatchWindow1>
       <Tracepoint>
