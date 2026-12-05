@@ -1,11 +1,9 @@
 wheelleg\robotstate.o: ..\Tasks\RobotState.c
-wheelleg\robotstate.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os.h
-wheelleg\robotstate.o: ../Drivers/CMSIS/RTOS2/Include/cmsis_os2.h
-wheelleg\robotstate.o: D:\Applications\Keil\ARM\ARMCC\Bin\..\include\stdint.h
-wheelleg\robotstate.o: D:\Applications\Keil\ARM\ARMCC\Bin\..\include\stddef.h
 wheelleg\robotstate.o: ..\Tasks\RobotState.h
+wheelleg\robotstate.o: D:\Applications\Keil\ARM\ARMCC\Bin\..\include\stdbool.h
+wheelleg\robotstate.o: D:\Applications\Keil\ARM\ARMCC\Bin\..\include\stdint.h
+wheelleg\robotstate.o: ../Applications/Remote_control.h
 wheelleg\robotstate.o: ../Applications/struct_typedef.h
-wheelleg\robotstate.o: ../Applications/remote_control.h
 wheelleg\robotstate.o: ../Bsp/bsp_RC.h
 wheelleg\robotstate.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal.h
 wheelleg\robotstate.o: ../Core/Inc/stm32h7xx_hal_conf.h
@@ -22,6 +20,7 @@ wheelleg\robotstate.o: ../Drivers/CMSIS/Include/cachel1_armv7.h
 wheelleg\robotstate.o: ../Drivers/CMSIS/Device/ST/STM32H7xx/Include/system_stm32h7xx.h
 wheelleg\robotstate.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal.h
 wheelleg\robotstate.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy/stm32_hal_legacy.h
+wheelleg\robotstate.o: D:\Applications\Keil\ARM\ARMCC\Bin\..\include\stddef.h
 wheelleg\robotstate.o: D:\Applications\Keil\ARM\ARMCC\Bin\..\include\math.h
 wheelleg\robotstate.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_rcc_ex.h
 wheelleg\robotstate.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_gpio.h
@@ -45,3 +44,13 @@ wheelleg\robotstate.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_tim.h
 wheelleg\robotstate.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_tim_ex.h
 wheelleg\robotstate.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_uart.h
 wheelleg\robotstate.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_uart_ex.h
+wheelleg\robotstate.o: ../Drivers/CMSIS/RTOS2/Include/cmsis_os2.h
+wheelleg\robotstate.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h
+wheelleg\robotstate.o: ../Core/Inc/FreeRTOSConfig.h
+wheelleg\robotstate.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h
+wheelleg\robotstate.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/portable.h
+wheelleg\robotstate.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/deprecated_definitions.h
+wheelleg\robotstate.o: ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F/portmacro.h
+wheelleg\robotstate.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/mpu_wrappers.h
+wheelleg\robotstate.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/task.h
+wheelleg\robotstate.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/list.h

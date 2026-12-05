@@ -43,15 +43,15 @@ typedef struct
     uint8_t first_flag;                    // 首周期重置差分基准
 
     // 力链中间量
-    float F;                               // 分配前轴力请求 [N], 已做轴力限幅
+    float F;                               // 轴力请求 [N], 已做轴力限幅
     float Ft;                              // 切向力 [N]
     float Fx, Fy;                          // 轮心局部 x/y 力 [N]
 
-    // 力矩分配: 先保 Tp, 再用剩余关节力矩分配 F
+    // 驱动限幅前的输出, 供 Watch 和 VOFA 观察
     float F_spring, F_gravity;             // 腿长 PD / 重力补偿分量 [N]
-    float F_out, Tp_out;                   // 分配后的轴力 [N] / 腿角力矩 [N*m]
-    float tau_a_req, tau_b_req;            // 分配前关节力矩 [N*m]
-    uint8_t axis_force_limited, hip_moment_limited; // 关节限幅标志
+    float F_out, Tp_out;                   // 输出的轴力 [N] / 腿角力矩 [N*m]
+    float tau_a_req, tau_b_req;            // 关节力矩请求 [N*m]
+    uint8_t axis_force_limited, hip_moment_limited; // VOFA 预留位，当前为 0
     FKSolve fk_s;                          // FK、雅可比及关节输出 tau_a/b [N*m]
 
     float ddLt;                            // 预留腿长加速度 [mm/s^2]
@@ -68,7 +68,6 @@ void VMC_StateUpdateWithVelocity(vmc_t *vmc, float qa, float qb,
                                   float dqa, float dqb, float dt);
 void VMC_ForceCalc(vmc_t *vmc, float joint_a_angle_rad, float joint_b_angle_rad,
                    float phi_rad, float dLt_set);
-void VMC_TorqueAllocate(vmc_t *vmc, float torque_limit_Nm);
 
 // 力坐标变换: 极坐标 (F,Tp) <-> 直角坐标 (Fx,Fy), 沿 OB 轴及其正切向分解
 void VMC_force_polar_to_cart(const Point2D *B, float F, float Tp,

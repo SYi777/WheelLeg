@@ -10,7 +10,7 @@
 
 #include <stdint.h>
 
-extern volatile uint8_t leg_ctrl_ok; // 双腿控制总闸
+extern volatile uint8_t leg_ctrl_ok; // 双腿正常平衡允许标志
 
 // 1 ms 左右腿控制任务
 void LLeg_task(void *argument);

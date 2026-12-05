@@ -7,7 +7,7 @@
 *
 *左右任务按本腿角度和腿长各算一次 LQR，共用 slip_detect 的整车 x/v。
 *左右轮力矩仍由左任务统一发送；横滚和防劈叉各任务按同一反馈计算。
-*遥控离线或非 CommonCar 模式时总闸断开, 全部零扭矩。
+*Working + Normal 接 LQR/VMC。Recovery 预留独立的自救输出。
 **/
 #include "Leg_Tasks.h"
 #include "Remote_control.h"
@@ -65,10 +65,10 @@ typedef struct {
 static motion_ctrl_t motion_ctrl;
 
 // 本文件内部控制函数
-static void GetMotionCtrl(const RC_ctrl_t *rc_p, float dt);
+static void GetMotionCtrl(const RC_ctrl_t *rc_p, ChassisMode_e mode, float dt);
 static void checkLegEnable(unsigned first, const DM_state *a, const DM_state *b, uint32_t retry[2]);
 static int leg_safety_ok(const DM_Motor *m0, const DM_Motor *m1, const vmc_t *vmc);
-static uint8_t controlReady(void);
+static uint8_t controlReady(const RobotFSM_t *fsm);
 static float Roll_Loop(float roll_set, float roll, float roll_gyro);
 static float AntiSplit_Loop(float theta_left, float theta_right);
 
@@ -92,7 +92,8 @@ FKResult l,r;
  */
 static void calcLeftControl(const DM_state *fb0, const DM_state *fb1, const INS_t *ins, float dt)
 {
-    leg_ctrl_ok = controlReady();
+    const RobotFSM_t fsm = RobotFSM_GetState();
+    leg_ctrl_ok = controlReady(&fsm);
 	const RC_ctrl_t* rc_p = get_remote_control_point();
 	if (!leg_ctrl_ok)
 	{
@@ -105,7 +106,7 @@ static void calcLeftControl(const DM_state *fb0, const DM_state *fb1, const INS_
 	}
 	else
 	{
-		GetMotionCtrl(rc_p, dt);
+		GetMotionCtrl(rc_p, fsm.chassisMode, dt);
 	}
 
     float phi = LQR_PITCH_SIGN * ins->Pitch;
@@ -140,17 +141,16 @@ static void calcLeftControl(const DM_state *fb0, const DM_state *fb1, const INS_
     right_T = bal_right.T;
     taskEXIT_CRITICAL();
 
-	float twl = bal_left.T + td + ty;
-	float twr = right_T    - td - ty;
-    if (twl >  WHEEL_CTRL_T_LIMIT_NM) twl =  WHEEL_CTRL_T_LIMIT_NM;
-    if (twl < -WHEEL_CTRL_T_LIMIT_NM) twl = -WHEEL_CTRL_T_LIMIT_NM;
-    if (twr >  WHEEL_CTRL_T_LIMIT_NM) twr =  WHEEL_CTRL_T_LIMIT_NM;
-    if (twr < -WHEEL_CTRL_T_LIMIT_NM) twr = -WHEEL_CTRL_T_LIMIT_NM;
+    float twl = 0.0f, twr = 0.0f;
 
     // ---- 左腿髋输出 ----
     float ta = 0.0f, tb = 0.0f;
+	// 检查电机是否在线，且状态机是否在Working-Normal状态下
     if (leg_ctrl_ok)
     {
+        twl = bal_left.T + td + ty;
+        twr = right_T    - td - ty;
+
         // 左腿横滚取正, 防劈叉取负
         vmc_left_s.F_roll 	=  roll_f;
         vmc_left_s.Tp  		=  bal_left.Tp - anti;
@@ -162,8 +162,13 @@ static void calcLeftControl(const DM_state *fb0, const DM_state *fb1, const INS_
     }
     else
     {
-        // 保护
         VMC_Reset(&vmc_left_s);
+		// 电机正常，但是
+        if (rc_online && fsm.robotState == RobotState_e_Working && fsm.workState == WorkState_e_Recovery)
+        {
+            // TODO(自救左侧): 检查自救所需反馈，填写左髋和双轮命令 [N*m]。
+            // Recovery_Left(fb0, fb1, ins, dt, &ta, &tb, &twl, &twr);
+        }
     }
 
     Set_LeftOneTorqueMIT(&hfdcan1, &DM8009_Ctrl[0], ta);
@@ -172,8 +177,11 @@ static void calcLeftControl(const DM_state *fb0, const DM_state *fb1, const INS_
     DM_SendCmd(&hfdcan1, &DM8009_Ctrl[1]);
 
     // ---- 轮毂输出 ----
-    if (leg_ctrl_ok) WheelCurrent_Send(&hfdcan2, twl / WHEEL_TORQUE_PER_AMP, twr / WHEEL_TORQUE_PER_AMP);
-    else    WheelCurrent_Send(&hfdcan2, 0.0f, 0.0f);
+    if (twl >  WHEEL_CTRL_T_LIMIT_NM) twl =  WHEEL_CTRL_T_LIMIT_NM;
+    if (twl < -WHEEL_CTRL_T_LIMIT_NM) twl = -WHEEL_CTRL_T_LIMIT_NM;
+    if (twr >  WHEEL_CTRL_T_LIMIT_NM) twr =  WHEEL_CTRL_T_LIMIT_NM;
+    if (twr < -WHEEL_CTRL_T_LIMIT_NM) twr = -WHEEL_CTRL_T_LIMIT_NM;
+    WheelCurrent_Send(&hfdcan2, twl / WHEEL_TORQUE_PER_AMP, twr / WHEEL_TORQUE_PER_AMP);
 
 }
 
@@ -247,12 +255,15 @@ void LLeg_task(void *argument)
  */
 static void calcRightControl(const DM_state *fb0, const DM_state *fb1, const INS_t *ins)
 {
+    const RobotFSM_t fsm = RobotFSM_GetState();
+    const uint8_t normal_ok = leg_ctrl_ok && rc_online
+        && fsm.robotState == RobotState_e_Working && fsm.workState == WorkState_e_Normal;
     float phi = LQR_PITCH_SIGN * ins->Pitch;
     float dphi = LQR_PITCH_SIGN * ins->Gyro[PITCH_GYRO_AXIS];
 	
     balance_t next = {0};
     Balance_StateUpdate(&next, vmc_right_s.theta_b, vmc_right_s.dtheta_b, phi, dphi);
-    if (leg_ctrl_ok) Balance_LQRCalc(&next, vmc_right_s.Lt, slip_motion.x - motion_ctrl.x, slip_motion.v - motion_ctrl.v, phi, dphi);
+    if (normal_ok) Balance_LQRCalc(&next, vmc_right_s.Lt, slip_motion.x - motion_ctrl.x, slip_motion.v - motion_ctrl.v, phi, dphi);
 
     // 右轮力矩由左任务打包发送，本任务一次发布完整的右腿 LQR 输出
     taskENTER_CRITICAL();
@@ -268,7 +279,7 @@ static void calcRightControl(const DM_state *fb0, const DM_state *fb1, const INS
 
     // ---- 右腿髋输出 ----
     float ta = 0.0f, tb = 0.0f;
-    if (leg_ctrl_ok)
+    if (normal_ok)
     {
         vmc_right_s.F_roll = -roll_f;
         vmc_right_s.Tp  =  next.Tp + anti;
@@ -280,8 +291,12 @@ static void calcRightControl(const DM_state *fb0, const DM_state *fb1, const INS
     }
     else
     {
-        // 保护
         VMC_Reset(&vmc_right_s);
+        if (rc_online && fsm.robotState == RobotState_e_Working && fsm.workState == WorkState_e_Recovery)
+        {
+            // TODO(自救右侧): 检查自救所需反馈，填写右髋电机符号下的命令 [N*m]。
+            // Recovery_Right(fb0, fb1, ins, &ta, &tb);
+        }
     }
 
     Set_RightOneTorqueMIT(&hfdcan1, &DM8009_Ctrl[2], ta);
@@ -376,15 +391,30 @@ static void UpdateLegLength(float ch, float dt)
 }
 
 // 摇杆生成平移、转向和伸缩目标
-static void GetMotionCtrl(const RC_ctrl_t *rc_p, float dt)
+static void GetMotionCtrl(const RC_ctrl_t *rc_p, ChassisMode_e mode, float dt)
 {
     float ch_v = (float)rc_p->rc.ch[3];
     float ch_w = -(float)rc_p->rc.ch[2];
     if (fabsf(ch_v) < RC_DEADZONE) ch_v = 0.0f;
     if (fabsf(ch_w) < RC_DEADZONE) ch_w = 0.0f;
 
-    float v_ref = fmaxf(-MOVE_V_MAX, fminf(MOVE_V_MAX, MOVE_V_MAX * ch_v / 660.0f));
-    float w_ref = fmaxf(-TURN_W_MAX, fminf(TURN_W_MAX, TURN_W_MAX * ch_w / 660.0f));
+    float v_ref = MOVE_V_MAX * ch_v / 660.0f;
+    float w_ref = TURN_W_MAX * ch_w / 660.0f;
+    switch (mode)
+    {
+        case ChassisMode_e_GimbalCar:
+            // TODO(跟随云台): 由云台相对角换算平移与航向目标。
+            // GimbalCar_Ref(&v_ref, &w_ref);
+            break;
+
+        case ChassisMode_e_Spinner:
+            // TODO(小陀螺): 给出旋转目标并换算转动时的平移目标。
+            // Spinner_Ref(&v_ref, &w_ref);
+            break;
+    }
+    // 各模式给出的目标统一限速，再做加减速。
+    v_ref = fmaxf(-MOVE_V_MAX, fminf(MOVE_V_MAX, v_ref));
+    w_ref = fmaxf(-TURN_W_MAX, fminf(TURN_W_MAX, w_ref));
     float dv = v_ref - motion_ctrl.v;
     float dw = w_ref - motion_ctrl.w;
     dv = fmaxf(-MOVE_A_MAX * dt, fminf(MOVE_A_MAX * dt, dv));
@@ -424,12 +454,11 @@ static int leg_safety_ok(const DM_Motor *m0, const DM_Motor *m1, const vmc_t *vm
 }
 
 // 左任务判定一次双腿控制条件，右任务沿用同一总闸
-static uint8_t controlReady(void)
+static uint8_t controlReady(const RobotFSM_t *fsm)
 {
-    int ready = leg_safety_ok(&DM8009_Ctrl[0], &DM8009_Ctrl[1], &vmc_left_s)
-             && leg_safety_ok(&DM8009_Ctrl[2], &DM8009_Ctrl[3], &vmc_right_s);
-    return (uint8_t)(ready && rc_online
-        && *getRobotPresentMode() == RobotState_e_CommonCar);
+    return rc_online && fsm->robotState == RobotState_e_Working && fsm->workState == WorkState_e_Normal
+        && leg_safety_ok(&DM8009_Ctrl[0], &DM8009_Ctrl[1], &vmc_left_s)
+        && leg_safety_ok(&DM8009_Ctrl[2], &DM8009_Ctrl[3], &vmc_right_s);
 }
 
 /**

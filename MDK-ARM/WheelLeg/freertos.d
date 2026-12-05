@@ -80,5 +80,5 @@ wheelleg\freertos.o: ../Drivers/CMSIS/DSP/Include/dsp/quaternion_math_functions.
 wheelleg\freertos.o: D:\Applications\Keil\ARM\ARMCC\Bin\..\include\stdlib.h
 wheelleg\freertos.o: ../Tasks/Leg_Tasks.h
 wheelleg\freertos.o: ../Tasks/RobotState.h
-wheelleg\freertos.o: ../Applications/struct_typedef.h
+wheelleg\freertos.o: D:\Applications\Keil\ARM\ARMCC\Bin\..\include\stdbool.h
 wheelleg\freertos.o: ../Tasks/slip_detect.h

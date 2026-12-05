@@ -1,108 +1,128 @@
-﻿/**
+/**
 *@file RobotState.c
 *@brief 轮腿整车状态机
 *@Author SYi777
 *@Email jyh1621839418@163.com
-*@Date 2026-10-14
+*@Date 2026-12-5
 *
-*按遥控器拨杆或键盘按键切换整车模式; 遥控器离线时强制无力模式。
+*第一级：无力或工作。第二级：正常或自救。第三级：正常时选底盘运动模式。
 **/
-#include "cmsis_os.h"
 #include "RobotState.h"
-#include "remote_control.h"
+#include "Remote_control.h"
+#include "cmsis_os2.h"
+#include "FreeRTOS.h"
+#include "task.h"
 
 #define RC_ROBOT_MODE_CHANNEL 0
 
-static uint8_t RobotAuto=0;     								// 自动/手动瞄准标志: 手动 0, 自动 1, 当前未使用
-static uint8_t CtrlMode=0;     									// 控制来源: 遥控 0, 键鼠 1
-static const RC_ctrl_t *rc_p;									// 遥控器数据指针
-static enum RobotState_e robotState=RobotState_e_Powerless;  	// 当前整车模式, 初始为无力
+RobotFSM_t RobotFSM = {
+    .robotState  = RobotState_e_Powerless,
+    .workState   = WorkState_e_Normal,
+    .chassisMode = ChassisMode_e_GimbalCar
+};
 
-extern volatile uint8_t rc_online; 			// 遥控器在线标志: 0 离线, 1 在线
-extern volatile uint8_t flag;      			// 中断内部标志位
-extern volatile uint32_t error_count;		// 未收到遥控帧计数: 每 1 ms 加 1, 达 100 判离线
+extern volatile uint8_t rc_online;
+
+// 读取一次完整状态供本周期使用
+RobotFSM_t RobotFSM_GetState(void)
+{
+    RobotFSM_t state;
+    taskENTER_CRITICAL();
+    state = RobotFSM;
+    taskEXIT_CRITICAL();
+    return state;
+}
+
+// 收集状态切换输入
+static void GetFSM_Input(RobotFSM_Input_t *input, const RC_ctrl_t *rc_p)
+{
+    RC_OnlineCheck();
+    input->rcOnline = rc_online;
+    input->RobotState_Channel = rc_p->rc.s[RC_ROBOT_MODE_CHANNEL];
+
+    // TODO(姿态检测): 在这里写入已确认的翻倒与直立结果。
+    // input->isFallen  = ...;
+    // input->isUpright = ...;
+}
+
 /**
- * @brief  整车状态机任务, 按操作来源切换整车模式
- * @param  argument  未使用的 RTOS 任务参数
+ * @brief 按遥控与姿态输入更新三级状态
+ * @param fsm   整车状态
+ * @param input 本周期判定输入
  * @return 无
- *
- * 每 1 ms 执行一次: 先判断遥控/键鼠来源, 再检查遥控器在线状态;
- * 离线强制无力模式, 在线后按拨杆或按键切换模式。
  */
+static void RobotFSM_Update(RobotFSM_t *fsm, const RobotFSM_Input_t *input)
+{
+    bool up = switch_is_up(input->RobotState_Channel);
+    bool down = switch_is_down(input->RobotState_Channel);
+
+    // 遥控离线、拨杆回中或拨杆值无效时回到无力态
+    if (!input->rcOnline || (!up && !down))
+    {
+        fsm->robotState = RobotState_e_Powerless;
+        fsm->workState = WorkState_e_Normal;
+        return;
+    }
+
+    // 一级：姿态确认后才允许从无力进入工作
+    switch (fsm->robotState)
+    {
+        case RobotState_e_Powerless:
+            if (!input->isFallen && !input->isUpright) return;
+            fsm->robotState = RobotState_e_Working;
+            fsm->workState = input->isFallen ? WorkState_e_Recovery : WorkState_e_Normal;
+            break;
+
+        case RobotState_e_Working:
+            break;
+
+        default:
+            fsm->robotState = RobotState_e_Powerless;
+            fsm->workState = WorkState_e_Normal;
+            return;
+    }
+
+    // 二级：翻倒进自救，确认直立后回正常
+    switch (fsm->workState)
+    {
+        case WorkState_e_Normal:
+            if (input->isFallen) fsm->workState = WorkState_e_Recovery;
+            break;
+
+        case WorkState_e_Recovery:
+            if (input->isUpright && !input->isFallen) fsm->workState = WorkState_e_Normal;
+            break;
+
+        default:
+            fsm->robotState = RobotState_e_Powerless;
+            fsm->workState = WorkState_e_Normal;
+            return;
+    }
+
+    // 三级：正常运行时，向上跟随云台，向下小陀螺
+    if (fsm->workState == WorkState_e_Normal)
+    {
+        fsm->chassisMode = up ? ChassisMode_e_GimbalCar : ChassisMode_e_Spinner;
+        // TODO(键鼠): 在这里将键鼠模式请求映射到 chassisMode。
+    }
+}
+
 void RobotTotalState_Task(void *argument)
 {
-	// 初始化遥控器数据指针
-    rc_p=get_remote_control_point();
-	
-	while(1)
-	{
-		// 判断控制来源: 拨杆有输入则切回遥控
-		// 键盘/鼠标任意按键按下后切换到键鼠控制
-		if(rc_p->rc.ch[4] != 0 || rc_p->rc.ch[0] != 0 || rc_p->rc.ch[2] != 0)
-		{
-			CtrlMode = 0;
-		}
-		if(rc_p->key.v != 0)
-		{
-			CtrlMode = 1;
-		}
-		
-		
-		// 键鼠操作同样经遥控器链路发送
-		// 更新遥控器状态
-		RC_OnlineCheck();
-		
-		if(rc_online == 0)
-		{
-			robotState = RobotState_e_Powerless;
-			osDelay(1);
-			continue;
-		}
-		
-		// 按控制来源分别处理模式切换
-		if(CtrlMode==0)// 遥控拨杆
-        {
-            if(switch_is_mid(rc_p->rc.s[RC_ROBOT_MODE_CHANNEL]))
-            {
-                robotState=RobotState_e_Powerless;
-            }
-            else if(switch_is_down(rc_p->rc.s[RC_ROBOT_MODE_CHANNEL]))
-            {
-                robotState=RobotState_e_Spinner;// 拨杆向下: 小陀螺
-            }
-            else if(switch_is_up(rc_p->rc.s[RC_ROBOT_MODE_CHANNEL]))
-            {
-                robotState=RobotState_e_CommonCar;// 拨杆向上: 底盘不动
-            }
-        }
-		else// 键鼠
-		{
-			if(rc_p->key.v & KEY_PRESSED_OFFSET_G)   // G 键: 底盘跟随云台
-			{
-				robotState=RobotState_e_GimbalCar;
-			}
-			
-			if(rc_p->key.v & KEY_PRESSED_OFFSET_CTRL)   // Ctrl 键: 小陀螺
-			{
-				robotState=RobotState_e_Spinner;
-			}
-			if(rc_p->key.v & KEY_PRESSED_OFFSET_C)		// C 键: 底盘不动
-			{
-				robotState=RobotState_e_CommonCar;
-			}
-		}
-		
-		
-		
-		osDelay(1);
-	}
-}
-/**
- * @brief  获取当前整车模式
- * @param  无
- * @return 指向当前模式变量的常量指针
- */
-const enum RobotState_e * getRobotPresentMode(void)
-{
-    return &robotState;
+    (void)argument;
+    const RC_ctrl_t *rc_p = get_remote_control_point();
+    RobotFSM_Input_t input = {0};
+    RobotFSM_t state = RobotFSM_GetState();
+
+    while (1)
+    {
+        GetFSM_Input(&input, rc_p);
+        RobotFSM_Update(&state, &input);
+
+        taskENTER_CRITICAL();
+        RobotFSM = state;
+        taskEXIT_CRITICAL();
+
+        osDelay(1);
+    }
 }
