@@ -14,11 +14,28 @@
 // C620 电流边界; 力矩到电流的估算留在腿任务
 #define C620_CURRENT_LIMIT_A 20.0f
 #define C620_RAW_PER_AMP 819.2f // 协议固定比例: 16384 / 20 A
+#define WHEEL_FB_TIMEOUT_MS 20U // 轮电机反馈超时 [ms]
 
 volatile wheel_drive_diag_t wheel_drive_diag;
 
 motor_measure_t motor_measure_L;   // 左轮反馈数据
 motor_measure_t motor_measure_R;   // 右轮反馈数据
+
+// 左右轮都收到过反馈，且最近一帧未超时
+bool Wheel_FeedbackReady(void)
+{
+    for (unsigned i = 0U; i < 2U; ++i)
+    {
+        const uint32_t last_fb_tick = wheel_drive_diag.last_fb_tick[i];
+        if (wheel_drive_diag.rx_cnt[i] == 0U ||
+            HAL_GetTick() - last_fb_tick > WHEEL_FB_TIMEOUT_MS)
+        {
+            return false;
+        }
+    }
+
+    return true;
+}
 
 /**
  * @brief  下发左右轮 C620 转矩电流

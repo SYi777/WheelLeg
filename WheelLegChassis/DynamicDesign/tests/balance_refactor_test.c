@@ -22,21 +22,21 @@ int main(void)
 
     // 等长、等角时，两套 LQR 都应与原有单套 LQR 输出一致。
     for (int i = 0; i < 1000; ++i) {
-        float theta_b = (i % 37 - 18) * 0.013f;
-        float dtheta_b = (i % 41 - 20) * 0.017f;
+        float alpha = (i % 37 - 18) * 0.013f;
+        float dalpha = (i % 41 - 20) * 0.017f;
         float x = (i % 23 - 11) * 0.3f;
         float v = (i % 29 - 14) * 0.12f;
         float phi, dphi;
 
-        vmc.theta_b = theta_b;
-        vmc.dtheta_b = dtheta_b;
+        vmc.alpha = alpha;
+        vmc.dalpha = dalpha;
         ins.Pitch = (i % 17 - 8) * 0.02f;
         ins.Gyro[PITCH_GYRO_AXIS] = (i % 19 - 9) * 0.11f;
         phi = LQR_PITCH_SIGN * ins.Pitch;
         dphi = LQR_PITCH_SIGN * ins.Gyro[PITCH_GYRO_AXIS];
 
-        Balance_StateUpdate(&left, theta_b, dtheta_b, phi, dphi);
-        Balance_StateUpdate(&right, theta_b, dtheta_b, phi, dphi);
+        Balance_StateUpdate(&left, alpha, dalpha, phi, dphi);
+        Balance_StateUpdate(&right, alpha, dalpha, phi, dphi);
         Balance_LQRCalc(&left, 212.48f, x, v, phi, dphi);
         Balance_LQRCalc(&right, 212.48f, x, v, phi, dphi);
 
@@ -48,9 +48,9 @@ int main(void)
 
         // 冻结的固定 K 只有四位小数，现有腿长曲线在 153 mm 锚定。
         if (!closeEnough(old.theta, left.theta, 1e-6f) ||
-            !closeEnough(old.T, left.T, 5e-4f) ||
+            !closeEnough(old.T, left.T_drive, 5e-4f) ||
             !closeEnough(old.Tp, left.Tp, 5e-4f) ||
-            !closeEnough(left.T, right.T, 1e-6f) ||
+            !closeEnough(left.T_drive, right.T_drive, 1e-6f) ||
             !closeEnough(left.Tp, right.Tp, 1e-3f)) {
             printf("FAIL: equal legs, sample %d\n", i);
             return 1;
@@ -66,8 +66,8 @@ int main(void)
         Balance_StateUpdate(&right, -0.015f, -0.02f, phi, dphi);
         Balance_LQRCalc(&left, 170.0f, x, v, phi, dphi);
         Balance_LQRCalc(&right, 210.0f, x, v, phi, dphi);
-        left_T = left.T; left_Tp = left.Tp;
-        right_T = right.T; right_Tp = right.Tp;
+        left_T = left.T_drive; left_Tp = left.Tp;
+        right_T = right.T_drive; right_Tp = right.Tp;
         if (closeEnough(left_T, right_T, 1e-3f) ||
             closeEnough(left_Tp, right_Tp, 1e-3f)) {
             printf("FAIL: distinct legs produced the same output\n");
@@ -79,9 +79,9 @@ int main(void)
         Balance_StateUpdate(&right, 0.02f, 0.01f, phi, dphi);
         Balance_LQRCalc(&left, 210.0f, x, v, phi, dphi);
         Balance_LQRCalc(&right, 170.0f, x, v, phi, dphi);
-        if (!closeEnough(left.T, right_T, 1e-6f) ||
+        if (!closeEnough(left.T_drive, right_T, 1e-6f) ||
             !closeEnough(left.Tp, right_Tp, 1e-3f) ||
-            !closeEnough(right.T, left_T, 1e-6f) ||
+            !closeEnough(right.T_drive, left_T, 1e-6f) ||
             !closeEnough(right.Tp, left_Tp, 1e-3f)) {
             printf("FAIL: swapping legs changed the outputs\n");
             return 1;

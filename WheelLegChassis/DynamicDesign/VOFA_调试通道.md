@@ -4,14 +4,14 @@ USART1：PA9 为 TX，PA10 为 RX；当前只发送。串口参数 **115200、8N
 
 ## 当前模式：起身与失力诊断（约 45 Hz，52 通道）
 
-`Applications/VOFA_Telemetry.c` 中 `VOFA_MOTOR_DIAG=1`。每帧 52 个小端 float32 和帧尾，共 212 字节；发送间隔 22 ms。双腿独立 LQR 后，通道 2、3、37、38、42 的含义已更新，旧 CSV 不宜按新名称直接对照。`Leg_Tasks.c` 当前注释了 `VOFA_TelemetryTick` 调用，恢复调用后才会发送。时间 `time` 有间断表示串口或无线链路丢帧，不表示机器人一定掉电。
+`Applications/VOFA_Telemetry.c` 中 `VOFA_MOTOR_DIAG=1`。每帧 52 个小端 float32 和帧尾，共 212 字节；发送间隔 22 ms。双腿独立 LQR 后，通道 2、3、37、38、42 的含义已更新，旧 CSV 不宜按新名称直接对照。`Leg_Tasks.cpp` 当前注释了 `VOFA_TelemetryTick` 调用，恢复调用后才会发送。时间 `time` 有间断表示串口或无线链路丢帧，不表示机器人一定掉电。
 
 | 通道 | 名称 | 来源及单位 |
 | ---: | --- | --- |
 | 0 | time | `HAL_GetTick()/1000`，s |
 | 1 | ctrl_ok | 控制总闸，1 = 输出有效 |
-| 2 | wheelLqrL | 左腿 LQR 的轮力矩 `bal_left.T`，N·m；差速阻尼和转向力矩叠加前 |
-| 3 | wheelLqrR | 右腿 LQR 的轮力矩 `bal_right.T`，N·m；差速阻尼和转向力矩叠加前 |
+| 2 | wheelLqrL | 左腿 LQR 的轮力矩 `bal_left.T_drive`，N·m；差速阻尼和转向力矩叠加前 |
+| 3 | wheelLqrR | 右腿 LQR 的轮力矩 `bal_right.T_drive`，N·m；差速阻尼和转向力矩叠加前 |
 | 4 | hipStateMask | 四台髋电机的使能、故障、在线位图 |
 | 5 | hipErrPacked | 四台髋电机原始 `fb.err`，每台占 4 位 |
 | 6 | hipTxFailMask | 位 0～3 对应四台髋电机上一次 CAN 发送返回非 `HAL_OK` |
@@ -24,8 +24,8 @@ USART1：PA9 为 TX，PA10 为 RX；当前只发送。串口参数 **115200、8N
 | 13 | LtR | 右腿长度，mm |
 | 14 | dLtL | 左腿伸缩速度，mm/s |
 | 15 | dLtR | 右腿伸缩速度，mm/s |
-| 16 | FoutL | 左腿 VMC 分配后的轴向力，N |
-| 17 | FoutR | 右腿 VMC 分配后的轴向力，N |
+| 16 | FoutL | `vmc_left_s.F_axis_out`，映射用轴力 [N] |
+| 17 | FoutR | `vmc_right_s.F_axis_out`，映射用轴力 [N] |
 | 18～21 | hipCmd0～3 | 0 左前、1 左后、2 右前、3 右后；MIT 前馈力矩，电机符号，N·m |
 | 22～25 | hipFb0～3 | 对应髋电机反馈力矩，电机符号，N·m |
 | 26 | wheelCmdL | 左轮 C620 电流指令原始值 |
@@ -38,10 +38,10 @@ USART1：PA9 为 TX，PA10 为 RX；当前只发送。串口参数 **115200、8N
 | 33 | dphi | 机身模型俯仰角速度，rad/s |
 | 34 | thetaL | 左腿模型世界系角，rad |
 | 35 | thetaR | 右腿模型世界系角，rad |
-| 36 | hipOutL | 左腿分配后的可行虚拟腿角力矩 `vmc_left_s.Tp_out`，N·m；非单电机反馈 |
+| 36 | hipOutL | 左腿映射用虚拟髋力矩 `vmc_left_s.Tp_out`，N·m；非单电机反馈 |
 | 37 | hipLqrL | 左腿 LQR 虚拟髋力矩 `bal_left.Tp`，N·m；防劈叉与 VMC 分配前 |
 | 38 | hipLqrR | 右腿 LQR 虚拟髋力矩 `bal_right.Tp`，N·m；防劈叉与 VMC 分配前 |
-| 39 | hipOutR | 右腿分配后的可行虚拟腿角力矩 `vmc_right_s.Tp_out`，N·m；非单电机反馈 |
+| 39 | hipOutR | 右腿映射用虚拟髋力矩 `vmc_right_s.Tp_out`，N·m；非单电机反馈 |
 | 40 | xWheel | `slip_detect_diag.wheel_x_m`，轮速直接积分的位移，KF 前，m |
 | 41 | xKF | `slip_detect_diag.est_x_m`，KF 融合速度积分的位移，KF 后，m |
 | 42 | xCtrl | `slip_motion.x`，左右 LQR 共用的相对位移测量，m；默认来自双轮均速积分，控制时还需减目标位置 |
@@ -57,9 +57,9 @@ USART1：PA9 为 TX，PA10 为 RX；当前只发送。串口参数 **115200、8N
 
 `xWheel` 和 `xKF` 是打滑任务的累计积分；失能时 `xCtrl` 的原点持续对齐当前位置，移动目标 `motion_ctrl.x/v` 同时清零。使能后不再按腿长到位重设原点，左右 LQR 使用 `xCtrl-motion_ctrl.x`、`v-motion_ctrl.v`。`SLIP_USE_KF=0` 时，`xCtrl` 为双轮平均速度积分；设为 `1` 才用尚未标定的 KF 估计。`xKF` 是融合速度积分，不是外部绝对位置测量。当前通道不发送移动和转向目标。
 
-`ctrl_ok` 为左任务判定的双腿控制总闸：四台髋电机在线、使能、无故障且反馈未超时，两腿 FK 和雅可比有效，遥控器在线且处于 CommonCar 模式。当前模式不发送逐条件总闸位图。
+`ctrl_ok` 由双腿任务判定。遥控在线、站立拨杆向上，四台髋电机在线、使能、无故障且反馈未超时，两腿 FK 和雅可比均有效时置 1。当前模式不发送逐条件总闸位图。
 
-`hipStateMask` 位 0～3 是四台髋电机使能、位 4～7 是故障、位 8～11 是在线；正常在线、使能且无故障为 3855。`hipErrPacked` 可按 `(值 >> (4 × 电机编号)) & 15` 解码，1 表示使能，0 表示未使能，8～14 是故障码。故障码定义在 `Applications/DM_motor.h`。位图和编码均以 float32 传送，以上数值在浮点精确整数范围内。`fkStatus` 的单腿状态 0 正常、1 无解、2 超范围、3 奇异；`canErrorMask` 位 0/1 为髋/轮 BusOff、2/3 为 ErrorPassive、4/5 为 Warning。
+`hipStateMask` 位 0～3 是四台髋电机使能、位 4～7 是故障、位 8～11 是在线；正常在线、使能且无故障为 3855。`hipErrPacked` 可按 `(值 >> (4 × 电机编号)) & 15` 解码，1 表示使能，0 表示未使能，8～14 是故障码。故障码定义在 `Applications/DM8009.h`。位图和编码均以 float32 传送，以上数值在浮点精确整数范围内。`fkStatus` 的单腿状态 0 正常、1 无解、2 超范围、3 奇异；`canErrorMask` 位 0/1 为髋/轮 BusOff、2/3 为 ErrorPassive、4/5 为 Warning。
 
 **判断顺序：**先看 `ctrl_ok` 是否变为 0；再看 `hipCmd0～3` 与 `hipFb0～3`、`wheelCmd/Fb` 哪一组先失配；最后对照 `wheelLqrL/R`、`thetaL/R`、`hipLqrL/R`、`hipOutL/R`、`LtL/R` 和 `rpmL/R`。若髋指令仍非零但反馈力矩下降或反馈停止更新，重点查对应髋电机与供电/通信；若四髋指令同时归零，先看总闸条件。电机反馈力矩是驱动器报告值，单凭它不能证明车轮或腿实际输出力；一帧中左右腿字段最多相差约一个任务周期，故先后顺序只可按连续多帧判断。
 
@@ -69,12 +69,12 @@ USART1：PA9 为 TX，PA10 为 RX；当前只发送。串口参数 **115200、8N
 
 将 `VOFA_MOTOR_DIAG` 改为 `0` 后启用。每 20 ms 一帧，47 个小端 float32，通道定义如下。
 
-所有通道编号从 **0** 开始。`theta`、`phi` 是动力学世界坐标，`theta_b` 是 VMC 机体系角；不要将两者混用。腿长单位 mm，位移和速度单位 m / m/s，控制链的髋力矩直接使用 N·m。
+所有通道编号从 **0** 开始。`theta`、`phi` 是动力学世界坐标，`alpha` 是 VMC 机体系角；不要将两者混用。腿长单位 mm，位移和速度单位 m / m/s，控制链的髋力矩直接使用 N·m。
 
 | 通道 | 名称 | 来源及单位 |
 | ---: | --- | --- |
 | 0 | time | `HAL_GetTick()/1000`，s |
-| 1 | ctrl_ok | `leg_ctrl_ok`，1 = 控制总闸打开 |
+| 1 | ctrl_ok | 双腿任务传入的本拍平衡许可，1 = 允许平衡 |
 | 2 | rc_online | 遥控在线标志 |
 | 3 | hip_enabled_mask | 位 0～3 对应 `DM8009_Ctrl[0..3].fb.enabled` |
 | 4 | fk_ok_mask | 位 0 左腿、位 1 右腿，1 = `FK_OK` |
@@ -93,14 +93,14 @@ USART1：PA9 为 TX，PA10 为 RX；当前只发送。串口参数 **115200、8N
 | 17 | Lt_set_R | 右腿目标长度，mm |
 | 18 | dLtL | 左腿伸缩速度，mm/s |
 | 19 | dLtR | 右腿伸缩速度，mm/s |
-| 20 | theta_b_L | 左腿机体系角，rad |
-| 21 | theta_b_R | 右腿机体系角，rad |
-| 22 | T_L | `bal_left.T`，左腿 LQR 轮力矩，N·m；差速阻尼和转向力矩叠加前 |
-| 23 | T_R | `bal_right.T`，右腿 LQR 轮力矩，N·m；差速阻尼和转向力矩叠加前 |
-| 24 | F_out_L | 左腿关节分配后可行的虚拟轴向力，N；非实测支持力 |
-| 25 | F_out_R | 右腿关节分配后可行的虚拟轴向力，N；非实测支持力 |
-| 26 | Tp_out_L | 左腿关节分配后可行的虚拟腿角力矩，N·m；非单电机反馈 |
-| 27 | Tp_out_R | 右腿关节分配后可行的虚拟腿角力矩，N·m；非单电机反馈 |
+| 20 | theta_b_L | `vmc_left_s.alpha`，机体系腿角 [rad] |
+| 21 | theta_b_R | `vmc_right_s.alpha`，机体系腿角 [rad] |
+| 22 | T_L | `bal_left.T_drive`，左腿 LQR 轮力矩，N·m；差速阻尼和转向力矩叠加前 |
+| 23 | T_R | `bal_right.T_drive`，右腿 LQR 轮力矩，N·m；差速阻尼和转向力矩叠加前 |
+| 24 | F_out_L | `vmc_left_s.F_axis_out`，映射用轴力 [N] |
+| 25 | F_out_R | `vmc_right_s.F_axis_out`，映射用轴力 [N] |
+| 26 | Tp_out_L | 左腿映射用虚拟髋力矩，N·m；非单电机反馈 |
+| 27 | Tp_out_R | 右腿映射用虚拟髋力矩，N·m；非单电机反馈 |
 | 28 | F_spring_L | 左腿弹簧阻尼项，N |
 | 29 | F_spring_R | 右腿弹簧阻尼项，N |
 | 30 | F_roll | `vmc_left_s.F_roll`，左腿横滚轴向力修正，N；右腿自行计算并反向使用 |
@@ -128,7 +128,7 @@ USART1：PA9 为 TX，PA10 为 RX；当前只发送。串口参数 **115200、8N
 - 左右差异：同图显示 12、13、14、15、20、21、26、27、36～39。注意左右电机的原始力矩符号不同。
 - 起身自转：同图显示 12、13、20、21、30、31、32、33、42、43、45、46。看偏航角速度先出现，还是轮速差/左右腿差异先出现。`gyro_z` 是机体系角速度，车身倾斜时不应把它直接当成世界系 `yaw_total` 的导数。
 
-二进制帧没有通道名，按上表在 VOFA 通道列表手工重命名。若从左腿任务恢复 `VOFA_TelemetryTick` 调用，采样位于左腿一次控制输出之后；右腿任务独立运行，因此右腿字段可能相差约一个任务周期。`dropped` 持续增加时，需增大 `VOFA_PERIOD_MS` 或减少通道数。
+二进制帧没有通道名，按上表在 VOFA 通道列表手工重命名。恢复双腿任务中的 `VOFA_TelemetryTick(&INS, balance_ok)` 调用后，采样位于本拍双腿指令下发之后。`dropped` 持续增加时，需增大 `VOFA_PERIOD_MS` 或减少通道数。
 
 轮电流通道保留 C620 协议原始值：±16384 对应转矩电流 ±20 A。腿任务按标称 0.3 N·m/A 估算轮矩到电流，实际轮轴扭矩尚未标定；`wheelLqr` 是转向和差速叠加前的 LQR 请求，不代表最终下发力矩。髋部 `Tp`、关节前馈和反馈力矩通道均以 N·m 记录。
 

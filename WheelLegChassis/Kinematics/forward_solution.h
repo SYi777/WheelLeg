@@ -19,10 +19,10 @@
 *
 *角度定义 (所有角度以逆时针为正, 参考轴为 +X)
 *
-*  alpha        : 输入杆 OA 转角 [rad], 从 +X 轴逆时针量至 OA
-*  beta         : 输入杆 OC 转角 [rad], 从 +X 轴逆时针量至 OC
-*  th1          : 从动杆 AB 全局绝对角 [rad], 从 +X 轴逆时针量至 AB, 范围 [0, 2*pi)
-*  th2          : 从动杆 CB 全局绝对角 [rad], 从 +X 轴逆时针量至 CB, 范围 [0, 2*pi)
+*  qa           : 输入杆 OA 转角 [rad], 从 +X 轴逆时针量至 OA
+*  qb           : 输入杆 OC 转角 [rad], 从 +X 轴逆时针量至 OC
+*  th1          : 从动杆 AB FK 机体系极角 [rad], 从 +X 轴逆时针量至 AB, 范围 [0, 2*pi)
+*  th2          : 从动杆 CB FK 机体系极角 [rad], 从 +X 轴逆时针量至 CB, 范围 [0, 2*pi)
 *  delta_input  : 主动杆 (曲柄 OA 与 OC) 相对夹角 [rad], [0, pi]; 0=两曲柄同向(伸腿极限),
 *                 越大曲柄越张开、腿越短; pi=两曲柄反向共线(收腿翻转死点); 用于主动侧限位
 *  delta_passive: 从动杆 (AB 与 CB) 相对夹角 [rad], [0, pi]; 0=两杆平行(伸腿极限),
@@ -79,8 +79,8 @@ typedef struct {
     Point2D A;
     Point2D C;
     Point2D B;
-    float th1;              /* 从动杆 AB 全局绝对角 [rad], [0, 2*pi) */
-    float th2;              /* 从动杆 CB 全局绝对角 [rad], [0, 2*pi) */
+    float th1;              /* 从动杆 AB FK 机体系极角 [rad], [0, 2*pi) */
+    float th2;              /* 从动杆 CB FK 机体系极角 [rad], [0, 2*pi) */
     float delta_input;      /* 主动杆相对夹角 [rad], [0, pi]: 0=曲柄并拢(伸腿), pi=反向共线(收腿死点) */
     float delta_passive;    /* 从动杆相对夹角 [rad], [0, pi]: 0=平行(伸腿极限), pi=共线(雅可比奇异) */
     FKStatus status;
@@ -104,20 +104,20 @@ typedef struct {
 
 /**
  * @brief  正运动学核心
- * @param  alpha  左驱动转角 [rad]
- * @param  beta  右驱动转角 [rad]
+ * @param  qa  OA 驱动角 [rad]
+ * @param  qb  OC 驱动角 [rad]
  * @return FKResult 解算结果, 含 A、C、B 坐标 [mm]、th1/th2 [rad]、delta 角 [rad] 与状态码
  *
  * 解选择由 ASSEMBLY_MODE 宏控制: 0=肘下垂, 1=肘上抬。
  */
-FKResult fivebar_fk(float alpha, float beta);
+FKResult fivebar_fk(float qa, float qb);
 
-bool fivebar_jacobian(float alpha, float beta, float th1, float th2, Jacobian *J);
+bool fivebar_jacobian(float qa, float qb, float th1, float th2, Jacobian *J);
 
 // J 以 mm 计算, 输出关节力矩统一为 N*m
 void fivebar_force(const Jacobian *J, float Fx, float Fy, float *tau_a, float *tau_b);
 
-FKSolve fivebar_solve(float alpha, float beta, float Fx, float Fy);
+FKSolve fivebar_solve(float qa, float qb, float Fx, float Fy);
 
 #ifdef __cplusplus
 }

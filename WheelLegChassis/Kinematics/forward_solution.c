@@ -19,10 +19,10 @@
 *
 *角度定义 (所有角度以逆时针为正, 参考轴为 +X)
 *
-*  alpha        : 输入杆 OA 转角 [rad], 从 +X 轴逆时针量至 OA
-*  beta         : 输入杆 OC 转角 [rad], 从 +X 轴逆时针量至 OC
-*  th1          : 从动杆 AB 全局绝对角 [rad], 从 +X 轴逆时针量至 AB, 范围 [0, 2*pi)
-*  th2          : 从动杆 CB 全局绝对角 [rad], 从 +X 轴逆时针量至 CB, 范围 [0, 2*pi)
+*  qa           : 输入杆 OA 转角 [rad], 从 +X 轴逆时针量至 OA
+*  qb           : 输入杆 OC 转角 [rad], 从 +X 轴逆时针量至 OC
+*  th1          : 从动杆 AB FK 机体系极角 [rad], 从 +X 轴逆时针量至 AB, 范围 [0, 2*pi)
+*  th2          : 从动杆 CB FK 机体系极角 [rad], 从 +X 轴逆时针量至 CB, 范围 [0, 2*pi)
 *  delta_input  : 主动杆 (曲柄 OA 与 OC) 相对夹角 [rad], [0, pi]; 0=两曲柄同向(伸腿极限),
 *                 越大曲柄越张开、腿越短; pi=两曲柄反向共线(收腿翻转死点); 用于主动侧限位
 *  delta_passive: 从动杆 (AB 与 CB) 相对夹角 [rad], [0, pi]; 0=两杆平行(伸腿极限),
@@ -31,7 +31,7 @@
 *坐标系: 从车辆左侧看, 车头在画面左边; O=(0,0), +X 朝车头(画面左), +Y 朝下
 *
 *重要说明
-*  1. th1、th2 是全局绝对角, 可落在 [0, 2*pi) 任意象限, 大于 pi 属于正常现象
+*  1. th1、th2 是FK 机体系极角, 可落在 [0, 2*pi) 任意象限, 大于 pi 属于正常现象
 *  2. 严禁对绝对角直接减 pi, 会导致杆朝向反向、末端坐标完全错误
 *  3. 干涉/限位判断必须使用相对夹角, 与连杆整体姿态无关
 *  4. 解选择使用叉积判据 (B 相对 AC 连线的位置), 与绝对角大小无关
@@ -92,14 +92,14 @@ static inline float relative_angle(float th_a, float th_b) {
 }
 
 // 计算两输入杆的相对夹角
-static inline float delta_input(float alpha, float beta) {
-    return relative_angle(alpha, beta);
+static inline float delta_input(float qa, float qb) {
+    return relative_angle(qa, qb);
 }
 
 /**
  * @brief  由两驱动角求轮心 B 的正运动学
- * @param  alpha  第 1 个驱动角 [rad]
- * @param  beta  第 2 个驱动角 [rad]
+ * @param  qa  第 1 个驱动角 [rad]
+ * @param  qb  第 2 个驱动角 [rad]
  * @return FKResult, 含 A、C、B 坐标 [mm]、th1/th2 [rad]、delta 夹角 [rad] 及状态码
  *
  * 令 dx=C.x-A.x、dy=C.y-A.y; 由 B=A+L3*(cos(th1),sin(th1))=C+L4*(cos(th2),sin(th2)) 得
@@ -107,12 +107,12 @@ static inline float delta_input(float alpha, float beta) {
  * 设 a=2*L4*dx、b=2*L4*dy、c=L3*L3-L4*L4-dx*dx-dy*dy;
  * 用 t=tan(th2/2) 解 (a+c)*t*t-2*b*t+(c-a)=0, 再由叉积选择装配解。
  */
-FKResult fivebar_fk(float alpha, float beta) {
+FKResult fivebar_fk(float qa, float qb) {
     FKResult r = {0};
 
     // 计算主动关节 A、C 坐标 [mm]
-    float sa = fsin(alpha), ca = fcos(alpha);
-    float sb = fsin(beta),  cb = fcos(beta);
+    float sa = fsin(qa), ca = fcos(qa);
+    float sb = fsin(qb),  cb = fcos(qb);
 
     r.A.x = L1 * ca;  r.A.y = L1 * sa;
     r.C.x = L2 * cb;  r.C.y = L2 * sb;
@@ -234,7 +234,7 @@ FKResult fivebar_fk(float alpha, float beta) {
     r.B.y = r.A.y + L3 * fsin(r.th1);
 
     // 校验主动杆与从动杆相对夹角 [rad] (参考: 站立 din≈145°/dpa≈107°, 最短腿实测 174.8°/114.1°)
-    r.delta_input   = delta_input(alpha, beta);
+    r.delta_input   = delta_input(qa, qb);
     r.delta_passive = relative_angle(r.th1, r.th2);
 
     // 主动杆上限 178°: 最短腿位形实测 din=174.83°, 留 3.2° 余量; 180° 为翻转死点
@@ -251,17 +251,17 @@ FKResult fivebar_fk(float alpha, float beta) {
 
 /**
  * @brief  由驱动角速度求轮心速度的雅可比
- * @param  alpha  第 1 个驱动角 [rad]
- * @param  beta  第 2 个驱动角 [rad]
- * @param  th1  从动杆 AB 的全局绝对角 [rad]
- * @param  th2  从动杆 CB 的全局绝对角 [rad]
+ * @param  qa  第 1 个驱动角 [rad]
+ * @param  qb  第 2 个驱动角 [rad]
+ * @param  th1  从动杆 AB 的FK 机体系极角 [rad]
+ * @param  th2  从动杆 CB 的FK 机体系极角 [rad]
  * @param  J  输出 2x2 雅可比矩阵 [mm]
  * @return true 可计算; false 分母接近零 (奇异), 此时 J 清零
  *
- * 令 s1=L1*sin(th1-alpha)、s2=L2*sin(th2-beta);
+ * 令 s1=L1*sin(th1-qa)、s2=L2*sin(th2-qb);
  * J=[sin(th2)*s1, -sin(th1)*s2; -cos(th2)*s1, cos(th1)*s2]/sin(th2-th1)。
  */
-bool fivebar_jacobian(float alpha, float beta, float th1, float th2, Jacobian *J)
+bool fivebar_jacobian(float qa, float qb, float th1, float th2, Jacobian *J)
 {
     float sd = fsin(wrap(th2 - th1));
     if (fabsf(sd) < EPS)
@@ -271,8 +271,8 @@ bool fivebar_jacobian(float alpha, float beta, float th1, float th2, Jacobian *J
     }
 
     float inv_sd = 1.0f / sd;
-    float s1 = L1 * fsin(wrap(th1 - alpha));
-    float s2 = L2 * fsin(wrap(th2 - beta));
+    float s1 = L1 * fsin(wrap(th1 - qa));
+    float s2 = L2 * fsin(wrap(th2 - qb));
 
     float st2 = fsin(th2), ct2 = fcos(th2);
     float st1 = fsin(th1), ct1 = fcos(th1);
@@ -294,20 +294,20 @@ void fivebar_force(const Jacobian *J, float Fx, float Fy, float *tau_a, float *t
 
 /**
  * @brief  依次求正解、雅可比和两驱动关节力矩
- * @param  alpha  第 1 个驱动角 [rad]
- * @param  beta  第 2 个驱动角 [rad]
+ * @param  qa  第 1 个驱动角 [rad]
+ * @param  qb  第 2 个驱动角 [rad]
  * @param  Fx  轮心局部 x 方向力 [N]
  * @param  Fy  轮心局部 y 方向力 [N]
  * @return FKSolve, 含正解、雅可比及两关节力矩 [N*m]
  */
-FKSolve fivebar_solve(float alpha, float beta, float Fx, float Fy)
+FKSolve fivebar_solve(float qa, float qb, float Fx, float Fy)
 {
     FKSolve s = {0};
-    s.fk = fivebar_fk(alpha, beta);
+    s.fk = fivebar_fk(qa, qb);
 
     if (s.fk.status == FK_OK)
 	{
-        s.jac_ok = fivebar_jacobian(alpha, beta, s.fk.th1, s.fk.th2, &s.J);
+        s.jac_ok = fivebar_jacobian(qa, qb, s.fk.th1, s.fk.th2, &s.J);
         if (s.jac_ok)
 		{
             fivebar_force(&s.J, Fx, Fy, &s.tau_a, &s.tau_b);

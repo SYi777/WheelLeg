@@ -56,16 +56,9 @@ const osThreadAttr_t INSTask_attributes = {
 	.priority = (osPriority_t) osPriorityHigh,
 };
 
-osThreadId_t LLegTaskHandle;
-const osThreadAttr_t LLegTask_attributes = {
-	.name = "Balance_L",
-	.stack_size = 4096,
-	.priority = (osPriority_t) osPriorityHigh,
-};
-
-osThreadId_t RLegTaskHandle;
-const osThreadAttr_t RLegTask_attributes = {
-	.name = "Balance_R",
+osThreadId_t LegTaskHandle;
+const osThreadAttr_t LegTask_attributes = {
+	.name = "Leg_Control",
 	.stack_size = 4096,
 	.priority = (osPriority_t) osPriorityHigh,
 };
@@ -84,7 +77,6 @@ const osThreadAttr_t SlipDetectTask_attributes = {
 	.priority = (osPriority_t) osPriorityAboveNormal,
 };
 
-/* Both legs are controlled by LLegTaskHandle in one 1 ms frame. */
 /* USER CODE END Variables */
 /* Definitions for defaultTask */
 osThreadId_t defaultTaskHandle;
@@ -136,11 +128,9 @@ void MX_FREERTOS_Init(void) {
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
   INSTaskHandle = osThreadNew(INS_task , NULL, &INSTask_attributes);
-  LLegTaskHandle = osThreadNew(LLeg_task, NULL, &LLegTask_attributes);
-  RLegTaskHandle = osThreadNew(RLeg_task, NULL, &RLegTask_attributes);
+  LegTaskHandle = osThreadNew(Leg_task, NULL, &LegTask_attributes);
   StateTaskHandle = osThreadNew(RobotTotalState_Task, NULL, &StateTask_attributes);
   SlipDetectTaskHandle = osThreadNew(SlipDetect_task, NULL, &SlipDetectTask_attributes);
-  /* The paired control task owns all leg and wheel commands. */
   /* USER CODE END RTOS_THREADS */
 
   /* USER CODE BEGIN RTOS_EVENTS */

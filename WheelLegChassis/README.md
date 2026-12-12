@@ -41,13 +41,9 @@ WheelLeg/
 | 文件 | 内容 |
 |---|---|
 | [DynamicDesign/README.md](DynamicDesign/README.md) | 文档、建模脚本与离线测试索引 |
-| 串联腿偏心质心动力学与LQR状态空间.md | 动力学建模:A/B 矩阵、平衡点、线性化(固件 K 的来源) |
-| 串联腿动力学完整推导附录.md | 推导附录 |
-| 方案.md | 控制架构、通道分工、调试里程碑 |
-| continuous_lqr_cli.py | LQR 增益计算 CLI(参数更新后重跑生成新 K) |
-| serial_leg_dynamics.py / _state_space.m | 模型生成、验证与状态空间导出 |
-| fivebar_*.m / verify_jacobian.* | 五连杆运动学与雅可比验证套件 |
-| fit_leg_length_k.py | 固定其余质量属性的腿长增益拟合 |
+| [dynamics](DynamicDesign/dynamics/README.md) | 有云台与无云台模型，连续 A/B、配平与 LQR 曲线拟合 |
+| [kinematics](DynamicDesign/kinematics) | 等效五连杆运动学与雅可比验证 |
+| [方案.md](DynamicDesign/方案.md) | 控制架构、通道分工、调试里程碑 |
 | tests/ | 当前 LQR 重构离线回归 |
 
 ## 控制流与当前源码状态
@@ -59,4 +55,4 @@ WheelLeg/
        → 横滚 ±ΔF、防劈叉 ±Tp 叠加
 ```
 
-当前 `Core/Src/freertos.c` 创建了 `LLeg_task`、`RLeg_task` 和 `SlipDetect_task`。两腿分别计算 LQR；左腿任务读取 `bal_right.T` 并统一发送两轮命令。
+当前 `Core/Src/freertos.c` 启动双腿 `Leg_task` 和独立的 `SlipDetect_task`。双腿任务同拍读取反馈、分别计算本腿 LQR/VMC，再统一下发四髋和双轮。

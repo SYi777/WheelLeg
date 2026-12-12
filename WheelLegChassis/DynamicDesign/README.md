@@ -6,8 +6,8 @@
 
 | 文件 | 用途 |
 | --- | --- |
-| [整车状态机与云台协同设计](整车状态机与云台协同设计.md) | 待实施的整车状态、动作优先级、板间接口和接入验收 |
-| [整车状态机设计](整车状态机设计.png) · [底盘与云台控制框图](底盘与云台控制框图.png) | 设计稿配图 |
+| [整车状态机与云台协同设计](整车状态机与云台协同设计.md) | 两层状态机、控制分派、云台接口和固件接入进度 |
+| [整车状态机设计](整车状态机设计.png) · [底盘与云台控制框图](底盘与云台控制框图.png) | 状态转移与底盘云台数据流，PNG 可直接保存 |
 | [串联腿机器人建模与控制开源文档](<串联腿机器人建模与控制开源文档(1).pdf>) | 整车架构、观测与检测的外部参考 |
 
 ## 构型与动力学
@@ -16,21 +16,18 @@
 | --- | --- |
 | [方案.md](方案.md) | 优先查第 2 节的实物与传动等效图、坐标约定。其余章节含早期控制构想 |
 | [构型图](v2-c507b92b851466081608a3803b590eba_1440w.png) | 轮心、转轴和偏心腿质心示意 |
-| [串联腿偏心质心动力学与LQR状态空间.md](串联腿偏心质心动力学与LQR状态空间.md) | 平衡点、连续 A/B、LQR 状态顺序 |
-| [串联腿动力学完整推导附录.md](串联腿动力学完整推导附录.md) | 方程消元、参数来源与验证记录 |
-| [serial_leg_dynamics.py](serial_leg_dynamics.py) | 非线性动力学、配平与线性化计算 |
-| [serial_leg_dynamics_result.json](serial_leg_dynamics_result.json) | 上述脚本输出的参数和矩阵快照 |
-| [continuous_lqr_cli.py](continuous_lqr_cli.py) | 输入参数并计算连续 LQR 增益 |
-| [fit_leg_length_k.py](fit_leg_length_k.py) | 按当前冻结 `L/y/Ip` 假设拟合腿长增益曲线 |
-| [serial_leg_state_space.m](serial_leg_state_space.m) | MATLAB 版连续/离散状态空间计算 |
+| [动力学计算入口](dynamics/README.md) | 单个腿长求 A/B、K，按腿长拟合 K 与配平角 |
+| [动力学公式](dynamics/动力学公式.md) | 质心坐标、配平、线性化与控制律 |
+| [有云台](dynamics/有云台.md) · [无云台](dynamics/无云台.md) | 两种机体参数及计算说明 |
+| [CAD 质量属性](dynamics/cad_mass_properties/README.md) | 左侧视标注图、9 个腿长点的数据及来源 |
 
 ## 运动学验证
 
 | 文件 | 用途 |
 | --- | --- |
-| [verify_jacobian.py](verify_jacobian.py) | Python 版正解、雅可比和虚功数值检查 |
-| [verify_jacobian.m](verify_jacobian.m) | MATLAB 版同类检查，调用 `fivebar_fk.m`、`fivebar_jac.m` |
-| [derive_jacobian.m](derive_jacobian.m) | 雅可比推导记录 |
+| [verify_jacobian.py](kinematics/verify_jacobian.py) | Python 版正解、雅可比和虚功数值检查 |
+| [verify_jacobian.m](kinematics/verify_jacobian.m) | MATLAB 版同类检查，调用 `fivebar_fk.m`、`fivebar_jac.m` |
+| [derive_jacobian.m](kinematics/derive_jacobian.m) | 雅可比推导记录 |
 
 ## 控制与调试记录
 
@@ -43,9 +40,10 @@
 
 | 文件 | 保留内容 |
 | --- | --- |
+| [串联腿动力学完整推导附录](archive/串联腿动力学完整推导附录.md) | 手写方程消元、历史质量参数与历史计算记录 |
+| [串联腿偏心质心动力学与 LQR 状态空间](archive/串联腿偏心质心动力学与LQR状态空间.md) | 早期符号表达式、驱动符号核对 |
 | [控制代码命名与分层](archive/控制代码命名与分层.md) | 双腿任务重构时的字段和数据流记录，含旧增益范围、遥控限值和力矩分配 |
 | [起身过渡与重力补偿](archive/起身过渡与重力补偿.md) | 早期起身试验、质量口径和已移除的腿长轨迹 |
-| [轮腿状态机与出力条件](archive/轮腿状态机与出力条件.png) | 旧版 `leg_ctrl_ok` 放行流程 |
 
 ## 离线回归
 
@@ -54,8 +52,7 @@
 常用计算命令（从 `WheelLegChassis` 目录执行）：
 
 ```powershell
-python DynamicDesign/serial_leg_dynamics.py
-python DynamicDesign/continuous_lqr_cli.py
-python DynamicDesign/fit_leg_length_k.py
-python DynamicDesign/verify_jacobian.py
+python DynamicDesign/dynamics/lqr.py single --lt-mm 220
+python DynamicDesign/dynamics/lqr.py fit
+python DynamicDesign/kinematics/verify_jacobian.py
 ```

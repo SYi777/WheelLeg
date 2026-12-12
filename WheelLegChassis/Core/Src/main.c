@@ -33,8 +33,7 @@
 #include "dwt.h"
 #include "Remote_Control.h"
 #include "INS_task.h"
-#include "DM_motor.h"
-#include "8009_CtrlApplications.h"
+#include "DM8009.h"
 #include "BMI088Middleware.h"
 #include "BMI088driver.h"
 #include <stdio.h>

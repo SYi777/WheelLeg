@@ -9,7 +9,7 @@
 **/
 #ifndef __LEFT_LEG_H
 #define __LEFT_LEG_H
-#include "8009_CtrlApplications.h"
+#include "DM8009.h"
 #include "pid.h"
 
 // 左腿控制结构体: 角度反馈、目标角度、PID 控制器与输出

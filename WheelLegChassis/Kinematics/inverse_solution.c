@@ -67,7 +67,7 @@ static inline float wrap_pos(float a) {
 // 余弦定理
 
 // 按余弦定理求三角形夹角, 并检查可达性
-static bool tri_angle(float a, float b, float c, float *phi) {
+static bool tri_angle(float a, float b, float c, float *offset) {
     float den = 2.0f * a * b;
     if (den < 1e-6f) return false;
     float v = (a*a + b*b - c*c) / den;
@@ -75,7 +75,7 @@ static bool tri_angle(float a, float b, float c, float *phi) {
     else if (v > 1.0f) v = 1.0f;
     if      (v < -1.0f - EPS) return false;
     else if (v < -1.0f) v = -1.0f;
-    *phi = facos(v);
+    *offset = facos(v);
     return true;
 }
 
@@ -91,60 +91,60 @@ IKResult fivebar_ik(float xb, float yb) {
     IKResult ik = {IK_OK, 0.0f, 0.0f, {0.0f, 0.0f}, false};
     const float pi = 3.141592653589793f;
 
-    // 计算轮心极坐标: Rob[mm], psi[rad]
-    float Rob = fsqrt(xb*xb + yb*yb);
-    if (Rob < EPS) {
+    // 计算轮心极坐标: Lt[mm], leg_polar[rad]
+    float Lt = fsqrt(xb*xb + yb*yb);
+    if (Lt < EPS) {
         ik.status = IK_ERROR_UNREACHABLE;
         return ik;
     }
-    float psi = fatan2(yb, xb);
+    float leg_polar = fatan2(yb, xb);
 
-    // 余弦定理求 phi1、phi2[rad]
-    float phi1, phi2;
-    if (!tri_angle(L1, Rob, L3, &phi1) ||
-        !tri_angle(L2, Rob, L4, &phi2)) {
+    // 余弦定理求 offset_a、offset_b[rad]
+    float offset_a, offset_b;
+    if (!tri_angle(L1, Lt, L3, &offset_a) ||
+        !tri_angle(L2, Lt, L4, &offset_b)) {
         ik.status = IK_ERROR_TRIANGLE;
         return ik;
     }
 
     // 生成驱动角候选解[rad], na、nb 为各角候选数
-    float a_left   = wrap_pos(psi + phi1);
-    float a_right  = wrap_pos(psi - phi1);
-    float b_left   = wrap_pos(psi + phi2);
-    float b_right  = wrap_pos(psi - phi2);
+    float a_left   = wrap_pos(leg_polar + offset_a);
+    float a_right  = wrap_pos(leg_polar - offset_a);
+    float b_left   = wrap_pos(leg_polar + offset_b);
+    float b_right  = wrap_pos(leg_polar - offset_b);
 
-    int na = (phi1 > EPS && phi1 < pi - EPS) ? 2 : 1;
-    int nb = (phi2 > EPS && phi2 < pi - EPS) ? 2 : 1;
+    int na = (offset_a > EPS && offset_a < pi - EPS) ? 2 : 1;
+    int nb = (offset_b > EPS && offset_b < pi - EPS) ? 2 : 1;
 
     // 配对候选解并依次筛选
     for (int ia = 0; ia < na; ia++) {
-        float alpha = (ia == 0) ? a_left : a_right;
+        float qa = (ia == 0) ? a_left : a_right;
 
-        float da = wrap(alpha - psi);
+        float da = wrap(qa - leg_polar);
 
-        float ax = L1 * fcos(alpha);
-        float ay = L1 * fsin(alpha);
+        float ax = L1 * fcos(qa);
+        float ay = L1 * fsin(qa);
 
         // 预筛: |AB| ≈ L3 (容差 0.5mm)
         float ab_len = fsqrt((xb-ax)*(xb-ax) + (yb-ay)*(yb-ay));
         if (fabsf_w(ab_len - L3) > IK_POS_TOL) continue;
 
         for (int ib = 0; ib < nb; ib++) {
-            float beta = (ib == 0) ? b_left : b_right;
+            float qb = (ib == 0) ? b_left : b_right;
 
-            float db = wrap(beta - psi);
+            float db = wrap(qb - leg_polar);
 
             // ─── 判据①: da、db 同号则淘汰 (同侧) ───
             if (da > EPS && db > EPS) continue;
             if (da < -EPS && db < -EPS) continue;
 
-            // 主动杆不重叠: |beta-alpha| >= DELTA_MIN
-            float dab = wrap(beta - alpha);
+            // 主动杆不重叠: |qb-qa| >= DELTA_MIN
+            float dab = wrap(qb - qa);
             if (fabsf_w(dab) < DELTA_MIN) continue;
 
             // 三角 ABC 可达 (容差 0.5mm)
-            float cx = L2 * fcos(beta);
-            float cy = L2 * fsin(beta);
+            float cx = L2 * fcos(qb);
+            float cy = L2 * fsin(qb);
             float lac = fsqrt((cx-ax)*(cx-ax) + (cy-ay)*(cy-ay));
             float d34 = L3 > L4 ? L3 - L4 : L4 - L3;
             if (lac < d34 - IK_POS_TOL || lac > L3 + L4 + IK_POS_TOL) continue;
@@ -159,7 +159,7 @@ IKResult fivebar_ik(float xb, float yb) {
 #endif
 
             // ─── 判据③: 正解闭环验证 ───
-            FKResult fk = fivebar_fk(alpha, beta);
+            FKResult fk = fivebar_fk(qa, qb);
             if (fk.status != FK_OK) continue;
 
             float dx = fk.B.x - xb;
@@ -172,8 +172,8 @@ IKResult fivebar_ik(float xb, float yb) {
             bool  ed   = (c_ab * c_ao < 0.0f);
 
             ik.status     = IK_OK;
-            ik.alpha      = alpha;
-            ik.beta       = beta;
+            ik.qa      = qa;
+            ik.qb       = qb;
             ik.B          = fk.B;
             ik.elbow_down = ed;
             return ik;

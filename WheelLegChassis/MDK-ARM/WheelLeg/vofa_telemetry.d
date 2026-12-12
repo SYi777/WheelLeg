@@ -1,7 +1,7 @@
 wheelleg\vofa_telemetry.o: ..\Applications\VOFA_Telemetry.c
 wheelleg\vofa_telemetry.o: ..\Applications\VOFA_Telemetry.h
-wheelleg\vofa_telemetry.o: ../Tasks/INS_task.h
 wheelleg\vofa_telemetry.o: D:\Applications\Keil\ARM\ARMCC\Bin\..\include\stdint.h
+wheelleg\vofa_telemetry.o: ../Tasks/INS_task.h
 wheelleg\vofa_telemetry.o: ../Devices/BMI088driver.h
 wheelleg\vofa_telemetry.o: ../Core/Inc/main.h
 wheelleg\vofa_telemetry.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal.h
@@ -74,8 +74,7 @@ wheelleg\vofa_telemetry.o: ../Algorithm/VMC.h
 wheelleg\vofa_telemetry.o: ../Kinematics/forward_solution.h
 wheelleg\vofa_telemetry.o: D:\Applications\Keil\ARM\ARMCC\Bin\..\include\stdbool.h
 wheelleg\vofa_telemetry.o: ../Algorithm/balance.h
-wheelleg\vofa_telemetry.o: ..\Applications\8009_CtrlApplications.h
-wheelleg\vofa_telemetry.o: ..\Applications\DM_motor.h
+wheelleg\vofa_telemetry.o: ..\Applications\DM8009.h
 wheelleg\vofa_telemetry.o: ../Core/Inc/fdcan.h
 wheelleg\vofa_telemetry.o: ..\Applications\3508_CtrlApplications.h
 wheelleg\vofa_telemetry.o: ..\Applications\struct_typedef.h

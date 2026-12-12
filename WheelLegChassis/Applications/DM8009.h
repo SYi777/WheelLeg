@@ -1,5 +1,5 @@
 /**
-*@file DM_motor.h
+*@file DM8009.h
 *@brief 达妙 DM-J8009P-2EC 电机驱动
 *@Author SYi777
 *@Email jyh1621839418@163.com
@@ -7,9 +7,16 @@
 *
 *通信协议：标准 CAN，1 Mbps
 *控制帧 ID = 电机 CAN ID
-*反馈帧 ID = MASTER ID(0)
-*！！！！逆时针为正！！！！
+*反馈帧 ID = MASTER ID，本工程为 0x011～0x014。
+*从机器后方俯视, 各电机 CAN ID 与 MASTER ID 的对应关系:
+*左后 CAN ID:0x001 MASTER ID:0x011
+*左前 CAN ID:0x002 MASTER ID:0x012
+*右后 CAN ID:0x003 MASTER ID:0x013
+*右前 CAN ID:0x004 MASTER ID:0x014
+*DM8009_Ctrl[4] 按上述顺序依次定义。
 *
+*8009 电机逆时针为正; 左侧以车前方为零界线。
+*关节编号按并联腿等效模型描述, 只是电机前后交换了。
 *MIT 控制帧格式：
 * D[0] : p_des(high 8)
 * D[1] : p_des(low  8)
@@ -32,10 +39,15 @@
 * D[7] : T_Rotor
 *
 **/
-#ifndef __DM_MOTOR_H
-#define __DM_MOTOR_H
+#ifndef DM8009_H
+#define DM8009_H
 #include "fdcan.h"
 #include <string.h>
+
+#define LeftFrontCAN_ID 0x01
+#define LeftBehindCAN_ID 0x02
+#define RightFrontCAN_ID 0x03
+#define RightBehindCAN_ID 0x04
 
 #define DM_ENCODER_BITS 14
 #define DM_ENCODER_RESOLUTION (1 << DM_ENCODER_BITS) // 编码器分辨率 16384
@@ -106,20 +118,30 @@ typedef struct {
     uint32_t     tx_cnt;           // 发包计数
     uint32_t     tx_fail_cnt;      // CAN enqueue failures
     HAL_StatusTypeDef last_tx_status; // 上次发送结果
+    uint32_t     last_enable_tick; // 上次尝试发送使能的时间戳 [ms]
 } DM_Motor;
 
-void DM_PackMITCmd(const DM_Command *cmd, uint8_t data[8]);
-void DM_UnpackFb(const uint8_t data[8], DM_state *fb);
-HAL_StatusTypeDef DM_SendCmd(FDCAN_HandleTypeDef *hfdcan, DM_Motor *m);
+#ifdef __cplusplus
+extern "C" {
+#endif
 
-// 电机使能
-HAL_StatusTypeDef DM_Enable(FDCAN_HandleTypeDef *hfdcan, DM_Motor *m);
-// 电机关闭
-void DM_Disable(FDCAN_HandleTypeDef *hfdcan, DM_Motor *m);
-// MIT 控制
+extern DM_Motor DM8009_Ctrl[4];
+
+void DM_8009Motor_Init(DM_Motor *m, uint8_t can_id);
+void DM_UpdateFeedback(DM_Motor *m, const uint8_t data[8]);
+uint8_t DM_FeedbackReady(DM_Motor *m);
+
 void DM_MITCtrl(DM_Motor *m, float pos, float vel, float kp, float kd, float t_ff);
-// 停转
+void DM_SetTorque(DM_Motor *m, float torque);
 void DM_CtrlStop(DM_Motor *m);
+HAL_StatusTypeDef DM_SendCmd(FDCAN_HandleTypeDef *hfdcan, DM_Motor *m);
+HAL_StatusTypeDef DM_Enable(FDCAN_HandleTypeDef *hfdcan, DM_Motor *m);
+void DM_Disable(FDCAN_HandleTypeDef *hfdcan, DM_Motor *m);
+void DM_RetryEnable(FDCAN_HandleTypeDef *hfdcan, DM_Motor *m);
+
+#ifdef __cplusplus
+}
+#endif
 
 // 工具函数：浮点与无符号整数互转
 static inline int float_to_uint(float x_float, float x_min, float x_max, int bits)

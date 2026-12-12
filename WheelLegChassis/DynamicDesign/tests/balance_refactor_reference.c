@@ -84,8 +84,8 @@ void Old_Update(old_balance_t *bal, const legacy_shared_t *sh,
     // 姿态与本腿世界系腿角 (机体系腿角 - 机身俯仰)
     bal->phi = LQR_PITCH_SIGN * ins->Pitch;
     bal->dphi = LQR_PITCH_SIGN * ins->Gyro[PITCH_GYRO_AXIS];
-    bal->theta = LQR_LEG_SIGN * vmc->theta_b - bal->phi;
-    bal->dtheta = LQR_LEG_SIGN * vmc->dtheta_b - bal->dphi;
+    bal->theta = LQR_LEG_SIGN * vmc->alpha - bal->phi;
+    bal->dtheta = LQR_LEG_SIGN * vmc->dalpha - bal->dphi;
 
     // 共享位移与速度
     bal->x = sh->x;

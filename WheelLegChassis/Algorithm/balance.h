@@ -21,11 +21,11 @@
 typedef struct
 {
     float theta, dtheta;                   // 世界系腿角 [rad] / 腿角速度 [rad/s]
-    float T, Tp;                           // 轮力矩 / 虚拟髋力矩 [N*m]
+    float T_drive, Tp;                     // 驱动符号轮力矩 / 虚拟髋力矩 [N*m]
 } balance_t;
 
 // 本腿角度更新与单腿 LQR; x/v 误差由两侧共用的里程和目标计算
-void Balance_StateUpdate(balance_t *bal, float theta_b, float dtheta_b, float phi, float dphi);
+void Balance_StateUpdate(balance_t *bal, float alpha, float dalpha, float phi, float dphi);
 void Balance_LQRCalc(balance_t *bal, float Lt_mm, float x_err, float v_err, float phi, float dphi);
 float Balance_WheelVelocity(float rpm, float rpm_sign);
 void Balance_Reset(balance_t *bal);

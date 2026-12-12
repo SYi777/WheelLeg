@@ -8,9 +8,10 @@
 #ifndef __VOFA_TELEMETRY_H
 #define __VOFA_TELEMETRY_H
 
+#include <stdint.h>
 #include "INS_task.h"
 
-/* Called from the left-leg task once per control cycle. */
-void VOFA_TelemetryTick(const INS_t *ins);
+// 双腿任务下发指令后调用，balance_ok 为本拍平衡许可
+void VOFA_TelemetryTick(const INS_t *ins, uint8_t balance_ok);
 
 #endif

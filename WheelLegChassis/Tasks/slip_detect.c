@@ -38,8 +38,8 @@ static float motion_abs_x, motion_origin_x;  // 最近发布的积分位移及�
 typedef struct {
     INS_t ins;                               // 去重力加速度、陀螺仪等
     float rpm_l, rpm_r;                     // 左右轮转子反馈 [RPM]
-    float leg_v_l, leg_v_r;                 // 左右腿长度变化速度 [mm/s]
-    float leg_w_l, leg_w_r;                 // 左右腿机体系角速度 [rad/s]
+    float dLt_l, dLt_r;                 // 左右腿长度变化速度 [mm/s]
+    float dalpha_l, dalpha_r;                 // 左右腿机体系角速度 [rad/s]
     uint8_t valid;                          // 双腿 FK 有效且双轮反馈未超时
 } slip_sample_t;
 
@@ -68,10 +68,10 @@ static void readSample(slip_sample_t *s)
     s->ins = INS;
     s->rpm_l = (float)motor_measure_L.speed_rpm;
     s->rpm_r = (float)motor_measure_R.speed_rpm;
-    s->leg_v_l = vmc_left_s.dLt;
-    s->leg_v_r = vmc_right_s.dLt;
-    s->leg_w_l = vmc_left_s.dtheta_b;
-    s->leg_w_r = vmc_right_s.dtheta_b;
+    s->dLt_l = vmc_left_s.dLt;
+    s->dLt_r = vmc_right_s.dLt;
+    s->dalpha_l = vmc_left_s.dalpha;
+    s->dalpha_r = vmc_right_s.dalpha;
     s->valid = (uint8_t)(vmc_left_s.fk_s.fk.status == FK_OK &&
                          vmc_right_s.fk_s.fk.status == FK_OK &&
                          now - wheel_drive_diag.last_fb_tick[0] <= SLIP_MAX_FB_AGE_MS &&
@@ -83,10 +83,10 @@ static void readSample(slip_sample_t *s)
 static uint8_t measurementReady(const slip_sample_t *s)
 {
     return s->valid &&
-           fabsf(s->leg_v_l) < SLIP_MAX_LEG_V &&
-           fabsf(s->leg_v_r) < SLIP_MAX_LEG_V &&
-           fabsf(s->leg_w_l) < SLIP_MAX_LEG_W &&
-           fabsf(s->leg_w_r) < SLIP_MAX_LEG_W &&
+           fabsf(s->dLt_l) < SLIP_MAX_LEG_V &&
+           fabsf(s->dLt_r) < SLIP_MAX_LEG_V &&
+           fabsf(s->dalpha_l) < SLIP_MAX_LEG_W &&
+           fabsf(s->dalpha_r) < SLIP_MAX_LEG_W &&
            fabsf(s->ins.Gyro[PITCH_GYRO_AXIS]) < SLIP_MAX_PITCH_W;
 }
 

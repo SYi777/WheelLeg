@@ -41,7 +41,6 @@ wheelleg\stm32h7xx_it.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_tim_e
 wheelleg\stm32h7xx_it.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_uart.h
 wheelleg\stm32h7xx_it.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_uart_ex.h
 wheelleg\stm32h7xx_it.o: ../Core/Inc/stm32h7xx_it.h
-wheelleg\stm32h7xx_it.o: ../Applications/8009_CtrlApplications.h
-wheelleg\stm32h7xx_it.o: ../Applications/DM_motor.h
+wheelleg\stm32h7xx_it.o: ../Applications/DM8009.h
 wheelleg\stm32h7xx_it.o: ../Core/Inc/fdcan.h
 wheelleg\stm32h7xx_it.o: D:\Applications\Keil\ARM\ARMCC\Bin\..\include\string.h

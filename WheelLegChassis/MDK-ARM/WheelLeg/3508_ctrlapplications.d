@@ -1,5 +1,6 @@
 wheelleg\3508_ctrlapplications.o: ..\Applications\3508_CtrlApplications.c
 wheelleg\3508_ctrlapplications.o: ..\Applications\3508_CtrlApplications.h
+wheelleg\3508_ctrlapplications.o: D:\Applications\Keil\ARM\ARMCC\Bin\..\include\stdbool.h
 wheelleg\3508_ctrlapplications.o: ..\Applications\struct_typedef.h
 wheelleg\3508_ctrlapplications.o: ../Core/Inc/fdcan.h
 wheelleg\3508_ctrlapplications.o: ../Core/Inc/main.h

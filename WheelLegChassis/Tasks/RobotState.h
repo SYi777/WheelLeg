@@ -1,55 +1,61 @@
 /**
 *@file RobotState.h
-*@brief 轮腿整车状态机
+*@brief 整车状态任务入口
 *@Author SYi777
 *@Email jyh1621839418@163.com
-*@Date 2026-10-13
-*
-*定义整车模式枚举与状态查询接口。
+*@Date
 **/
-#ifndef __ROBOTSTATE_H
-#define __ROBOTSTATE_H
+#ifndef ROBOT_STATE_H
+#define ROBOT_STATE_H
 
-#include <stdbool.h>
+#ifdef __cplusplus
+extern "C" {
+#endif
+	
 #include <stdint.h>
+#include <stdbool.h>
+#include "INS_task.h"
+	
+typedef enum
+{
+    ROBOT_POWERLESS = 0,   	// 第一层：无力
+    ROBOT_WORKING          	// 第一层：执行选中的模式
+} RobotPower_e;
+	
+typedef enum
+{
+    ROBOT_BALANCE = 0,    	// 正常站立、移动、转向和升降
+    ROBOT_RECOVERY,      	// 翻身、双腿归位，完成后切到 BALANCE
+    ROBOT_SINGLE_SUPPORT, 	// 单轮接地时的支撑控制
+    ROBOT_FLIGHT,        	// 双轮被动离地时的姿态控制
+    ROBOT_JUMP          	// 主动跳跃：预压、起跳、收腿、落地
+} RobotMode_e;
 
-// 一级：整车状态
-typedef enum {
-    RobotState_e_Powerless = 0,
-    RobotState_e_Working
-} RobotState_e;
+typedef enum
+{
+    YAW_DEPART = 0,         // 独立转向
+    YAW_FOLLOW,             // 跟随云台
+    YAW_SPIN                // 小陀螺
+} RobotYawMode_e;
 
-// 二级：工作状态
-typedef enum {
-    WorkState_e_Normal = 0,
-    WorkState_e_Recovery
-} WorkState_e;
+//-----------------状态机和腿部状态交换结构体-------------------------
+// RobotState写入，leg读取
+typedef struct
+{
+    volatile RobotPower_e 	power;
+    volatile RobotMode_e 	mode;
+    RobotYawMode_e 			yaw_mode;
+} RobotState_t;
 
-// 三级：底盘运动模式
-typedef enum {
-    ChassisMode_e_GimbalCar = 1,
-    ChassisMode_e_Spinner   = 2
-} ChassisMode_e;
 
-// 整车状态机
-typedef struct {
-    RobotState_e   robotState;
-    WorkState_e    workState;
-    ChassisMode_e  chassisMode;
-} RobotFSM_t;
-
-// 整车状态机判定输入结构体
-typedef struct {
-    bool rcOnline;      		// 遥控器在线情况
-	int8_t RobotState_Channel;	// 车辆状态拨杆
-
-    bool isFallen;      		// 已确认翻车
-    bool isUpright;     		// 已确认恢复稳定
-} RobotFSM_Input_t;
-
+void RobotState_Init(void);
+bool HardwareReady(void);
+bool Tipping_detection(INS_t *ins);
+const RobotState_t* get_robotstate_point(void);
 void RobotTotalState_Task(void *argument);
 
-// 一次读取三级状态，供腿任务判断本周期控制模式
-RobotFSM_t RobotFSM_GetState(void);
+#ifdef __cplusplus
+}
+#endif
 
 #endif

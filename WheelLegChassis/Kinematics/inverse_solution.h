@@ -8,23 +8,23 @@
 *逆解公式 (L1～L4 与坐标均使用 mm, 角度使用 rad)
 *
 *  已知目标轮心 B=(xb, yb):
-*    Rob = sqrt(xb*xb + yb*yb)
-*    psi = atan2(yb, xb)
+*    Lt = sqrt(xb*xb + yb*yb)
+*    leg_polar = atan2(yb, xb)
 *
 *  用三角 OAB、OCB 的余弦定理:
-*    phi1 = acos((L1*L1 + Rob*Rob - L3*L3)/(2*L1*Rob))
-*    phi2 = acos((L2*L2 + Rob*Rob - L4*L4)/(2*L2*Rob))
+*    offset_a = acos((L1*L1 + Lt*Lt - L3*L3)/(2*L1*Lt))
+*    offset_b = acos((L2*L2 + Lt*Lt - L4*L4)/(2*L2*Lt))
 *
 *  两个输入角各有两个候选:
-*    alpha = wrap_pos(psi + phi1) 或 wrap_pos(psi - phi1)
-*    beta  = wrap_pos(psi + phi2) 或 wrap_pos(psi - phi2)
-*  因此最多有四组 (alpha, beta) 候选。
+*    qa = wrap_pos(leg_polar + offset_a) 或 wrap_pos(leg_polar - offset_a)
+*    qb  = wrap_pos(leg_polar + offset_b) 或 wrap_pos(leg_polar - offset_b)
+*  因此最多有四组 (qa, qb) 候选。
 *
 *  候选筛选顺序与 fivebar_ik 实现一致:
-*  1) da=wrap(alpha-psi), db=wrap(beta-psi), da、db 同号则淘汰。
-*  2) cross_oa_oc=A.x*C.y-A.y*C.x=L1*L2*sin(beta-alpha),
+*  1) da=wrap(qa-leg_polar), db=wrap(qb-leg_polar), da、db 同号则淘汰。
+*  2) cross_oa_oc=A.x*C.y-A.y*C.x=L1*L2*sin(qb-qa),
 *     按 ASSEMBLY_MODE 所需的叉积符号选择装配解。
-*  3) 用 fivebar_fk(alpha,beta) 验证末端坐标:
+*  3) 用 fivebar_fk(qa,qb) 验证末端坐标:
 *     dx=fk.B.x-xb, dy=fk.B.y-yb,
 *     dx*dx+dy*dy <= IK_POS_TOL*IK_POS_TOL。
 *
@@ -49,8 +49,8 @@ typedef enum {
 // 逆解结果
 typedef struct {
     IKStatus status;
-    float    alpha;             // 左驱动转角[rad]
-    float    beta;              // 右驱动转角[rad]
+    float    qa;             // OA 驱动角[rad]
+    float    qb;              // OC 驱动角[rad]
     Point2D  B;                 // 闭环验证末端点[mm]
     bool     elbow_down;        // true 表示肘下垂
 } IKResult;

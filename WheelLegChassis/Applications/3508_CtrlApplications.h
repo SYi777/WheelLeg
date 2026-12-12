@@ -13,6 +13,7 @@
 #ifndef __3508_CTRLAPPLICATIONS_H
 #define __3508_CTRLAPPLICATIONS_H
 
+#include <stdbool.h>
 #include "struct_typedef.h"
 #include "fdcan.h"
 
@@ -38,10 +39,14 @@ typedef struct
 	(ptr)->temperate = (data)[6];                                  \
 }
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 extern motor_measure_t motor_measure_L;   // 左轮反馈数据
 extern motor_measure_t motor_measure_R;   // 右轮反馈数据
 
-/* 仅作诊断记录，不参与控制；指令与反馈均保留 C620 原始符号约定
+/* 发送状态和轮反馈记录，指令与反馈均保留 C620 原始符号约定
  * current_cmd_raw[2]  最近一次下发的原始电流指令, [0] 左轮、[1] 右轮
  * tx_status           最近一次 FDCAN 发送返回状态
  * tx_cnt              发送成功累计次数
@@ -58,7 +63,14 @@ typedef struct
 } wheel_drive_diag_t;
 extern volatile wheel_drive_diag_t wheel_drive_diag;
 
+// 左右轮均收到反馈且未超时
+bool Wheel_FeedbackReady(void);
+
 // 两轮转矩电流 [A]; 驱动层限制 ±20 A 并对右轮取反
 void WheelCurrent_Send(FDCAN_HandleTypeDef *hfdcan, float I_left_A, float I_right_A);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

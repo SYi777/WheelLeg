@@ -1,5 +1,7 @@
 # 串联腿偏心质心：状态方程与 LQR 矩阵
 
+历史记录。新 CAD 构型的质心坐标、配平和计算入口见[动力学公式](../dynamics/动力学公式.md)。
+
 本文依次给出状态、静态平衡点、线性状态方程及其系数通式。先保留字母，不把质量、长度等数值代入矩阵。所有公式是普通文本，VS Code 不需要 LaTeX 插件。原始手写式、消元步骤、参数来源、代码位置和验证记录保存在[完整推导附录](串联腿动力学完整推导附录.md)。
 
 2026-10-11 实机接入与构型更正记录如下。仓库五连杆是串联腿的传动等效图，AB 不是实物杆，B 是轮心；不能用等效杆判断电机定子的真实姿态。此更正不改变本文固定构型的三刚体方程，`I_p` 仍为单腿绕自身质心惯量。
@@ -17,8 +19,8 @@
 ```text
 X_H-X_W = -B.x*cos(phi) - B.y*sin(phi)
 Z_H-Z_W = -B.x*sin(phi) + B.y*cos(phi)
-theta_rel_body = atan2(B.y, B.x) - pi/2
-theta = theta_rel_body - phi
+alpha = atan2(B.y, B.x) - pi/2
+theta = alpha - phi
 ```
 
 ```text
@@ -253,17 +255,17 @@ B_d = E 的第 1～6 行、第 7～8 列
 
 ### 输入参数并计算 K
 
-[continuous_lqr_cli.py](continuous_lqr_cli.py) 只依赖 Python 和 NumPy。打开仓库根目录的终端运行：
+[lqr.py](../dynamics/lqr.py) 的 `manual` 子命令可复算这里的工况。机体质心前向偏移填 0，从 `WheelLegChassis` 目录执行。
 
 ```powershell
-python DynamicDesign/continuous_lqr_cli.py
+python DynamicDesign/dynamics/lqr.py manual
 ```
 
 脚本会逐项询问轮半径、腿长、`L`、`y`、`l`、单轮/单腿质量与惯量、**未除以二的整机体质量和惯量**、`g`、目标机体平衡角 `phi_e`（rad），以及 `Q` 的 6 个对角线权重和 `R_u` 的 2 个对角线权重。脚本内部将整机体质量、惯量各除以二；单轮和单腿数据保持原值。所有长度用 m、质量用 kg、惯量用 kg·m²；`y` 向后取负。Q 的状态顺序是 `[theta,theta_dot,x,x_dot,phi,phi_dot]`，R_u 的输入顺序是 `[T,T_p]`。`R_u` 的权重必须为正。
 
-脚本计算平衡点、连续 A/B、2×6 的 K，并显示闭环极点及 Riccati 残差。可加 `--save DynamicDesign/my_lqr_result.json` 保存本次输入和结果。另有 `--example`，只用原仓库参数及《方案.md》给出的起始权重演示计算，**输出不是最终实机增益**。
+脚本计算平衡点、连续 A/B、2×6 的 K，并显示闭环极点及 Riccati 残差。可加 `--save my_lqr_result.json` 保存本次输入和结果。
 
-计算接口的输入也遵循上述关系：[serial_leg_state_space.m](serial_leg_state_space.m) 从传入的 `p.L`、`p.y` 等参数计算平衡点和 A/B；[serial_leg_dynamics.py](serial_leg_dynamics.py) 带有一组当前构型的默认数值，运行时会代入它们。修改构型应提供新测得或拟合的 `L`、`y`、`I_p`，再重新计算。
+[serial_leg_state_space.m](serial_leg_state_space.m) 保留旧模型的连续和离散计算。[历史数值快照](serial_leg_dynamics_result.json) 保存了当时采用的参数、配平点和 A/B。
 
 参数采集记录和已做的消元核对，见[完整推导附录](串联腿动力学完整推导附录.md)。
 
@@ -301,10 +303,10 @@ P_total = (-T+T_p)*theta_dot + (T/R)*x_dot + T_p*phi_dot
 
 | 观察动作或给定指令 | 正确的状态/初始运动方向 |
 |---|---|
-| 断电手动让轮心相对髋轴向后（画面右） | 两腿换算后的 `theta_rel_body_rad=leg_axis_angle_rad-π/2` 应增大；机体固定时 `theta` 应增大 |
-| 断电手动让机体上方向后倾（画面右） | `phi` 应增大；同时按 `theta=theta_rel_body_rad-phi` 检查组合角是否符合实物 |
-| 悬空给正 `F_axis_N`，机体用支架固定 | O→B 的腿长 `L_t_mm` 应增加 |
-| 悬空给正 VMC `Tp` [N·m]，机体用支架固定、只观察初始趋势 | 轮心应相对髋轴向后（画面右），`angle` 和 `theta_b` 应增大；在腿接近竖直时 `n0=(-e0_y,e0_x)` 近似指向后方 |
+| 断电手动让轮心相对髋轴向后（画面右） | 两腿换算后的 `alpha=leg_polar-π/2` 应增大；机体固定时 `theta` 应增大 |
+| 断电手动让机体上方向后倾（画面右） | `phi` 应增大；同时按 `theta=alpha-phi` 检查组合角是否符合实物 |
+| 悬空给正 `F_axis_N`，机体用支架固定 | O→B 的腿长 `Lt` 应增加 |
+| 悬空给正 VMC `Tp` [N·m]，机体用支架固定、只观察初始趋势 | 轮心应相对髋轴向后（画面右），`leg_polar` 和 `alpha` 应增大；在腿接近竖直时 `n0=(-e0_y,e0_x)` 近似指向后方 |
 | 两轮悬空，给正模型轮力矩 `T` | 两只轮子都应按车辆前进的方向旋转；从车辆左侧看是逆时针 |
 
 其中机体角的检查还应覆盖角速度：手动让机体逆时针转动，统一右手系的 `omega_body_Y` 应为正，而送入现有 LQR 的 `phi_dot` 应为负。实际选用哪个 IMU 轴、是否取反，须由安装和该动作的读数确认。轮子向前滚动时，左右换算后的 `x_dot` 均应为正。
@@ -318,11 +320,11 @@ sum(tau_raw_i * q_raw_dot_i)
     = F dot B_dot
 ```
 
-对两个关节分别求和后，这个关系说明“双向取反”在代数上是匹配的。它不能证明实际驱动器的正力矩与编码器正角速度同向，也不能证明 IMU 俯仰正方向正确；需要上表的断电手动运动和低力矩点动。左腿无此镜像变换，两腿**换算后的** `theta_rel_body_rad`、`L_t_mm`、`theta` 必须使用相同的世界前向定义。
+对两个关节分别求和后，这个关系说明“双向取反”在代数上是匹配的。它不能证明实际驱动器的正力矩与编码器正角速度同向，也不能证明 IMU 俯仰正方向正确；需要上表的断电手动运动和低力矩点动。左腿无此镜像变换，两腿**换算后的** `alpha`、`Lt`、`theta` 必须使用相同的世界前向定义。
 
-VMC 共用局部坐标为“前、下”，`angle=atan2(B.y,B.x)` 的正向也是绕车左轴，故 `theta_b=angle-pi/2=theta+phi`，得到 `theta=theta_b-phi`。`VMC_force_polar_to_cart` 中正 `Tp` [N·m] 沿增大 `angle` 的切向作用，与模型对腿施加的正 `T_p` 对应；VMC 内用 `Ft=1000*Tp/Lt` 将 N·m 与 mm 腿长换算为切向力 N。右腿的镜像符号已在关节输入和输出边界处理，不应仅因是右腿又额外把模型 `T_p` 取反。
+VMC 共用局部坐标为“前、下”，`leg_polar=atan2(B.y,B.x)` 的正向也是绕车左轴，故 `alpha=leg_polar-pi/2=theta+phi`，得到 `theta=alpha-phi`。`VMC_force_polar_to_cart` 中正 `Tp` [N·m] 沿增大 `leg_polar` 的切向作用，与模型对腿施加的正 `T_p` 对应；VMC 内用 `F_tan=1000*Tp/Lt` 将 N·m 与 mm 腿长换算为切向力 N。右腿的镜像符号已在关节输入和输出边界处理，不应仅因是右腿又额外把模型 `T_p` 取反。
 
-轮命令另有一次镜像：腿任务按标称 0.3 N·m/A 将轮矩请求估算为转矩电流，`WheelCurrent_Send` 对右轮电流取反，0x200 数据按高字节在前打包；驱动电流限于 ±20 A。2026-10-11 的旧版 `LLeg_task` 曾统一计算两腿；当前任务创建关系应以 `Core/Src/freertos.c` 为准。`balance.c` 先以 `LQR_WHEEL_SIGN=-1` 把模型轮力矩转为驱动接口值；因此 Watch 中 `bal.T` 的正号表示模型负力矩，不能混读。用户已确认手推车向后时左轮 RPM 为正、右轮为负，当前观测符号为左负、右正。0.3 N·m/A 是厂家标称转矩常数，实际轮轴力矩仍需标定；旧系数 3000 原始值/N·m 不再使用。
+轮命令另有一次镜像：腿任务按标称 0.3 N·m/A 将轮矩请求估算为转矩电流，`WheelCurrent_Send` 对右轮电流取反，0x200 数据按高字节在前打包；驱动电流限于 ±20 A。2026-10-11 的旧版 `LLeg_task` 曾统一计算两腿；当前任务创建关系应以 `Core/Src/freertos.c` 为准。`balance.c` 先以 `LQR_WHEEL_SIGN=-1` 把模型轮力矩转为驱动接口值；因此 Watch 中 `bal.T_drive` 的正号表示模型负力矩，不能混读。用户已确认手推车向后时左轮 RPM 为正、右轮为负，当前观测符号为左负、右正。0.3 N·m/A 是厂家标称转矩常数，实际轮轴力矩仍需标定；旧系数 3000 原始值/N·m 不再使用。
 
 用这次 `Q=diag(1,1,1,1,1,1)`、`R_u=diag(5,5)` 算出的 K，控制律为 `u=u_e-K*(xi-xi_e)`。只看单一正误差时，它应给出以下**计算指令趋势**，供台架记录核对：
 
@@ -358,15 +360,17 @@ Tp_Nm = -tau_body
 
 ### 7.4 建模量与当前 VMC 字段
 
-| 建模量或含义 | VMC 字段 | 关系与单位 |
+| 建模量或含义 | 固件字段 | 关系与单位 |
 |---|---|---|
 | 单侧轮心到髋轴长度 `L_t` | `Lt` | `Lt=1000*L_t` [mm]；VMC 实时测量，当前 A/B 在某个固定构型取值；`Lt_set` 是腿长目标 [mm] |
-| 腿的世界角 `theta` | `theta_b` | 该字段是相对机体角，`theta=theta_b-phi`，不可直接作为 LQR 的 `theta` |
-| 机体世界角 `phi` | 无 | 由 IMU 按本文正向换算后送入状态估计 |
-| 模型髋力矩 `T_p` | `Tp` | 两者均用 N·m；正方向与模型对腿的正力矩相同，分配后的量为 `Tp_out` |
-| 支撑腿的虚拟轴向力 | `F` / `F_out` | [N]，沿髋轴指向轮心；`F_out` 是关节分配后的量，不是模型中任何一个惯性系竖直力 |
-| FK 局部几何角 | `angle` | 从 FK 的车前轴量到 H→W，`angle=pi/2+theta_b` |
+| 图中 α | `vmc.alpha` | 腿相对机体向下轴的有符号角，轮心相对髋向后为正 [rad] |
+| 图中 θ | `bal.theta` | 世界系腿角，按当前符号配置 `theta=alpha-phi` [rad] |
+| 图中 φ | `frame.phi` | 机体俯仰，由 IMU 按模型正向换算 [rad] |
+| 模型髋力矩 `T_p` | `Tp` | 两者均用 N·m；正方向与模型对腿的正力矩相同，雅可比有效时将本次虚拟指令记入 `Tp_out` |
+| 支撑腿的虚拟轴向力 | `F_axis` / `F_axis_out` | 沿髋轴指向轮心为正 [N]。前者为限幅后的轴力请求，后者记录本次映射所用轴力 |
+| 模型轮力矩 `T` | `bal.T_drive` | 单腿 LQR 轮矩经 `LQR_WHEEL_SIGN` 换算，尚未叠加转向 [N·m] |
+| FK 局部几何角 | `leg_polar` | 从 FK 的车前轴量到 H→W，`leg_polar=pi/2+alpha` |
 
-`Fx`、`Fy` 是 FK 局部“前、下”坐标的力；不可把后者当成世界竖直向上的力。`joint_a_angle_rad`、`joint_b_angle_rad` 是两个电机输入角，不是模型的 `theta`、`phi`。模型轮力矩 `T` 与轮位移 `x` 仍不在 VMC 内计算。
+`Fx`、`Fy` 是 FK 局部“前、下”坐标的力；不可把后者当成世界竖直向上的力。`qa`、`qb` 是两个电机输入角，不是模型的 `theta`、`phi`。模型轮力矩 `T` 与轮位移 `x` 仍不在 VMC 内计算。
 
-`VMC_init` 将 `Lt_set` 初始化为当前 `VMC_STAND_LT_MM=170 mm`；212.48 mm 是本章数值建模所用的固定构型，不是当前腿长目标。`freertos.c` 已创建 `LLeg_task` 和 `RLeg_task`，两侧分别按本腿角度和实测腿长取 K，统一读取 `slip_motion` 的整车位移和速度；两轮差速另加阻尼。当前 `THETA_E_RAD=0.0 rad` 是固件目标值，不应把模型参数 `y` 的米数直接当成角度；固件坐标零点与理论平衡点仍需按实测核对。
+`VMC_init` 将 `Lt_set` 初始化为当前 `VMC_STAND_LT_MM=155 mm`；212.48 mm 是本章数值建模所用的固定构型，不是当前腿长目标。`freertos.c` 创建一个 `Leg_task`，两侧分别按本腿角度和实测腿长取 K，使用同一拍采样的 `slip_motion` 整车位移和速度。两轮差速另加阻尼。当前 `THETA_E_RAD=0.0 rad` 是固件目标值，不应把模型参数 `y` 的米数直接当成角度；固件坐标零点与理论平衡点仍需按实测核对。

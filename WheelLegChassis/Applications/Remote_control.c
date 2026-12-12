@@ -176,7 +176,7 @@ volatile uint8_t* GetRCOnlineFlag(void)
  * @brief  遥控器掉线检测，需 1kHz 周期调用
  * @return 无
  *
- * flag 由接收中断置 1，本函数由左腿任务按 1 kHz 调用（全车唯一调用点）；
+ * flag 由接收中断置 1，本函数由 RobotState 任务按 1 kHz 调用（全车唯一调用点）；
  * 连续约 100 ms 未收到帧时清除 rc_online，恢复收帧后自动置 1。
  */
 void RC_OnlineCheck(void)

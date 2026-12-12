@@ -1,4 +1,4 @@
-﻿/**
+/**
 *@file balance.c
 *@brief 单腿 LQR 平衡状态更新与力矩计算
 *@Author SYi777
@@ -91,21 +91,21 @@ void Balance_Reset(balance_t *bal)
 /**
  * @brief  将单腿机体系腿角换算为动力学世界系腿角
  * @param  bal       本腿角度状态
- * @param  theta_b   机体系腿角 [rad]
- * @param  dtheta_b  机体系腿角速度 [rad/s]
+ * @param  alpha   机体系腿角 [rad]
+ * @param  dalpha  机体系腿角速度 [rad/s]
  * @param  phi       机身俯仰 [rad]
  * @param  dphi      机身俯仰角速度 [rad/s]
  * @return 无
  */
-void Balance_StateUpdate(balance_t *bal, float theta_b, float dtheta_b, float phi, float dphi)
+void Balance_StateUpdate(balance_t *bal, float alpha, float dalpha, float phi, float dphi)
 {
-    bal->theta = LQR_LEG_SIGN * theta_b - phi;
-    bal->dtheta = LQR_LEG_SIGN * dtheta_b - dphi;
+    bal->theta = LQR_LEG_SIGN * alpha - phi;
+    bal->dtheta = LQR_LEG_SIGN * dalpha - dphi;
 }
 
 /**
  * @brief  根据本腿角度、腿长和整车状态计算本腿 LQR 输出
- * @param  bal    本腿角度状态，接收 T/Tp [N*m]
+ * @param  bal    本腿角度状态，接收 T_drive/Tp [N*m]
  * @param  Lt_mm  本腿实测腿长 [mm]
  * @param  x_err  位置误差 x-x_ref [m]
  * @param  v_err  速度误差 v-v_ref [m/s]
@@ -113,8 +113,7 @@ void Balance_StateUpdate(balance_t *bal, float theta_b, float dtheta_b, float ph
  * @param  dphi   机身俯仰角速度 [rad/s]
  * @return 无
  */
-void Balance_LQRCalc(balance_t *bal, float Lt_mm, float x_err, float v_err,
-                     float phi, float dphi)
+void Balance_LQRCalc(balance_t *bal, float Lt_mm, float x_err, float v_err, float phi, float dphi)
 {
     // LQR 状态顺序: theta, theta_dot, x, x_dot, phi, phi_dot
     float gain[2][6];
@@ -143,7 +142,7 @@ void Balance_LQRCalc(balance_t *bal, float Lt_mm, float x_err, float v_err,
     if (Tp >  LQR_TP_LIMIT_NM) Tp =  LQR_TP_LIMIT_NM;
     if (Tp < -LQR_TP_LIMIT_NM) Tp = -LQR_TP_LIMIT_NM;
 
-    bal->T = T;
+    bal->T_drive = T;
     bal->Tp = Tp;
 }
 

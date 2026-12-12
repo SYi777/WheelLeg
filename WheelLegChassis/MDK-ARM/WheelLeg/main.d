@@ -86,7 +86,6 @@ wheelleg\main.o: ../Devices/BMI088driver.h
 wheelleg\main.o: ../Algorithm/QuaternionEKF.h
 wheelleg\main.o: ../Algorithm/kalman_filter.h
 wheelleg\main.o: D:\Applications\Keil\ARM\ARMCC\Bin\..\include\stdlib.h
-wheelleg\main.o: ../Applications/DM_motor.h
-wheelleg\main.o: ../Applications/8009_CtrlApplications.h
+wheelleg\main.o: ../Applications/DM8009.h
 wheelleg\main.o: ../Devices/BMI088Middleware.h
 wheelleg\main.o: D:\Applications\Keil\ARM\ARMCC\Bin\..\include\stdio.h

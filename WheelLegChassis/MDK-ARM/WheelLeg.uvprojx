@@ -1095,24 +1095,24 @@
           <GroupName>Applications</GroupName>
           <Files>
             <File>
-              <FileName>DM_motor.c</FileName>
+              <FileName>FDCAN_MotorRx.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\Applications\DM_motor.c</FilePath>
+              <FilePath>..\Applications\FDCAN_MotorRx.c</FilePath>
             </File>
             <File>
-              <FileName>DM_motor.h</FileName>
+              <FileName>DM8009.h</FileName>
               <FileType>5</FileType>
-              <FilePath>..\Applications\DM_motor.h</FilePath>
+              <FilePath>..\Applications\DM8009.h</FilePath>
             </File>
             <File>
-              <FileName>8009_CtrlApplications.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\Applications\8009_CtrlApplications.c</FilePath>
+              <FileName>DM8009.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\Applications\DM8009.cpp</FilePath>
             </File>
             <File>
-              <FileName>8009_CtrlApplications.h</FileName>
+              <FileName>DM8009.hpp</FileName>
               <FileType>5</FileType>
-              <FilePath>..\Applications\8009_CtrlApplications.h</FilePath>
+              <FilePath>..\Applications\DM8009.hpp</FilePath>
             </File>
             <File>
               <FileName>struct_typedef.h</FileName>
@@ -1270,9 +1270,9 @@
               <FilePath>..\Tasks\INS_task.h</FilePath>
             </File>
             <File>
-              <FileName>Leg_Tasks.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\Tasks\Leg_Tasks.c</FilePath>
+              <FileName>Leg_Tasks.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\Tasks\Leg_Tasks.cpp</FilePath>
             </File>
             <File>
               <FileName>Leg_Tasks.h</FileName>
