@@ -11,12 +11,11 @@ import numpy as np
 from serial_leg_dynamics import Parameters, check, linearize
 
 
-DATA = Path(__file__).resolve().parent / "cad_mass_properties"
+PROFILES = Path(__file__).resolve().with_name("profiles.json")
 Q_DEFAULT = (10, 1, 50, 10, 800, 1)
 R_DEFAULT = (20, 1)
 STATE_ORDER = ("theta", "theta_dot", "x", "x_dot", "phi", "phi_dot")
 INPUT_ORDER = ("T", "Tp")
-BODY_KEYS = ("mass_kg", "pitch_inertia_kg_m2", "com_x_mm", "com_y_mm")
 
 
 def load_leg_data(path):
@@ -43,14 +42,11 @@ def load_leg_data(path):
     return data
 
 
-def load_profile(path, name):
-    profiles = json.loads(path.read_text(encoding="utf-8-sig"))
-    body = profiles["body"][name]
-    missing = [key for key in BODY_KEYS if body.get(key) is None]
-    if missing:
-        raise ValueError(f"{name} 缺少机体整件质量属性，请填写 {path} 中的 {', '.join(missing)}")
-    fixed = profiles["wheel_and_leg"]
-    return {
+def load_profile(path, name, leg_data=None):
+    profile = json.loads(path.read_text(encoding="utf-8-sig"))[name]
+    body = profile["body"]
+    fixed = profile["wheel_and_leg"]
+    physical = {
         "R": fixed["wheel_radius_mm"] / 1000,
         "mw": fixed["wheel_mass_kg"],
         "mp": fixed["leg_mass_kg"],
@@ -60,6 +56,21 @@ def load_profile(path, name):
         "body_x": body["com_x_mm"] / 1000,
         "l": -body["com_y_mm"] / 1000,
     }
+    sweep = profile["leg_sweep"]
+    if leg_data is None and "csv" in sweep:
+        leg_data = path.parent / sweep["csv"]
+    if leg_data is not None:
+        return physical, load_leg_data(leg_data), dict(leg_model="cad_csv", leg_data=str(leg_data))
+
+    # 早期无云台模型仅有一组腿质心属性，腿长扫描沿用这一组。
+    lo, hi, count = sweep["fit_min_mm"], sweep["fit_max_mm"], sweep["fit_points"]
+    if not 0 < lo < hi or count < 2:
+        raise ValueError("固定质心的扫点范围和点数无效")
+    lengths = np.linspace(lo, hi, count)
+    const = np.tile([sweep["L_mm"], sweep["y_mm"], sweep["Ip_kg_m2"]], (count, 1))
+    return physical, np.column_stack((lengths, const)), dict(
+        leg_model="fixed_mass_properties", reference_lt_mm=sweep["reference_mm"]
+    )
 
 
 def params_at_length(lt, data, fixed):
@@ -217,7 +228,7 @@ def main():
     parser = argparse.ArgumentParser(description="串联轮腿单侧 LQR 和配平角调度")
     commands = parser.add_subparsers(dest="mode", required=True)
     for command, desc in (
-        ("single", "按 CAD 数据算指定腿长的 A/B、K 和配平点"),
+        ("single", "按选定构型算指定腿长的 A/B、K 和配平点"),
         ("fit", "按腿长样本拟合 K 和 theta_e"),
         ("manual", "交互输入一组物理参数，独立计算"),
     ):
@@ -228,8 +239,8 @@ def main():
         sub.add_argument("--save", type=Path, help="把本次结果保存到 JSON 文件")
         if command != "manual":
             sub.add_argument("--body", choices=("with-gimbal", "without-gimbal"), default="with-gimbal")
-            sub.add_argument("--profiles", type=Path, default=DATA / "profiles.json")
-            sub.add_argument("--leg-data", type=Path, default=DATA / "leg_length_sweep.csv")
+            sub.add_argument("--profiles", type=Path, default=PROFILES)
+            sub.add_argument("--leg-data", type=Path, help="覆盖所选构型的腿长表")
         if command == "single":
             sub.add_argument("--lt-mm", required=True, type=float)
         elif command == "fit":
@@ -244,10 +255,11 @@ def main():
             source = dict(body="manual")
             result = single(manual_params(), args.phi_e, args.q, args.r)
         else:
-            fixed = load_profile(args.profiles, args.body)
-            data = load_leg_data(args.leg_data)
-            source = dict(body=args.body, profiles=str(args.profiles), leg_data=str(args.leg_data))
+            fixed, data, leg_source = load_profile(args.profiles, args.body, args.leg_data)
+            source = dict(body=args.body, profiles=str(args.profiles), **leg_source)
             print(f"构型 {args.body}，phi_e={args.phi_e:g} rad，Q={list(args.q)}，R={list(args.r)}")
+            if leg_source["leg_model"] == "fixed_mass_properties":
+                print(f"L、y、Ip 固定为 Lt={leg_source['reference_lt_mm']:g} mm 的原始值")
             if args.mode == "single":
                 p = params_at_length(args.lt_mm, data, fixed)
                 result = single(p, args.phi_e, args.q, args.r)

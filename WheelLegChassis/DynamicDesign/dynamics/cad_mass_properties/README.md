@@ -1,6 +1,6 @@
 # 左腿几何和质量属性
 
-数据源为 `WheelSim/results/cad_mass_properties`。标注图和 CSV 保留原始导出。[profiles.json](profiles.json) 记录脚本使用的机体、单腿和单轮参数。
+本页为有云台 CAD 数据，来源是 `WheelSim/results/cad_mass_properties`。标注图和 CSV 保留原始导出。[profiles.json](../profiles.json) 记录脚本使用的两套构型参数。
 
 [车辆左视标注图](left_side_annotated.png)使用 `总装.SLDASM` 保存的默认姿态。原点 `O` 是左腿与机体连接的髋轴投影，图左为 `+x`（车头），图下为 `+y`。可读取原始 CAD 文件及其网格，本机没有可调用的 SolidWorks 程序，图为 CAD 网格的离线正投影。
 
