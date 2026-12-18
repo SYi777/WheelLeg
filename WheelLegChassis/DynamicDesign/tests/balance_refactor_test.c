@@ -20,7 +20,37 @@ int main(void)
     vmc_t vmc = {0};
     INS_t ins = {0};
 
-    // 等长、等角时，两套 LQR 都应与原有单套 LQR 输出一致。
+    // 逐点求解 CARE 的参考值。覆盖 180 度两侧、平衡接管与长腿。
+    const float reference[][3] = {
+        // Lt [mm], T_drive [N*m], Tp [N*m]
+        {120.0f,     0.14150656f, 1.48935389f},
+        {135.6466f,  0.11822570f, 1.36816134f},
+        {155.0f,     0.08818539f, 1.23014113f},
+        {220.0f,    -0.01130705f, 0.87981801f},
+        {320.0f,    -0.15222437f, 0.57891619f}
+    };
+    left.theta = 0.04f;
+    left.dtheta = -0.10f;
+    for (unsigned i = 0; i < sizeof(reference) / sizeof(reference[0]); ++i) {
+        Balance_LQRCalc(&left, reference[i][0], 0.07f, -0.11f, -0.02f, 0.13f);
+        if (!closeEnough(left.T_drive, reference[i][1], 0.001f) ||
+            !closeEnough(left.Tp, reference[i][2], 0.002f)) {
+            printf("FAIL: scheduled LQR sample %u\n", i);
+            return 1;
+        }
+    }
+
+    // 155 mm 水平配平时，轮力矩接近零，髋力矩维持静态配平。
+    left.theta = 0.037099668f;
+    left.dtheta = 0.0f;
+    Balance_LQRCalc(&left, 155.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+    if (!closeEnough(left.T_drive, 0.0f, 0.001f) ||
+        !closeEnough(left.Tp, 0.56891739f, 0.002f)) {
+        printf("FAIL: equilibrium torque\n");
+        return 1;
+    }
+
+    // 与历史版本对照腿角和角速度。等长、等角时两腿输出一致。
     for (int i = 0; i < 1000; ++i) {
         float alpha = (i % 37 - 18) * 0.013f;
         float dalpha = (i % 41 - 20) * 0.017f;
@@ -46,10 +76,8 @@ int main(void)
         legacy.v = v;
         Old_Update(&old, &legacy, &vmc, &ins);
 
-        // 冻结的固定 K 只有四位小数，现有腿长曲线在 153 mm 锚定。
         if (!closeEnough(old.theta, left.theta, 1e-6f) ||
-            !closeEnough(old.T, left.T_drive, 5e-4f) ||
-            !closeEnough(old.Tp, left.Tp, 5e-4f) ||
+            !closeEnough(old.dtheta, left.dtheta, 1e-6f) ||
             !closeEnough(left.T_drive, right.T_drive, 1e-6f) ||
             !closeEnough(left.Tp, right.Tp, 1e-3f)) {
             printf("FAIL: equal legs, sample %d\n", i);
@@ -88,6 +116,6 @@ int main(void)
         }
     }
 
-    printf("PASS: 1000 equal-leg regressions and separate-leg symmetry\n");
+    printf("PASS: scheduled LQR, equilibrium, 1000 equal-leg samples and separate-leg symmetry\n");
     return 0;
 }

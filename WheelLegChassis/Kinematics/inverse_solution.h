@@ -5,30 +5,11 @@
 *@Email jyh1621839418@163.com
 *@Date 2026-6-17
 *
-*逆解公式 (L1～L4 与坐标均使用 mm, 角度使用 rad)
-*
-*  已知目标轮心 B=(xb, yb):
-*    Lt = sqrt(xb*xb + yb*yb)
-*    leg_polar = atan2(yb, xb)
-*
-*  用三角 OAB、OCB 的余弦定理:
-*    offset_a = acos((L1*L1 + Lt*Lt - L3*L3)/(2*L1*Lt))
-*    offset_b = acos((L2*L2 + Lt*Lt - L4*L4)/(2*L2*Lt))
-*
-*  两个输入角各有两个候选:
-*    qa = wrap_pos(leg_polar + offset_a) 或 wrap_pos(leg_polar - offset_a)
-*    qb  = wrap_pos(leg_polar + offset_b) 或 wrap_pos(leg_polar - offset_b)
-*  因此最多有四组 (qa, qb) 候选。
-*
-*  候选筛选顺序与 fivebar_ik 实现一致:
-*  1) da=wrap(qa-leg_polar), db=wrap(qb-leg_polar), da、db 同号则淘汰。
-*  2) cross_oa_oc=A.x*C.y-A.y*C.x=L1*L2*sin(qb-qa),
-*     按 ASSEMBLY_MODE 所需的叉积符号选择装配解。
-*  3) 用 fivebar_fk(qa,qb) 验证末端坐标:
-*     dx=fk.B.x-xb, dy=fk.B.y-yb,
-*     dx*dx+dy*dy <= IK_POS_TOL*IK_POS_TOL。
-*
-*  坐标系: 从车辆左侧看, 车头在画面左边; O=(0,0), +X 朝车头(画面左), +Y 朝下, 角度逆时针为正
+*左侧观察，+x 朝车头，+y 向下。O 是髋轴，B 是目标轮心。
+*OA = OC、AB = CB，OB 位于 AC 的垂直平分线上。
+*offset = acos((L1*L1 + Lt*Lt - L3*L3) / (2*L1*Lt))
+*qa = polar - FK_OPEN_SIGN * offset，qb = polar + FK_OPEN_SIGN * offset。
+*主动杆张角 2*offset 可跨过 pi，正解回代核对轮心和限位。
 **/
 
 #ifndef INVERSE_SOLUTION_H
@@ -38,12 +19,16 @@
 #include <stdint.h>
 #include "forward_solution.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // 逆解状态码
 typedef enum {
     IK_OK = 0,
     IK_ERROR_UNREACHABLE,       // B 超出工作空间
     IK_ERROR_TRIANGLE,          // 三角 OAB / OCB 不成立
-    IK_ERROR_NO_SOLUTION,       // 所有候选被淘汰
+    IK_ERROR_NO_SOLUTION,       // 超限或正解回代失败
 } IKStatus;
 
 // 逆解结果
@@ -52,7 +37,7 @@ typedef struct {
     float    qa;             // OA 驱动角[rad]
     float    qb;              // OC 驱动角[rad]
     Point2D  B;                 // 闭环验证末端点[mm]
-    bool     elbow_down;        // true 表示肘下垂
+    bool     elbow_down;        // O、B 在 AC 异侧时为 true，仅供观察
 } IKResult;
 
 // 接口
@@ -64,4 +49,8 @@ typedef struct {
  * @return IKResult 解算结果 (解选择由 ASSEMBLY_MODE 宏控制)
  */
 IKResult fivebar_ik(float xb, float yb);
+
+#ifdef __cplusplus
+}
+#endif
 #endif // INVERSE_SOLUTION_H

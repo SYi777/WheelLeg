@@ -25,8 +25,8 @@ python DynamicDesign/dynamics/lqr.py fit --body without-gimbal --save lqr_withou
 python DynamicDesign/dynamics/lqr.py manual --q 10 1 50 10 800 1 --r 20 1
 ```
 
-三个命令都可指定 `--q`、`--r`、`--phi-e`（弧度）。默认状态权重按 `theta, theta_dot, x, x_dot, phi, phi_dot` 排列为 `10 1 50 10 800 1`，输入权重按 `T, Tp` 排列为 `20 1`。默认机体配平角为 0，拟合默认五次。省略 `--body` 时使用有云台构型。已有新数据时，`single` 和 `fit` 可用 `--profiles` 指定配置 JSON，也可用 `--leg-data` 覆盖所选构型的腿长 CSV。
+三个命令都可指定 `--q`、`--r`、`--phi-e`（弧度）。默认状态权重按 `theta, theta_dot, x, x_dot, phi, phi_dot` 排列为 `10 1 50 10 800 1`，输入权重按 `T, Tp` 排列为 `20 1`。默认机体配平角为 0，有云台双表默认七次，无云台和单表默认五次。省略 `--body` 时使用有云台构型。已有新数据时，`single` 和 `fit` 可用 `--profiles` 指定配置 JSON，也可用 `--leg-data` 覆盖所选构型的腿长 CSV。
 
-脚本在每个采样腿长先算该点配平状态和连续 A/B，再算 K。拟合输出按升幂排列，`LQR_K_C[n][row][col]` 为 s 的 n 次项，`LQR_THETA_E_C[n]` 同理。输出同时给出归一化公式及每侧 `LQR_TP_E_NM`。使用 Horner 法评价时从最高次开始。默认有云台的计算范围为 155–320 mm，无云台为 150–325 mm。使用自带腿长 CSV 时采用该表的腿长范围。
+脚本在每个采样腿长先算该点配平状态和连续 A/B，再算 K。拟合输出按升幂排列，`LQR_K_C[n][row][col]` 为 s 的 n 次项，`LQR_THETA_E_C[n]` 同理。输出同时给出归一化公式及每侧 `LQR_TP_E_NM`。使用 Horner 法评价时从最高次开始。默认有云台使用两侧同腿长质量属性的平均值，计算范围为 107.349–445.165 mm，无云台为 150–325 mm。使用自带腿长 CSV 时采用该表的腿长范围。
 
-现有固件的系数以 153 mm 为基准，标称区间是 150–325 mm。新脚本输出的两条曲线各按自身拟合区间归一化。接入时需一并更新求值式、范围、配平腿角与配平输入。
+固件按有云台模型同时求 K 与配平腿角，先叠加配平髋力矩再换算驱动符号。各腿用各自的实测腿长。更换质量表时，同时更新系数、归一化参数、配平输入和多项式求值范围。遥控目标和正解限位分别在 Leg_Tasks.cpp 和 forward_solution.h 中设置。

@@ -1732,7 +1732,7 @@ I (../Drivers/CMSIS/DSP/Include/dsp/quaternion_math_functions.h)(0x6A2A6351)
 I (D:\Applications\Keil\ARM\ARMCC\include\stdlib.h)(0x60252374)
 I (../Core/Inc/usart.h)(0x6AE82640)
 I (../Algorithm/VMC.h)(0x6B1CEB44)
-I (../Kinematics/forward_solution.h)(0x6B1CEB44)
+I (../Kinematics/forward_solution.h)(0x6B213868)
 I (D:\Applications\Keil\ARM\ARMCC\include\stdbool.h)(0x6025237C)
 I (../Algorithm/balance.h)(0x6B1CEB44)
 I (..\Applications\DM8009.h)(0x6B1CE326)
@@ -1787,11 +1787,11 @@ I (../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_tim_ex.h)(0x6A2A6352)
 I (../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_uart.h)(0x6A2A6352)
 I (../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_uart_ex.h)(0x6A2A6352)
 F (..\Applications\3508_CtrlApplications.h)(0x6B1D7A92)()
-F (..\Kinematics\forward_solution.c)(0x6B1CEB44)(--c99 --gnu -c --cpu Cortex-M7.fp.dp -g -O0 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32H7xx_HAL_Driver/Inc -I ../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32H7xx/Include -I ../Drivers/CMSIS/Include -I ../Applications -I ../Kinematics -I ../Drivers/CMSIS/DSP/Include -I ../Algorithm -I ../Tasks -I ../Timer -I ../Bsp -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2 -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../Drivers/CMSIS/RTOS2/Include -I ../Devices -I ../Drivers/CMSIS/DSP/Source --diag_suppress=1041-I.\RTE\_WheelLeg-ID:\Applications\Arm\Packs\ARM\CMSIS\6.3.0\CMSIS\Core\Include-D__UVISION_VERSION="543" -DSTM32H723xx -D_RTE_ -DUSE_PWR_LDO_SUPPLY -DUSE_HAL_DRIVER -DSTM32H723xx -DARM_MATH_CM7-o wheelleg\forward_solution.o --omf_browse wheelleg\forward_solution.crf --depend wheelleg\forward_solution.d)
+F (..\Kinematics\forward_solution.c)(0x6B213868)(--c99 --gnu -c --cpu Cortex-M7.fp.dp -g -O0 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32H7xx_HAL_Driver/Inc -I ../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32H7xx/Include -I ../Drivers/CMSIS/Include -I ../Applications -I ../Kinematics -I ../Drivers/CMSIS/DSP/Include -I ../Algorithm -I ../Tasks -I ../Timer -I ../Bsp -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2 -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../Drivers/CMSIS/RTOS2/Include -I ../Devices -I ../Drivers/CMSIS/DSP/Source --diag_suppress=1041-I.\RTE\_WheelLeg-ID:\Applications\Arm\Packs\ARM\CMSIS\6.3.0\CMSIS\Core\Include-D__UVISION_VERSION="543" -DSTM32H723xx -D_RTE_ -DUSE_PWR_LDO_SUPPLY -DUSE_HAL_DRIVER -DSTM32H723xx -DARM_MATH_CM7-o wheelleg\forward_solution.o --omf_browse wheelleg\forward_solution.crf --depend wheelleg\forward_solution.d)
 I (D:\Applications\Keil\ARM\ARMCC\include\math.h)(0x60252378)
 I (D:\Applications\Keil\ARM\ARMCC\include\stdbool.h)(0x6025237C)
 I (D:\Applications\Keil\ARM\ARMCC\include\stdint.h)(0x6025237E)
-I (..\Kinematics\forward_solution.h)(0x6B1CEB44)
+I (..\Kinematics\forward_solution.h)(0x6B213868)
 I (../Drivers/CMSIS/DSP/Include/arm_math.h)(0x6A2A6351)
 I (../Drivers/CMSIS/DSP/Include/arm_math_types.h)(0x6A2A6351)
 I (../Drivers/CMSIS/Include/cmsis_compiler.h)(0x6A2A6351)
@@ -1817,39 +1817,14 @@ I (../Drivers/CMSIS/DSP/Include/dsp/svm_defines.h)(0x6A2A6351)
 I (../Drivers/CMSIS/DSP/Include/dsp/transform_functions.h)(0x6A2A6351)
 I (../Drivers/CMSIS/DSP/Include/dsp/filtering_functions.h)(0x6A2A6351)
 I (../Drivers/CMSIS/DSP/Include/dsp/quaternion_math_functions.h)(0x6A2A6351)
-F (..\Kinematics\forward_solution.h)(0x6B1CEB44)()
-F (..\Kinematics\inverse_solution.c)(0x6B1CEAF0)(--c99 --gnu -c --cpu Cortex-M7.fp.dp -g -O0 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32H7xx_HAL_Driver/Inc -I ../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32H7xx/Include -I ../Drivers/CMSIS/Include -I ../Applications -I ../Kinematics -I ../Drivers/CMSIS/DSP/Include -I ../Algorithm -I ../Tasks -I ../Timer -I ../Bsp -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2 -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../Drivers/CMSIS/RTOS2/Include -I ../Devices -I ../Drivers/CMSIS/DSP/Source --diag_suppress=1041-I.\RTE\_WheelLeg-ID:\Applications\Arm\Packs\ARM\CMSIS\6.3.0\CMSIS\Core\Include-D__UVISION_VERSION="543" -DSTM32H723xx -D_RTE_ -DUSE_PWR_LDO_SUPPLY -DUSE_HAL_DRIVER -DSTM32H723xx -DARM_MATH_CM7-o wheelleg\inverse_solution.o --omf_browse wheelleg\inverse_solution.crf --depend wheelleg\inverse_solution.d)
-I (D:\Applications\Keil\ARM\ARMCC\include\math.h)(0x60252378)
+F (..\Kinematics\forward_solution.h)(0x6B213868)()
+F (..\Kinematics\inverse_solution.c)(0x6B213868)(--c99 --gnu -c --cpu Cortex-M7.fp.dp -g -O0 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32H7xx_HAL_Driver/Inc -I ../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32H7xx/Include -I ../Drivers/CMSIS/Include -I ../Applications -I ../Kinematics -I ../Drivers/CMSIS/DSP/Include -I ../Algorithm -I ../Tasks -I ../Timer -I ../Bsp -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2 -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../Drivers/CMSIS/RTOS2/Include -I ../Devices -I ../Drivers/CMSIS/DSP/Source --diag_suppress=1041-I.\RTE\_WheelLeg-ID:\Applications\Arm\Packs\ARM\CMSIS\6.3.0\CMSIS\Core\Include-D__UVISION_VERSION="543" -DSTM32H723xx -D_RTE_ -DUSE_PWR_LDO_SUPPLY -DUSE_HAL_DRIVER -DSTM32H723xx -DARM_MATH_CM7-o wheelleg\inverse_solution.o --omf_browse wheelleg\inverse_solution.crf --depend wheelleg\inverse_solution.d)
+I (..\Kinematics\inverse_solution.h)(0x6B213868)
 I (D:\Applications\Keil\ARM\ARMCC\include\stdbool.h)(0x6025237C)
 I (D:\Applications\Keil\ARM\ARMCC\include\stdint.h)(0x6025237E)
-I (..\Kinematics\inverse_solution.h)(0x6B1CEB44)
-I (..\Kinematics\forward_solution.h)(0x6B1CEB44)
-I (../Drivers/CMSIS/DSP/Include/arm_math.h)(0x6A2A6351)
-I (../Drivers/CMSIS/DSP/Include/arm_math_types.h)(0x6A2A6351)
-I (../Drivers/CMSIS/Include/cmsis_compiler.h)(0x6A2A6351)
-I (../Drivers/CMSIS/Include/cmsis_armcc.h)(0x6A2A6351)
-I (D:\Applications\Keil\ARM\ARMCC\include\string.h)(0x6025237E)
-I (D:\Applications\Keil\ARM\ARMCC\include\float.h)(0x6025237E)
-I (D:\Applications\Keil\ARM\ARMCC\include\limits.h)(0x60252376)
-I (../Drivers/CMSIS/DSP/Include/arm_math_memory.h)(0x6A2A6351)
-I (../Drivers/CMSIS/DSP/Include/dsp/none.h)(0x6A2A6351)
-I (../Drivers/CMSIS/DSP/Include/dsp/utils.h)(0x6A2A6351)
-I (../Drivers/CMSIS/DSP/Include/dsp/basic_math_functions.h)(0x6A2A6351)
-I (../Drivers/CMSIS/DSP/Include/dsp/interpolation_functions.h)(0x6A2A6351)
-I (../Drivers/CMSIS/DSP/Include/dsp/bayes_functions.h)(0x6A2A6351)
-I (../Drivers/CMSIS/DSP/Include/dsp/statistics_functions.h)(0x6A2A6351)
-I (../Drivers/CMSIS/DSP/Include/dsp/fast_math_functions.h)(0x6A2A6351)
-I (../Drivers/CMSIS/DSP/Include/dsp/matrix_functions.h)(0x6A2A6351)
-I (../Drivers/CMSIS/DSP/Include/dsp/complex_math_functions.h)(0x6A2A6351)
-I (../Drivers/CMSIS/DSP/Include/dsp/controller_functions.h)(0x6A2A6351)
-I (../Drivers/CMSIS/DSP/Include/dsp/support_functions.h)(0x6A2A6351)
-I (../Drivers/CMSIS/DSP/Include/dsp/distance_functions.h)(0x6A2A6351)
-I (../Drivers/CMSIS/DSP/Include/dsp/svm_functions.h)(0x6A2A6351)
-I (../Drivers/CMSIS/DSP/Include/dsp/svm_defines.h)(0x6A2A6351)
-I (../Drivers/CMSIS/DSP/Include/dsp/transform_functions.h)(0x6A2A6351)
-I (../Drivers/CMSIS/DSP/Include/dsp/filtering_functions.h)(0x6A2A6351)
-I (../Drivers/CMSIS/DSP/Include/dsp/quaternion_math_functions.h)(0x6A2A6351)
-F (..\Kinematics\inverse_solution.h)(0x6B1CEB44)()
+I (..\Kinematics\forward_solution.h)(0x6B213868)
+I (D:\Applications\Keil\ARM\ARMCC\include\math.h)(0x60252378)
+F (..\Kinematics\inverse_solution.h)(0x6B213868)()
 F (..\Algorithm\pid.c)(0x6A266592)(--c99 --gnu -c --cpu Cortex-M7.fp.dp -g -O0 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32H7xx_HAL_Driver/Inc -I ../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32H7xx/Include -I ../Drivers/CMSIS/Include -I ../Applications -I ../Kinematics -I ../Drivers/CMSIS/DSP/Include -I ../Algorithm -I ../Tasks -I ../Timer -I ../Bsp -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2 -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../Drivers/CMSIS/RTOS2/Include -I ../Devices -I ../Drivers/CMSIS/DSP/Source --diag_suppress=1041-I.\RTE\_WheelLeg-ID:\Applications\Arm\Packs\ARM\CMSIS\6.3.0\CMSIS\Core\Include-D__UVISION_VERSION="543" -DSTM32H723xx -D_RTE_ -DUSE_PWR_LDO_SUPPLY -DUSE_HAL_DRIVER -DSTM32H723xx -DARM_MATH_CM7-o wheelleg\pid.o --omf_browse wheelleg\pid.crf --depend wheelleg\pid.d)
 I (..\Algorithm\pid.h)(0x6A266743)
 I (../Applications/struct_typedef.h)(0x6B02CE22)
@@ -2081,11 +2056,11 @@ F (..\Algorithm\arm_cortexM7lfdp_math.lib)(0x6A27BFEE)()
 F (..\Algorithm\VMC.c)(0x6B1CEAF0)(--c99 --gnu -c --cpu Cortex-M7.fp.dp -g -O0 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32H7xx_HAL_Driver/Inc -I ../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32H7xx/Include -I ../Drivers/CMSIS/Include -I ../Applications -I ../Kinematics -I ../Drivers/CMSIS/DSP/Include -I ../Algorithm -I ../Tasks -I ../Timer -I ../Bsp -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2 -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../Drivers/CMSIS/RTOS2/Include -I ../Devices -I ../Drivers/CMSIS/DSP/Source --diag_suppress=1041-I.\RTE\_WheelLeg-ID:\Applications\Arm\Packs\ARM\CMSIS\6.3.0\CMSIS\Core\Include-D__UVISION_VERSION="543" -DSTM32H723xx -D_RTE_ -DUSE_PWR_LDO_SUPPLY -DUSE_HAL_DRIVER -DSTM32H723xx -DARM_MATH_CM7-o wheelleg\vmc.o --omf_browse wheelleg\vmc.crf --depend wheelleg\vmc.d)
 I (..\Algorithm\VMC.h)(0x6B1CEB44)
 I (D:\Applications\Keil\ARM\ARMCC\include\stdint.h)(0x6025237E)
-I (../Kinematics/forward_solution.h)(0x6B1CEB44)
+I (../Kinematics/forward_solution.h)(0x6B213868)
 I (D:\Applications\Keil\ARM\ARMCC\include\stdbool.h)(0x6025237C)
 I (D:\Applications\Keil\ARM\ARMCC\include\math.h)(0x60252378)
 F (..\Algorithm\VMC.h)(0x6B1CEB44)()
-F (..\Algorithm\balance.c)(0x6B1D5E0E)(--c99 --gnu -c --cpu Cortex-M7.fp.dp -g -O0 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32H7xx_HAL_Driver/Inc -I ../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32H7xx/Include -I ../Drivers/CMSIS/Include -I ../Applications -I ../Kinematics -I ../Drivers/CMSIS/DSP/Include -I ../Algorithm -I ../Tasks -I ../Timer -I ../Bsp -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2 -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../Drivers/CMSIS/RTOS2/Include -I ../Devices -I ../Drivers/CMSIS/DSP/Source --diag_suppress=1041-I.\RTE\_WheelLeg-ID:\Applications\Arm\Packs\ARM\CMSIS\6.3.0\CMSIS\Core\Include-D__UVISION_VERSION="543" -DSTM32H723xx -D_RTE_ -DUSE_PWR_LDO_SUPPLY -DUSE_HAL_DRIVER -DSTM32H723xx -DARM_MATH_CM7-o wheelleg\balance.o --omf_browse wheelleg\balance.crf --depend wheelleg\balance.d)
+F (..\Algorithm\balance.c)(0x6B21420E)(--c99 --gnu -c --cpu Cortex-M7.fp.dp -g -O0 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32H7xx_HAL_Driver/Inc -I ../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32H7xx/Include -I ../Drivers/CMSIS/Include -I ../Applications -I ../Kinematics -I ../Drivers/CMSIS/DSP/Include -I ../Algorithm -I ../Tasks -I ../Timer -I ../Bsp -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2 -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../Drivers/CMSIS/RTOS2/Include -I ../Devices -I ../Drivers/CMSIS/DSP/Source --diag_suppress=1041-I.\RTE\_WheelLeg-ID:\Applications\Arm\Packs\ARM\CMSIS\6.3.0\CMSIS\Core\Include-D__UVISION_VERSION="543" -DSTM32H723xx -D_RTE_ -DUSE_PWR_LDO_SUPPLY -DUSE_HAL_DRIVER -DSTM32H723xx -DARM_MATH_CM7-o wheelleg\balance.o --omf_browse wheelleg\balance.crf --depend wheelleg\balance.d)
 I (..\Algorithm\balance.h)(0x6B1CEB44)
 I (D:\Applications\Keil\ARM\ARMCC\include\string.h)(0x6025237E)
 F (..\Algorithm\balance.h)(0x6B1CEB44)()
@@ -2229,7 +2204,7 @@ I (../Applications/Remote_control.h)(0x6B02CE22)
 I (../Applications/struct_typedef.h)(0x6B02CE22)
 I (../Bsp/bsp_RC.h)(0x6B02CE22)
 I (../Algorithm/VMC.h)(0x6B1CEB44)
-I (../Kinematics/forward_solution.h)(0x6B1CEB44)
+I (../Kinematics/forward_solution.h)(0x6B213868)
 I (../Applications/3508_CtrlApplications.h)(0x6B1D7A92)
 I (../Algorithm/balance.h)(0x6B1CEB44)
 I (..\Tasks\slip_detect.h)(0x6B0EDF96)
@@ -2385,7 +2360,7 @@ I (../Drivers/CMSIS/DSP/Include/dsp/quaternion_math_functions.h)(0x6A2A6351)
 I (D:\Applications\Keil\ARM\ARMCC\include\stdlib.h)(0x60252374)
 I (../Algorithm/balance.h)(0x6B1CEB44)
 I (../Algorithm/VMC.h)(0x6B1CEB44)
-I (../Kinematics/forward_solution.h)(0x6B1CEB44)
+I (../Kinematics/forward_solution.h)(0x6B213868)
 I (D:\Applications\Keil\ARM\ARMCC\include\stdbool.h)(0x6025237C)
 I (..\Tasks\INS_task.h)(0x6B02CE22)
 I (../Devices/BMI088driver.h)(0x6B02CE22)

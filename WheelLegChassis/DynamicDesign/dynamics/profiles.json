@@ -1,19 +1,21 @@
 {
   "with-gimbal": {
     "body": {
-      "mass_kg": 19.511,
-      "pitch_inertia_kg_m2": 0.44891,
-      "com_x_mm": 3.421,
-      "com_y_mm": 10.690
+      "mass_kg": 18.514189744163,
+      "pitch_inertia_kg_m2": 0.44470682284488,
+      "com_x_mm": 6.264775148536,
+      "com_y_mm": 11.804831801705
     },
     "wheel_and_leg": {
       "wheel_radius_mm": 60.0,
-      "wheel_mass_kg": 0.135,
-      "wheel_inertia_kg_m2": 0.00039484,
-      "leg_mass_kg": 1.255
+      "wheel_mass_kg": 0.13477030212346,
+      "wheel_inertia_kg_m2": 0.00038896719213771,
+      "leg_mass_kg": 1.6259572435624
     },
     "leg_sweep": {
-      "csv": "cad_mass_properties/leg_length_sweep.csv"
+      "left_csv": "cad_mass_properties/mass_left_conditional.csv",
+      "right_csv": "cad_mass_properties/mass_right_conditional.csv",
+      "degree": 7
     }
   },
   "without-gimbal": {

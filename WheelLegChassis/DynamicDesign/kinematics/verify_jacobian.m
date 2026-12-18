@@ -6,13 +6,7 @@
 %   2. 功率守恒: F·B' = tau·q'   (tau = J'·F, VMC 力映射)
 %   3. 全工作空间奇异扫描: det(J), cond(J) 热图 + 近奇异位形统计
 %
-% 参考结果 (Python 版 verify_jacobian.py 已跑通, 本脚本应复现同样数字):
-%   FK 局部坐标：从车辆左侧看，车头在画面左边；X 向车头，Y 向下。
-%   站立 B=(0,+250): J=[-125,-125; -147.23,147.23], det=-36809, cond=1.18
-%   站立 B=(0,+300): J=[-150,-150; -143.47,143.47], det=-43040, cond=1.05
-%   站立 B=(0,+350): J=[-175,-175; -128.91,128.91], det=-45118, cond=1.36
-%   F=(0,+196) N 表示腿向下推轮心；地面对轮的支持力方向相反。
-%   B=(0,+300) 时 tau=(-28120,+28120) N·mm (等效左/右驱动)。
+% 左侧观察，x 向车前、y 向下。验证收腿跨过 180 度前后的同一装配分支。
 
 clear; clc; close all;
 
@@ -26,13 +20,13 @@ fprintf('================ 1. 中心差分验证 ================\n');
 
 h = 1e-6;                          % 差分步长 [rad]
 poses = {};
-for y = [250 300 350]               % 三个站立高度
+for y = [120 sqrt(L3^2-L1^2) 155]   % 张角大于、等于、小于 180 度
     r = ik_standing(y, L1, L2, L3, L4);
     if ~isempty(r)
         poses{end+1} = r; %#ok<SAGROW>
     end
 end
-assert(numel(poses) == 3, '站立样例必须全部落在 Y 向下为正的肘下垂解支');
+assert(numel(poses) == 3, '站立样例必须全部落在同一装配分支');
 % 随机有效位形
 rng(42);
 grid = 0:deg2rad(3):2*pi;
@@ -78,6 +72,7 @@ for k = 1:numel(poses)
     fprintf('  位形 #%-3d  alpha=%.2f°  beta=%.2f°   相对误差 = %.3e\n', ...
             k, rad2deg(a0), rad2deg(b0), err);
 end
+assert(max_err < 1e-6, '雅可比中心差分误差超限');
 fprintf('=> 全部通过, 最大相对误差 = %.3e\n\n', max_err);
 
 %% ====================================================================
@@ -170,7 +165,7 @@ r = [];
 for a = [psi + phi1, psi - phi1]
     for b = [psi + phi2, psi - phi2]
         fk = fivebar_fk(a, b);
-        if fk.status == 0 && abs(fk.B(1)) < 1e-6
+        if fk.status == 0 && norm(fk.B - [0; y_abs]) < 1e-6
             r = [a b];
             return;
         end

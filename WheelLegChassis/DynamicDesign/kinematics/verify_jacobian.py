@@ -26,6 +26,8 @@
 """
 
 import math
+import re
+from pathlib import Path
 import sys
 
 # Windows 控制台默认 GBK, 强制 UTF-8 输出避免中文乱码
@@ -36,13 +38,24 @@ import numpy as np
 from sympy import symbols, sin, cos, Matrix, simplify, trigsimp
 
 # ---------------- 参数 (与 forward_solution.h 一致) ----------------
-L1 = L2 = 210.0
-L3 = L4 = 250.0
-EPS = 1e-6
-DELTA_MIN = math.radians(15.0)
-DELTA_MAX = 3.004            # C 代码里 /*DELTA_MAX*/ 被注释, 实为 3.004 rad
-D_PASS_MAX = math.radians(165.0)
-ASSEMBLY_MODE = 0            # 0 = 肘朝下 (B 在 AC 下方, 轮腿正常位形)
+header = (Path(__file__).resolve().parents[2] / "Kinematics/forward_solution.h").read_text(encoding="utf-8")
+
+
+def config(name):
+    match = re.search(rf"^#define\s+{name}\s+([0-9.eE+-]+)", header, re.MULTILINE)
+    if not match:
+        raise ValueError(f"缺少运动学参数 {name}")
+    return float(match[1])
+
+
+L1 = L2 = config("L1")
+L3 = L4 = config("L3")
+EPS = config("EPS")
+OPEN_MIN = math.radians(config("FK_OPEN_MIN_DEG"))
+OPEN_MAX = math.radians(config("FK_OPEN_MAX_DEG"))
+PASSIVE_MIN = math.radians(config("FK_PASSIVE_MIN_DEG"))
+PASSIVE_MAX = math.radians(config("FK_PASSIVE_MAX_DEG"))
+OPEN_SIGN = 1 if config("ASSEMBLY_MODE") == 0 else -1
 
 
 # ---------------- 角度工具 (与 C 代码一致) ----------------
@@ -60,83 +73,44 @@ def wrap_pos(a):
     return a + 2.0 * math.pi if a < 0.0 else a
 
 
-def rel_angle(ta, tb):
-    d = abs(wrap(tb - ta))
-    return 2.0 * math.pi - d if d > math.pi else d
-
-
-# ---------------- 正解 (fivebar_fk 的 Python 移植) ----------------
-def fivebar_fk(alpha, beta):
-    sa, ca = math.sin(alpha), math.cos(alpha)
-    sb, cb = math.sin(beta), math.cos(beta)
-    Ax, Ay = L1 * ca, L1 * sa
-    Cx, Cy = L2 * cb, L2 * sb
-    dx, dy = Cx - Ax, Cy - Ay
-    lac2 = dx * dx + dy * dy
-    lac = math.sqrt(lac2)
-
-    if lac < abs(L3 - L4) - EPS or lac > L3 + L4 + EPS:
-        return None                      # FK_NO_SOLUTION
-    if lac < EPS:
-        return None                      # FK_SINGULARITY
-
-    a = 2.0 * L4 * dx
-    b = 2.0 * L4 * dy
-    c = L3 * L3 - L4 * L4 - lac2
-    disc = a * a + b * b - c * c
-    if disc < -EPS:
-        return None
-    disc = max(disc, 0.0)
-    sq = math.sqrt(disc)
-
-    if abs(a + c) < EPS:
-        if abs(b) > EPS:
-            cands = [2.0 * math.atan2(c - a, 2.0 * b)]
-        else:
-            return None
-    else:
-        cands = [2.0 * math.atan2(b + sq, a + c),
-                 2.0 * math.atan2(b - sq, a + c)]
-
-    cross_O = dx * (-Ay) - dy * (-Ax)
-    best_score, best_th1, best_th2, found = -1e9, 0.0, 0.0, False
-    for t in cands:
-        th2 = wrap_pos(t)
-        rx = dx + L4 * math.cos(th2)
-        ry = dy + L4 * math.sin(th2)
-        th1 = wrap_pos(math.atan2(ry, rx))
-        bx = Ax + L3 * math.cos(th1)
-        by = Ay + L3 * math.sin(th1)
-        bx2 = Cx + L4 * math.cos(th2)
-        by2 = Cy + L4 * math.sin(th2)
-        if (bx - bx2) ** 2 + (by - by2) ** 2 > 1.0:
-            continue
-        cross_B = dx * (by - Ay) - dy * (bx - Ax)
-        elbow_down = (cross_B * cross_O < 0.0)
-        if ASSEMBLY_MODE == 0:
-            if not elbow_down:
-                continue
-            score = by
-        else:
-            if elbow_down:
-                continue
-            score = -by
-        if score > best_score:
-            best_score, best_th1, best_th2, found = score, th1, th2, True
-    if not found:
+def fivebar_fk(alpha, beta, sign=OPEN_SIGN):
+    ax, ay = L1 * math.cos(alpha), L1 * math.sin(alpha)
+    cx, cy = L2 * math.cos(beta), L2 * math.sin(beta)
+    dx, dy = cx - ax, cy - ay
+    d2 = dx ** 2 + dy ** 2
+    h2 = L3 ** 2 - d2 / 4
+    if d2 < EPS ** 2 or h2 < 0:
         return None
 
-    Bx = Ax + L3 * math.cos(best_th1)
-    By = Ay + L3 * math.sin(best_th1)
-    d_in = rel_angle(alpha, beta)
-    d_pass = rel_angle(best_th1, best_th2)
-    if (d_in < DELTA_MIN or d_in > DELTA_MAX or
-            d_pass < DELTA_MIN or d_pass > D_PASS_MAX):
-        return None                      # FK_OUT_OF_RANGE
+    scale = sign * math.sqrt(h2 / d2)
+    bx = (ax + cx) / 2 + scale * dy
+    by = (ay + cy) / 2 - scale * dx
+    th1 = wrap_pos(math.atan2(by - ay, bx - ax))
+    th2 = wrap_pos(math.atan2(by - cy, bx - cx))
+    opening = wrap_pos(sign * (beta - alpha))
+    passive = abs(wrap(th2 - th1))
+    if not (OPEN_MIN - EPS <= opening <= OPEN_MAX + EPS and
+            PASSIVE_MIN - EPS <= passive <= PASSIVE_MAX + EPS):
+        return None
+    return dict(A=(ax, ay), C=(cx, cy), B=(bx, by), th1=th1, th2=th2,
+                delta_input=opening, delta_passive=passive)
 
-    return dict(A=(Ax, Ay), C=(Cx, Cy), B=(Bx, By),
-                th1=best_th1, th2=best_th2,
-                delta_input=d_in, delta_passive=d_pass)
+
+def fivebar_ik(x, y, sign=OPEN_SIGN):
+    length = math.hypot(x, y)
+    if length <= EPS:
+        return None
+    cosine = (L1 ** 2 + length ** 2 - L3 ** 2) / (2 * L1 * length)
+    if abs(cosine) > 1.0 + EPS:
+        return None
+    offset = math.acos(max(-1.0, min(1.0, cosine)))
+    polar = math.atan2(y, x)
+    qa = wrap_pos(polar - sign * offset)
+    qb = wrap_pos(polar + sign * offset)
+    fk = fivebar_fk(qa, qb, sign)
+    if not fk or math.dist(fk["B"], (x, y)) > 0.5:
+        return None
+    return qa, qb, fk
 
 
 # ---------------- 雅可比闭式 (fivebar_jacobian 的 Python 移植) ----------------
@@ -214,19 +188,32 @@ print("=" * 70)
 print("2. 数值验证: 中心差分 d B/d(alpha,beta) vs 闭式 J")
 print("=" * 70)
 
-# 目标位形: 轮腿站立, 轮心 B 在 O 正下方 (用三角形公式求精确 alpha/beta)
-def ik_standing(y_abs):
-    """B = (0, +y_abs) 的逆解 (肘朝下支，Y 向下为正)"""
-    psi = math.atan2(y_abs, 0.0)           # = +pi/2
-    Rob = y_abs
-    phi1 = math.acos((L1 ** 2 + Rob ** 2 - L3 ** 2) / (2 * L1 * Rob))
-    phi2 = math.acos((L2 ** 2 + Rob ** 2 - L4 ** 2) / (2 * L2 * Rob))
-    for a in (psi + phi1, psi - phi1):
-        for b in (psi + phi2, psi - phi2):
-            fk = fivebar_fk(a, b)
-            if fk and abs(fk['B'][0]) < 1e-6:
-                return a, b, fk
-    return None
+# 独立用 OB 轴向投影计算腿长，验证跨 180 度、整腿转动和角度绕回。
+checked = 0
+max_position_error = 0.0
+for sign in (1, -1):
+    for opening in np.r_[np.linspace(OPEN_MIN, OPEN_MAX, 221), np.deg2rad([179.99, 180, 180.01])]:
+        if not OPEN_MIN <= opening <= OPEN_MAX:
+            continue
+        half = opening / 2
+        length = L1 * math.cos(half) + math.sqrt(L3 ** 2 - (L1 * math.sin(half)) ** 2)
+        for polar in np.deg2rad(np.arange(-180, 180, 5)):
+            x, y = length * math.cos(polar), length * math.sin(polar)
+            qa, qb, fk = fivebar_ik(x, y, sign)
+            assert abs(wrap(qa - (polar - sign * half))) < 1e-9
+            assert abs(wrap(qb - (polar + sign * half))) < 1e-9
+            assert abs(fk["delta_input"] - opening) < 1e-9
+            assert jac_closed(qa, qb, fk["th1"], fk["th2"]) is not None
+            err = math.dist(fk["B"], (x, y))
+            max_position_error = max(max_position_error, err)
+            checked += 1
+    for opening in (OPEN_MIN - 0.001, OPEN_MAX + 0.001):
+        assert fivebar_fk(0.0, sign * opening, sign) is None
+assert fivebar_fk(0.0, 0.0) is None
+assert fivebar_ik(0.0, 0.0) is None
+assert fivebar_ik(0.0, L1 + L3 + 1) is None
+assert max_position_error < 1e-8
+print(f"  双装配方向正逆解闭环 {checked} 点，最大位置误差 {max_position_error:.3e} mm")
 
 
 fd_max_err = 0.0
@@ -234,13 +221,13 @@ fd_tested = 0
 h = 1e-6
 rng = np.random.default_rng(42)
 
-# 站立位形 (轮心正下方 3 个高度) + 随机有效位形
+# 在 180 度及两侧直接对雅可比做中心差分
 pose_list = []
-for y_abs in (250.0, 300.0, 350.0):
-    r = ik_standing(y_abs)
+for y_abs in (120.0, math.sqrt(L3 ** 2 - L1 ** 2), 155.0, 250.0, 300.0, 325.0):
+    r = fivebar_ik(0.0, y_abs)
     if r:
-        pose_list.append(('站立 B=(0,+%.0f)' % y_abs, r[0], r[1]))
-assert len(pose_list) == 3, "站立样例必须全部落在 Y 向下为正的肘下垂解支"
+        pose_list.append(('站立 B=(0,+%.3f)' % y_abs, r[0], r[1]))
+assert pose_list, "站立样例超出当前限位"
 # 随机有效位形
 grid = np.arange(0.0, 2 * np.pi, np.deg2rad(3.0))
 valid = [(a, b) for a in grid for b in grid if fivebar_fk(a, b)]
@@ -272,6 +259,7 @@ for name, a0, b0 in pose_list:
     fd_tested += 1
     print("  %-16s J 最大相对误差 = %.3e" % (name, err))
 
+assert fd_tested > 0 and fd_max_err < 1e-6
 print("  => %d 个位形全部通过, 最大相对误差 %.3e" % (fd_tested, fd_max_err))
 
 # ======================================================================
@@ -350,5 +338,4 @@ print()
 print("  奇异条件:  sin(θ2-θ1)=0  -> AB,CB 共线 (腿伸直/折死)")
 print("             sin(θ1-α) =0  -> OA,AB 共线")
 print("             sin(θ2-β) =0  -> OC,CB 共线")
-print("  结论: det(J)=0 恰好发生在腿完全伸直/完全折叠的边界位形,")
-print("        VMC 中需要限制 |det(J)| 下限或对 J^T 做阻尼, 避免力矩发散。")
+print("  主动杆反向共线时，单独检查从动杆和雅可比即可。")

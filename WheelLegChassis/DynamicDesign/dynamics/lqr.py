@@ -61,6 +61,13 @@ def load_profile(path, name, leg_data=None):
         leg_data = path.parent / sweep["csv"]
     if leg_data is not None:
         return physical, load_leg_data(leg_data), dict(leg_model="cad_csv", leg_data=str(leg_data))
+    if "left_csv" in sweep:
+        # 仅在相同采样腿长上平均质量属性，两条腿运行时各自查曲线。
+        left = load_leg_data(path.parent / sweep["left_csv"])
+        right = load_leg_data(path.parent / sweep["right_csv"])
+        if not np.array_equal(left[:, 0], right[:, 0]):
+            raise ValueError("左右腿的 CAD 采样腿长必须逐点对应")
+        return physical, (left + right) / 2, dict(leg_model="paired_cad", **sweep)
 
     # 早期无云台模型仅有一组腿质心属性，腿长扫描沿用这一组。
     lo, hi, count = sweep["fit_min_mm"], sweep["fit_max_mm"], sweep["fit_points"]
@@ -244,7 +251,7 @@ def main():
         if command == "single":
             sub.add_argument("--lt-mm", required=True, type=float)
         elif command == "fit":
-            sub.add_argument("--degree", type=int, default=5)
+            sub.add_argument("--degree", type=int, help="默认采用构型指定的阶数，未指定时用五次")
     args = parser.parse_args()
     if not np.isfinite([*args.q, *args.r, args.phi_e]).all() or min(args.q) < 0 or min(args.r) <= 0:
         parser.error("Q 须非负，R 须为正，权重和 phi_e 须为有限值")
@@ -264,7 +271,8 @@ def main():
                 p = params_at_length(args.lt_mm, data, fixed)
                 result = single(p, args.phi_e, args.q, args.r)
             else:
-                result = fit(data, fixed, args.degree, args.phi_e, args.q, args.r)
+                degree = leg_source.get("degree", 5) if args.degree is None else args.degree
+                result = fit(data, fixed, degree, args.phi_e, args.q, args.r)
         if args.save:
             output = dict(mode=args.mode, source=source, state_order=STATE_ORDER, input_order=INPUT_ORDER,
                           phi_e_rad=args.phi_e, Q_diag=args.q, R_diag=args.r, **result)
