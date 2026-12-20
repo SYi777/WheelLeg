@@ -1149,6 +1149,16 @@
               <FileType>5</FileType>
               <FilePath>..\Applications\3508_CtrlApplications.h</FilePath>
             </File>
+            <File>
+              <FileName>RecoveryCtrl.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Applications\RecoveryCtrl.c</FilePath>
+            </File>
+            <File>
+              <FileName>RecoveryCtrl.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\Applications\RecoveryCtrl.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

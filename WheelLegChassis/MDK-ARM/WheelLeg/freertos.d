@@ -81,4 +81,7 @@ wheelleg\freertos.o: D:\Applications\Keil\ARM\ARMCC\Bin\..\include\stdlib.h
 wheelleg\freertos.o: ../Tasks/Leg_Tasks.h
 wheelleg\freertos.o: D:\Applications\Keil\ARM\ARMCC\Bin\..\include\stdbool.h
 wheelleg\freertos.o: ../Tasks/RobotState.h
+wheelleg\freertos.o: ../Applications/Remote_control.h
+wheelleg\freertos.o: ../Applications/struct_typedef.h
+wheelleg\freertos.o: ../Bsp/bsp_RC.h
 wheelleg\freertos.o: ../Tasks/slip_detect.h

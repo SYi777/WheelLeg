@@ -20,10 +20,9 @@
 #include <stdint.h>
 
 // 腿长控制参数
-#define VMC_STAND_LT_MM      	155.0f 	// 站立腿长 [mm]
 #define VMC_KP               	10.0f 	// 腿长比例 [N/mm]
 #define VMC_KD                	0.1f 	// 腿长阻尼 [N/(mm/s)]
-#define VMC_GRAVITY_FF_N     	50.0f	// 经验支撑前馈 [N]
+#define VMC_GRAVITY_FF_N     	85.8f	// 经验支撑前馈 [N]
 #define VMC_GRAVITY_COS_MIN   	0.5f 	// 前馈分母下限
 #define VMC_F_AXIS_MAX_N    	250.0f 	// 轴力请求上限 [N]
 
@@ -39,14 +38,14 @@ vmc_t vmc_right_s;
  */
 void VMC_init(vmc_t *vmc)
 {
-    vmc->Lt_set = VMC_STAND_LT_MM;   // 站立腿长目标
+    vmc->Lt_set = LEG_LT_MIN;   // 站立腿长目标
     vmc->first_flag = 1;
     vmc->F_axis = 0.0f;
     vmc->Tp = 0.0f;
     vmc->fk_s.fk.status = FK_NO_SOLUTION;
 	
 	vmc->F_axis_out = vmc->Tp_out = 0.0f;
-    vmc->axis_force_limited = vmc->hip_moment_limited = 0U; // VOFA 预留位
+    vmc->axis_force_limited = vmc->hip_moment_limited = 0U;
 }
 
 /**
@@ -139,6 +138,17 @@ void VMC_StateUpdateWithVelocity(vmc_t *vmc, float qa, float qb, float dqa, floa
     vmc->dalpha = (fk->B.x * vy - fk->B.y * vx) / length2;
 }
 
+// 根据世界系腿角计算重力补偿
+float VMC_Gravity(float theta)
+{
+    float cos_theta = cosf(theta);
+
+    if (cos_theta < VMC_GRAVITY_COS_MIN)
+        cos_theta = VMC_GRAVITY_COS_MIN;
+
+    return VMC_GRAVITY_FF_N / cos_theta;
+}
+
 /**
  * @brief  计算腿轴力并映射为两驱动关节力矩
  * @param  vmc  本腿 VMC 状态及目标髋力矩
@@ -146,32 +156,41 @@ void VMC_StateUpdateWithVelocity(vmc_t *vmc, float qa, float qb, float dqa, floa
  * @param  qb  第 2 个驱动角 [rad]
  * @param  phi  模型机体俯仰角 [rad], 世界系腿角 = alpha-phi
  * @param  dLt_set  目标伸缩速度 [mm/s]
+ * @param  rise_force  起身时重力补偿与伸腿比例力共用的额度 [N]，正常平衡传 0
  * @return 无
- *
- * 腿轴力 = 长度弹簧阻尼 + 重力补偿 + 横滚修正:
- *   F_spring  = VMC_KP*(Lt_set-Lt) + VMC_KD*(dLt_set-dLt)  [N]
- *   F_gravity = VMC_GRAVITY_FF_N/max(cos(alpha-phi), VMC_GRAVITY_COS_MIN) [N]
- * F_axis 经 VMC_F_AXIS_MAX_N 限幅后，与 Tp 一起映射为两关节力矩。
  */
-void VMC_ForceCalc(vmc_t *vmc, float qa, float qb, float phi, float dLt_set)
+void VMC_ForceCalc(vmc_t *vmc, float qa, float qb, float phi, float dLt_set, float rise_force)
 {
+    vmc->axis_force_limited = 0U;
+    vmc->hip_moment_limited = 0U;
 	if(vmc->fk_s.fk.status != FK_OK)
 	{
 		vmc->fk_s.tau_a = vmc->fk_s.tau_b = 0;
 		vmc->tau_a_req = vmc->tau_b_req = 0.0f;
 		vmc->F_axis_out = vmc->Tp_out = 0.0f;
-		vmc->axis_force_limited = vmc->hip_moment_limited = 0U;
 		return;
 	}
 	
-	float F_spring = VMC_KP * (vmc->Lt_set - vmc->Lt) + VMC_KD * (dLt_set - vmc->dLt);
-	float theta = vmc->alpha - phi;
-	float gravity_cos = cosf(theta);
-	if (gravity_cos < VMC_GRAVITY_COS_MIN) gravity_cos = VMC_GRAVITY_COS_MIN;
-	float F_gravity = VMC_GRAVITY_FF_N / gravity_cos;
-	vmc->F_spring = F_spring;
-    vmc->F_gravity = F_gravity;
-    vmc->F_axis = F_spring + F_gravity + vmc->F_roll;
+    vmc->F_gravity = VMC_Gravity(vmc->alpha - phi);
+    float F_p = VMC_KP * (vmc->Lt_set - vmc->Lt);
+
+    // 起身时先补偿重力，只限制伸腿方向的比例力
+    if (rise_force > 0.0f)
+    {
+        float F_max = rise_force - vmc->F_gravity;
+        if (F_max < 0.0f)
+            F_max = 0.0f;
+
+        if (F_p > F_max)
+        {
+            F_p = F_max;
+            vmc->axis_force_limited = 1U;
+        }
+    }
+
+    // 阻尼和横滚修正独立叠加，保留总轴力限幅
+    vmc->F_spring = F_p + VMC_KD * (dLt_set - vmc->dLt);
+    vmc->F_axis = vmc->F_spring + vmc->F_gravity + vmc->F_roll;
 	if(vmc->F_axis > VMC_F_AXIS_MAX_N)
 	{
 		vmc->F_axis =  VMC_F_AXIS_MAX_N;
@@ -195,14 +214,12 @@ void VMC_ForceCalc(vmc_t *vmc, float qa, float qb, float phi, float dLt_set)
         vmc->tau_b_req = vmc->fk_s.tau_b;
         vmc->F_axis_out = vmc->F_axis;
         vmc->Tp_out = vmc->Tp;
-        vmc->axis_force_limited = vmc->hip_moment_limited = 0U;
 	}
 	else
 	{
 		vmc->fk_s.tau_a = vmc->fk_s.tau_b = 0.0f;
 		vmc->tau_a_req = vmc->tau_b_req = 0.0f;
 		vmc->F_axis_out = vmc->Tp_out = 0.0f;
-		vmc->axis_force_limited = vmc->hip_moment_limited = 0U;
 	}
 }
 

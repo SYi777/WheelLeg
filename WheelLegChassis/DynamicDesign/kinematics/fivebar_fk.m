@@ -3,7 +3,7 @@ function fk = fivebar_fk(alpha, beta)
 % 与 forward_solution.h 同步：0 为 AC × AB < 0，1 为 AC × AB > 0。
 mode = 0;
 direction = 1 - 2 * mode;
-opening = deg2rad([95 205]);
+opening = deg2rad([60 205]);
 passive = deg2rad([15 175]);
 L1 = 210; L3 = 250;
 tol = 1e-6;

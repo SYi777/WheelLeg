@@ -25,6 +25,10 @@
 #include <stdint.h>
 #include "forward_solution.h"
 
+// 初始化、自救和平衡共用的目标腿长范围 [mm]
+#define LEG_LT_MIN    110.0f
+#define LEG_LT_MAX    370.0f
+
 typedef struct
 {
     // 输入
@@ -51,7 +55,8 @@ typedef struct
     float F_spring, F_gravity;             // 腿长 PD / 重力补偿分量 [N]
     float F_axis_out, Tp_out;              // 输出的轴力 [N] / 腿角力矩 [N*m]
     float tau_a_req, tau_b_req;            // 关节力矩请求 [N*m]
-    uint8_t axis_force_limited, hip_moment_limited; // VOFA 预留位，当前为 0
+    uint8_t axis_force_limited;            // 起身时伸腿比例力受限
+    uint8_t hip_moment_limited;            // 髋力矩限幅预留位
     FKSolve fk_s;                          // FK、雅可比及关节输出 tau_a/b [N*m]
 
     float ddLt;                            // 预留腿长加速度 [mm/s^2]
@@ -63,11 +68,9 @@ void VMC_init(vmc_t *vmc);
 void VMC_Reset(vmc_t *vmc);
 
 void VMC_StateUpdate(vmc_t *vmc, float qa, float qb, float dt);
-
-void VMC_StateUpdateWithVelocity(vmc_t *vmc, float qa, float qb,
-                                  float dqa, float dqb, float dt);
-void VMC_ForceCalc(vmc_t *vmc, float qa, float qb,
-                   float phi, float dLt_set);
+void VMC_StateUpdateWithVelocity(vmc_t *vmc, float qa, float qb, float dqa, float dqb, float dt);
+float VMC_Gravity(float theta);
+void VMC_ForceCalc(vmc_t *vmc, float qa, float qb, float phi, float dLt_set, float rise_force);
 
 // 力坐标变换: 极坐标 (F_axis,Tp) <-> 直角坐标 (Fx,Fy), 沿 OB 轴及其正切向分解
 void VMC_force_polar_to_cart(const Point2D *B, float F_axis, float Tp,

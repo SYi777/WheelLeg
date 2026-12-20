@@ -25,6 +25,7 @@ typedef struct
 } balance_t;
 
 // 本腿角度更新与单腿 LQR; x/v 误差由两侧共用的里程和目标计算
+float Balance_ThetaE(float Lt_mm);  // 腿长 [mm] 对应的世界系配平角 [rad]
 void Balance_StateUpdate(balance_t *bal, float alpha, float dalpha, float phi, float dphi);
 void Balance_LQRCalc(balance_t *bal, float Lt_mm, float x_err, float v_err, float phi, float dphi);
 float Balance_WheelVelocity(float rpm, float rpm_sign);

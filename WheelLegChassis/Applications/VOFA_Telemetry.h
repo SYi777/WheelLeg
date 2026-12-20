@@ -11,7 +11,7 @@
 #include <stdint.h>
 #include "INS_task.h"
 
-// 双腿任务下发指令后调用，balance_ok 为本拍平衡许可
-void VOFA_TelemetryTick(const INS_t *ins, uint8_t balance_ok);
+// 双腿指令下发后调用，无力时也记录本拍工作状态、底盘模式和自救阶段
+void VOFA_TelemetryTick(const INS_t *ins, uint8_t working, uint8_t mode, uint8_t recovery);
 
 #endif

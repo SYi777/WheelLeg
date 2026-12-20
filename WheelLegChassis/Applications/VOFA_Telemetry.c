@@ -14,6 +14,7 @@
 #include "balance.h"
 #include "DM8009.h"
 #include "3508_CtrlApplications.h"
+#include "Remote_control.h"
 #include "slip_detect.h"
 
 // Set to 1 only while recording IMU/wheel/leg data for slip-model calibration.
@@ -22,8 +23,8 @@
 #define VOFA_SLIP_DIAG       0
 #endif
 
-// 1: 52-channel motor/rise diagnostic at ~45 Hz; 0: 47-channel balance log.
-#define VOFA_MOTOR_DIAG      1
+// 2 架空伸腿，1 起身与失力，0 平衡。打滑诊断优先。
+#define VOFA_MOTOR_DIAG      2
 
 #if VOFA_SLIP_DIAG
 #define VOFA_CHANNELS   25U
@@ -65,6 +66,13 @@ static uint32_t hip_state_mask(void)
     return mask;
 }
 
+#if VOFA_MOTOR_DIAG == 2
+// 先读接收时间再取当前时间，避免跨毫秒中断造成无符号下溢
+static float feedback_age_ms(uint32_t count, uint32_t tick)
+{
+    return count ? (float)(HAL_GetTick() - tick) : -1.0f;
+}
+#else
 static uint32_t max_hip_fb_age_ms(uint32_t now)
 {
     uint32_t age_max = 0U;
@@ -90,6 +98,7 @@ static uint32_t hip_tx_fail_mask(void)
         if (DM8009_Ctrl[i].last_tx_status != HAL_OK) mask |= 1U << i;
     return mask;
 }
+#endif
 
 static uint32_t can_error_mask(void)
 {
@@ -113,14 +122,26 @@ static uint32_t motor_enable_mask(void)
 #endif
 
 /**
- * @brief Publish one balance sample when the telemetry period expires.
- * @param ins INS sample used by this control cycle.
- * @param balance_ok 1 when balance is permitted this cycle.
- * @return None. A busy UART drops this sample without delaying control.
+ * @brief 双腿下发后按周期发送 JustFloat，串口忙时跳过本帧
+ * @param ins 姿态数据
+ * @param working 本拍走工作分支为 1，无力为 0
+ * @param mode 底盘模式
+ * @param recovery 自救阶段
  */
-void VOFA_TelemetryTick(const INS_t *ins, uint8_t balance_ok)
+void VOFA_TelemetryTick(const INS_t *ins, uint8_t working, uint8_t mode, uint8_t recovery)
 {
     uint32_t now = HAL_GetTick();
+#if VOFA_MOTOR_DIAG == 2 && !VOFA_SLIP_DIAG
+    // 每个腿任务周期计数，短暂退出工作也能在下一帧看到
+    static uint8_t last_working;
+    static uint32_t power_drops;
+    if (last_working && !working) ++power_drops;
+    last_working = working;
+    (void)ins;
+#else
+    (void)mode;
+    (void)recovery;
+#endif
     if ((uint32_t)(now - last_tick) < VOFA_PERIOD_MS) return;
     last_tick = now;
 
@@ -130,7 +151,7 @@ void VOFA_TelemetryTick(const INS_t *ins, uint8_t balance_ok)
     }
 
     frame.ch[0]  = (float)now * 0.001f;
-    frame.ch[1]  = (float)balance_ok;
+    frame.ch[1]  = (float)working;
 
 #if VOFA_SLIP_DIAG
     frame.ch[2]  = slip_motion.vL;
@@ -156,6 +177,50 @@ void VOFA_TelemetryTick(const INS_t *ins, uint8_t balance_ok)
     frame.ch[22] = slip_detect_diag.residual_m_s;
     frame.ch[23] = slip_detect_diag.nis;
     frame.ch[24] = (float)slip_detect_diag.state;
+#elif VOFA_MOTOR_DIAG == 2
+    // 总闸输入按发送时刻读取，实际执行分支看通道 1
+    uint32_t hip_ready = 0U;
+    frame.ch[2] = (float)rc_online;
+    frame.ch[3] = (float)remote_ctrl.rc.s[0];
+    frame.ch[4] = (float)mode;
+    frame.ch[5] = (float)recovery;
+    frame.ch[6] = (float)Wheel_FeedbackReady();
+
+    // 电机顺序为 CAN ID 1~4，指令和反馈都用电机原始方向
+    for (uint32_t i = 0U; i < 4U; ++i) {
+        DM_Motor *m = &DM8009_Ctrl[i];
+        if (DM_FeedbackReady(m)) hip_ready |= 1U << i;
+        frame.ch[18U + i] = uint_to_float(m->cmd.t_ff, DM_T_MAP_MIN, DM_T_MAP_MAX, 12);
+        frame.ch[22U + i] = m->fb.torque;
+        frame.ch[30U + i] = (float)m->fb.err;
+        frame.ch[34U + i] = feedback_age_ms(m->rx_cnt, m->last_fb_tick);
+        frame.ch[38U + i] = (float)m->tx_fail_cnt;
+    }
+    frame.ch[7] = (float)hip_ready;
+
+    // Recovery 直接计算 F_axis 和 tau_a/b，无力时 VMC_Reset 不清 F_axis
+    const vmc_t *legs[2] = { &vmc_left_s, &vmc_right_s };
+    for (uint32_t i = 0U; i < 2U; ++i) {
+        const vmc_t *leg = legs[i];
+        const FKSolve *fk = &leg->fk_s;
+        const uint32_t count = wheel_drive_diag.rx_cnt[i];
+        frame.ch[8U + i]  = feedback_age_ms(count, wheel_drive_diag.last_fb_tick[i]);
+        frame.ch[10U + i] = (float)fk->fk.status;
+        frame.ch[12U + i] = leg->Lt;
+        frame.ch[14U + i] = leg->dLt;
+        frame.ch[16U + i] = working && fk->fk.status == FK_OK && fk->jac_ok ? leg->F_axis : 0.0f;
+        frame.ch[26U + 2U*i] = fk->tau_a;
+        frame.ch[27U + 2U*i] = fk->tau_b;
+        frame.ch[42U + i] = (float)count;
+        frame.ch[48U + i] = leg->Lt_set;
+    }
+    frame.ch[44] = (float)((vmc_left_s.fk_s.jac_ok ? 1U : 0U)
+                         | (vmc_right_s.fk_s.jac_ok ? 2U : 0U));
+    frame.ch[45] = (float)can_error_mask();
+    frame.ch[46] = (float)dropped;
+    frame.ch[47] = (float)remote_ctrl.rc.ch[1];
+    frame.ch[50] = (float)power_drops;
+    frame.ch[51] = (float)hip_state_mask();
 #elif VOFA_MOTOR_DIAG
     // Commands are MIT feedforward torque in motor sign; feedback uses the same sign.
     frame.ch[2]  = bal_left.T_drive;

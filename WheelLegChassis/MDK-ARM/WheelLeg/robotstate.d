@@ -70,10 +70,10 @@ wheelleg\robotstate.o: ../Drivers/CMSIS/DSP/Include/dsp/transform_functions.h
 wheelleg\robotstate.o: ../Drivers/CMSIS/DSP/Include/dsp/filtering_functions.h
 wheelleg\robotstate.o: ../Drivers/CMSIS/DSP/Include/dsp/quaternion_math_functions.h
 wheelleg\robotstate.o: D:\Applications\Keil\ARM\ARMCC\Bin\..\include\stdlib.h
-wheelleg\robotstate.o: ..\Tasks\Leg_Tasks.h
 wheelleg\robotstate.o: ../Applications/Remote_control.h
 wheelleg\robotstate.o: ../Applications/struct_typedef.h
 wheelleg\robotstate.o: ../Bsp/bsp_RC.h
+wheelleg\robotstate.o: ..\Tasks\Leg_Tasks.h
 wheelleg\robotstate.o: ../Applications/DM8009.h
 wheelleg\robotstate.o: ../Core/Inc/fdcan.h
 wheelleg\robotstate.o: ../Applications/3508_CtrlApplications.h

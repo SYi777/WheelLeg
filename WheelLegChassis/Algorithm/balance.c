@@ -60,6 +60,29 @@ static const float LQR_THETA_E_C[LQR_DEGREE + 1] = {
 };
 static const float LQR_TP_E_NM = 0.568917392f;
 
+// K 和配平角共用拟合区间
+static float lengthScale(float Lt_mm)
+{
+    if (Lt_mm != Lt_mm) Lt_mm = 153.0f;
+    if (Lt_mm < 107.349457f) Lt_mm = 107.349457f;
+    if (Lt_mm > 445.164581f) Lt_mm = 445.164581f;
+    return (Lt_mm - 276.257019f) * 0.00592039805f;
+}
+
+static float thetaAtScale(float s)
+{
+    float theta_e = LQR_THETA_E_C[LQR_DEGREE];
+    for (int i = LQR_DEGREE - 1; i >= 0; --i)
+        theta_e = LQR_THETA_E_C[i] + s * theta_e;
+    return theta_e;
+}
+
+// 自救只取配平角，无需计算整组增益
+float Balance_ThetaE(float Lt_mm)
+{
+    return thetaAtScale(lengthScale(Lt_mm));
+}
+
 /**
  * @brief  按本腿实测长度同时求 K 和配平腿角
  * @param  Lt_mm  轮心到髋轴的距离 [mm]
@@ -68,15 +91,7 @@ static const float LQR_TP_E_NM = 0.568917392f;
  */
 static float gainAtLength(float Lt_mm, float gain[2][6])
 {
-    if (Lt_mm != Lt_mm) Lt_mm = 153.0f;
-    if (Lt_mm < 107.349457f) Lt_mm = 107.349457f;
-    if (Lt_mm > 445.164581f) Lt_mm = 445.164581f;
-    float s = (Lt_mm - 276.257019f) * 0.00592039805f;
-
-    float theta_e = LQR_THETA_E_C[LQR_DEGREE];
-    for (int i = LQR_DEGREE - 1; i >= 0; --i)
-        theta_e = LQR_THETA_E_C[i] + s * theta_e;
-
+    float s = lengthScale(Lt_mm);
     for (int row = 0; row < 2; ++row)
     {
         for (int col = 0; col < 6; ++col)
@@ -87,7 +102,7 @@ static float gainAtLength(float Lt_mm, float gain[2][6])
             gain[row][col] = k;
         }
     }
-    return theta_e;
+    return thetaAtScale(s);
 }
 
 /**

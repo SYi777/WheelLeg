@@ -26,8 +26,9 @@ extern "C" {
 #define L3  250.0f
 #define L4  L3
 
-// 主动杆有向张角 [度]，95~205 度对应约 338.16~97.61 mm，待实测机械行程
-#define FK_OPEN_MIN_DEG     95.0f
+// 正逆解允许的主动杆张角 [度]，60~205 度对应腿长 408.75~97.61 mm
+// 给架空伸展时的反馈留余量，控制目标上限由 LEG_LT_MAX 单独限制
+#define FK_OPEN_MIN_DEG     60.0f
 #define FK_OPEN_MAX_DEG    205.0f
 
 // 从动杆小夹角 [度]，避开 AB、CB 共线
