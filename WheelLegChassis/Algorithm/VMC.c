@@ -20,8 +20,8 @@
 #include <stdint.h>
 
 // 腿长控制参数
-#define VMC_KP               	10.0f 	// 腿长比例 [N/mm]
-#define VMC_KD                	0.1f 	// 腿长阻尼 [N/(mm/s)]
+#define VMC_KP                  4.75f   // 腿长比例 [N/mm]
+#define VMC_KD                  0.15f   // 腿长阻尼 [N/(mm/s)]
 #define VMC_GRAVITY_FF_N     	85.8f	// 经验支撑前馈 [N]
 #define VMC_GRAVITY_COS_MIN   	0.5f 	// 前馈分母下限
 #define VMC_F_AXIS_MAX_N    	250.0f 	// 轴力请求上限 [N]
@@ -156,10 +156,12 @@ float VMC_Gravity(float theta)
  * @param  qb  第 2 个驱动角 [rad]
  * @param  phi  模型机体俯仰角 [rad], 世界系腿角 = alpha-phi
  * @param  dLt_set  目标伸缩速度 [mm/s]
- * @param  rise_force  起身时重力补偿与伸腿比例力共用的额度 [N]，正常平衡传 0
+ * @param  rise_force  起身时重力补偿与伸腿比例力共用的额度 [N]
+ * @param  rise_weight 起身限力权重，1 全部限力，0 正常平衡
  * @return 无
  */
-void VMC_ForceCalc(vmc_t *vmc, float qa, float qb, float phi, float dLt_set, float rise_force)
+void VMC_ForceCalc(vmc_t *vmc, float qa, float qb, float phi, float dLt_set,
+                   float rise_force, float rise_weight)
 {
     vmc->axis_force_limited = 0U;
     vmc->hip_moment_limited = 0U;
@@ -175,7 +177,7 @@ void VMC_ForceCalc(vmc_t *vmc, float qa, float qb, float phi, float dLt_set, flo
     float F_p = VMC_KP * (vmc->Lt_set - vmc->Lt);
 
     // 起身时先补偿重力，只限制伸腿方向的比例力
-    if (rise_force > 0.0f)
+    if (rise_weight > 0.0f)
     {
         float F_max = rise_force - vmc->F_gravity;
         if (F_max < 0.0f)
@@ -183,7 +185,8 @@ void VMC_ForceCalc(vmc_t *vmc, float qa, float qb, float phi, float dLt_set, flo
 
         if (F_p > F_max)
         {
-            F_p = F_max;
+            // 逐渐恢复超出起身额度的比例力
+            F_p = F_max + (1.0f - rise_weight) * (F_p - F_max);
             vmc->axis_force_limited = 1U;
         }
     }

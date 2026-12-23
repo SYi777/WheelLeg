@@ -16,6 +16,8 @@
 #include "3508_CtrlApplications.h"
 #include "Remote_control.h"
 #include "slip_detect.h"
+#include "RobotState.h"
+#include <math.h>
 
 // Set to 1 only while recording IMU/wheel/leg data for slip-model calibration.
 // The slip recording does not change balance or motor commands.
@@ -23,8 +25,8 @@
 #define VOFA_SLIP_DIAG       0
 #endif
 
-// 2 架空伸腿，1 起身与失力，0 平衡。打滑诊断优先。
-#define VOFA_MOTOR_DIAG      2
+// 3 升降与平衡，2 电机反馈，1 起身与失力，0 平衡。打滑诊断优先。
+#define VOFA_MOTOR_DIAG      3
 
 #if VOFA_SLIP_DIAG
 #define VOFA_CHANNELS   25U
@@ -54,7 +56,24 @@ static vofa_frame_t frame;
 static uint32_t last_tick;
 static uint32_t dropped;
 
-#if VOFA_MOTOR_DIAG && !VOFA_SLIP_DIAG
+#if VOFA_MOTOR_DIAG == 3 && !VOFA_SLIP_DIAG
+// 按腿任务周期统计，成功提交一帧后重新累计
+static float peak_dLt[2];
+static uint8_t limit_mask;
+
+static void record_leg(const vmc_t *leg, unsigned side, uint8_t balance)
+{
+    if (leg->fk_s.fk.status != FK_OK || !leg->fk_s.jac_ok) return;
+
+    float speed = fabsf(leg->dLt);
+    if (speed > peak_dLt[side]) peak_dLt[side] = speed;
+
+    // 低四位按电机 ID 记录关节请求超限，后两位记录起身比例力受限
+    if (fabsf(leg->fk_s.tau_a) > DM_T_LIMIT) limit_mask |= 1U << (2U * side);
+    if (fabsf(leg->fk_s.tau_b) > DM_T_LIMIT) limit_mask |= 2U << (2U * side);
+    if (balance && leg->axis_force_limited) limit_mask |= 16U << side;
+}
+#elif VOFA_MOTOR_DIAG && !VOFA_SLIP_DIAG
 static uint32_t hip_state_mask(void)
 {
     uint32_t mask = 0U;
@@ -127,11 +146,22 @@ static uint32_t motor_enable_mask(void)
  * @param working 本拍走工作分支为 1，无力为 0
  * @param mode 底盘模式
  * @param recovery 自救阶段
+ * @param ctrl 本拍控制输入和目标
  */
-void VOFA_TelemetryTick(const INS_t *ins, uint8_t working, uint8_t mode, uint8_t recovery)
+void VOFA_TelemetryTick(const INS_t *ins, uint8_t working, uint8_t mode,
+                        uint8_t recovery, const VOFA_Control_t *ctrl)
 {
     uint32_t now = HAL_GetTick();
-#if VOFA_MOTOR_DIAG == 2 && !VOFA_SLIP_DIAG
+#if VOFA_MOTOR_DIAG == 3 && !VOFA_SLIP_DIAG
+    uint8_t balance = (uint8_t)(working && mode == ROBOT_BALANCE);
+    if (working) {
+        record_leg(&vmc_left_s, 0U, balance);
+        record_leg(&vmc_right_s, 1U, balance);
+    }
+#else
+    (void)ctrl;
+#endif
+#if (VOFA_MOTOR_DIAG == 2 || VOFA_MOTOR_DIAG == 3) && !VOFA_SLIP_DIAG
     // 每个腿任务周期计数，短暂退出工作也能在下一帧看到
     static uint8_t last_working;
     static uint32_t power_drops;
@@ -177,6 +207,58 @@ void VOFA_TelemetryTick(const INS_t *ins, uint8_t working, uint8_t mode, uint8_t
     frame.ch[22] = slip_detect_diag.residual_m_s;
     frame.ch[23] = slip_detect_diag.nis;
     frame.ch[24] = (float)slip_detect_diag.state;
+#elif VOFA_MOTOR_DIAG == 3
+    frame.ch[2]  = (float)rc_online;
+    frame.ch[3]  = ctrl->ch_move;
+    frame.ch[4]  = (float)mode;
+    frame.ch[5]  = (float)recovery;
+    frame.ch[6]  = (float)ctrl->rising;
+    frame.ch[7]  = balance ? (float)(vmc_left_s.axis_force_limited
+                                  | (vmc_right_s.axis_force_limited << 1)) : 0.0f;
+    frame.ch[8]  = ctrl->Lt;
+    frame.ch[9]  = ctrl->dLt;
+    frame.ch[10] = ctrl->roll;
+    frame.ch[11] = ctrl->droll;
+
+    // 双腿按左、右排列，四个髋电机按 CAN ID 1～4 排列
+    const vmc_t *legs[2] = { &vmc_left_s, &vmc_right_s };
+    for (uint32_t i = 0U; i < 2U; ++i) {
+        const vmc_t *leg = legs[i];
+        frame.ch[12U + i] = leg->Lt;
+        frame.ch[14U + i] = leg->dLt;
+        frame.ch[16U + i] = working && leg->fk_s.fk.status == FK_OK && leg->fk_s.jac_ok
+                          ? leg->F_axis : 0.0f;
+        frame.ch[42U + i] = (float)wheel_drive_diag.current_cmd_raw[i];
+        frame.ch[44U + i] = peak_dLt[i];
+        frame.ch[48U + i] = working ? leg->Lt_set : 0.0f;
+    }
+    for (uint32_t i = 0U; i < 4U; ++i) {
+        const DM_Motor *m = &DM8009_Ctrl[i];
+        frame.ch[18U + i] = uint_to_float(m->cmd.t_ff, DM_T_MAP_MIN, DM_T_MAP_MAX, 12);
+        frame.ch[22U + i] = m->fb.torque;
+    }
+
+    // 横滚左加右减，防劈叉左减右加
+    frame.ch[26] = balance ? vmc_left_s.F_roll : 0.0f;
+    frame.ch[27] = balance ? bal_left.Tp - vmc_left_s.Tp : 0.0f;
+    frame.ch[28] = bal_left.theta;
+    frame.ch[29] = bal_right.theta;
+    frame.ch[30] = bal_left.dtheta;
+    frame.ch[31] = bal_right.dtheta;
+    frame.ch[32] = ctrl->phi;
+    frame.ch[33] = ctrl->dphi;
+    frame.ch[34] = ctrl->x;
+    frame.ch[35] = ctrl->v;
+    frame.ch[36] = ctrl->x_set;
+    frame.ch[37] = ctrl->v_set;
+    frame.ch[38] = slip_motion.vL;
+    frame.ch[39] = slip_motion.vR;
+    frame.ch[40] = balance ? bal_left.Tp : 0.0f;
+    frame.ch[41] = balance ? bal_right.Tp : 0.0f;
+    frame.ch[46] = (float)dropped;
+    frame.ch[47] = ctrl->ch_lt;
+    frame.ch[50] = (float)power_drops;
+    frame.ch[51] = (float)limit_mask;
 #elif VOFA_MOTOR_DIAG == 2
     // 总闸输入按发送时刻读取，实际执行分支看通道 1
     uint32_t hip_ready = 0U;
@@ -335,6 +417,12 @@ void VOFA_TelemetryTick(const INS_t *ins, uint8_t working, uint8_t mode, uint8_t
 #endif
     frame.tail = 0x7F800000U;
 
-    if (HAL_UART_Transmit_DMA(&huart1, (uint8_t *)&frame, sizeof(frame)) != HAL_OK)
+    if (HAL_UART_Transmit_DMA(&huart1, (uint8_t *)&frame, sizeof(frame)) != HAL_OK) {
         ++dropped;
+        return;
+    }
+#if VOFA_MOTOR_DIAG == 3 && !VOFA_SLIP_DIAG
+    peak_dLt[0] = peak_dLt[1] = 0.0f;
+    limit_mask = 0U;
+#endif
 }

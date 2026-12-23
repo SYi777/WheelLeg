@@ -81,3 +81,4 @@ wheelleg\vofa_telemetry.o: ..\Applications\struct_typedef.h
 wheelleg\vofa_telemetry.o: ..\Applications\Remote_control.h
 wheelleg\vofa_telemetry.o: ../Bsp/bsp_RC.h
 wheelleg\vofa_telemetry.o: ../Tasks/slip_detect.h
+wheelleg\vofa_telemetry.o: ../Tasks/RobotState.h

@@ -70,7 +70,8 @@ void VMC_Reset(vmc_t *vmc);
 void VMC_StateUpdate(vmc_t *vmc, float qa, float qb, float dt);
 void VMC_StateUpdateWithVelocity(vmc_t *vmc, float qa, float qb, float dqa, float dqb, float dt);
 float VMC_Gravity(float theta);
-void VMC_ForceCalc(vmc_t *vmc, float qa, float qb, float phi, float dLt_set, float rise_force);
+void VMC_ForceCalc(vmc_t *vmc, float qa, float qb, float phi, float dLt_set,
+                   float rise_force, float rise_weight);
 
 // 力坐标变换: 极坐标 (F_axis,Tp) <-> 直角坐标 (Fx,Fy), 沿 OB 轴及其正切向分解
 void VMC_force_polar_to_cart(const Point2D *B, float F_axis, float Tp,

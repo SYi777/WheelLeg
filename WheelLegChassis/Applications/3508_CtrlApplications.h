@@ -1,4 +1,4 @@
-﻿/**
+/**
 *@file 3508_CtrlApplications.h
 *@brief C620 轮电机控制帧与反馈数据接口
 *@Author SYi777
@@ -20,6 +20,7 @@
 #define CTRL_ID 		0x200	// 转矩电流控制帧 ID
 #define CAN_3508_ML_ID  0x201	// 左轮反馈报文 ID
 #define CAN_3508_MR_ID  0x202	// 右轮反馈报文 ID
+#define CAN_YAW_MOTOR_ID  0x206  // 云台Yaw轴反馈ID
 
 typedef struct
 {
@@ -45,6 +46,7 @@ extern "C" {
 
 extern motor_measure_t motor_measure_L;   // 左轮反馈数据
 extern motor_measure_t motor_measure_R;   // 右轮反馈数据
+extern motor_measure_t motor_measure_Yaw;
 
 /* 发送状态和轮反馈记录，指令与反馈均保留 C620 原始符号约定
  * current_cmd_raw[2]  最近一次下发的原始电流指令, [0] 左轮、[1] 右轮

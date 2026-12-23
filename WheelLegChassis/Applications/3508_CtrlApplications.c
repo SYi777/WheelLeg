@@ -1,4 +1,4 @@
-﻿/**
+/**
 *@file 3508_CtrlApplications.c
 *@brief C620 轮电机电流下发与发送状态记录
 *@Author SYi777
@@ -20,6 +20,7 @@ volatile wheel_drive_diag_t wheel_drive_diag;
 
 motor_measure_t motor_measure_L;   // 左轮反馈数据
 motor_measure_t motor_measure_R;   // 右轮反馈数据
+motor_measure_t motor_measure_Yaw;
 
 // 左右轮都收到过反馈，且最近一帧未超时
 bool Wheel_FeedbackReady(void)

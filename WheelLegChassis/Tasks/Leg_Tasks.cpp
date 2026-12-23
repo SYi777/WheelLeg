@@ -43,8 +43,8 @@ namespace {
 #define TURN_A_MAX          10.0f   // rad/s^2
 #define RC_DEADZONE         3.0f    // 摇杆中位死区
 
-#define LEG_LT_RATE      80.0f   // 满杆伸缩速度 [mm/s]
-#define LEG_LT_ACCEL       400.0f  // 伸缩加减速度 [mm/s^2]
+#define LEG_LT_RATE        80.0f   // 满杆伸缩速度 [mm/s]
+#define LEG_LT_ACCEL       250.0f  // 伸缩加减速度 [mm/s^2]
 
 // 轮轴力矩估算与转向、差速限制
 #define WHEEL_TORQUE_PER_AMP 0.30f   // M3508 标称转矩常数 [N*m/A], 待实测校准
@@ -59,7 +59,7 @@ namespace {
 #define ROLL_KP             30.0f
 #define ROLL_KD             10.0f
 #define ROLL_MAX_OUT        5.0f
-#define ANTI_SPLIT_KP       15.0f   // N*m/rad
+#define ANTI_SPLIT_KP       18.0f   // N*m/rad
 #define ANTI_SPLIT_KD       1.0f    // N*m/(rad/s)
 #define ANTI_SPLIT_MAX      5.0f    // N*m
 
@@ -95,9 +95,14 @@ float wrapAngle(float angle)
 class Leg
 {
 public:
-    Leg(vmc_t &vmc, balance_t &bal, unsigned first, float sign)
-        : vmc_(vmc), bal_(bal), a_(DM8009_Ctrl[first]), b_(DM8009_Ctrl[first + 1U]),
-          sign_(sign), qa_(0.0f), qb_(0.0f), dqa_(0.0f), dqb_(0.0f) {}
+	Leg(vmc_t &vmc, balance_t &bal, unsigned first, float sign):
+		vmc_(vmc), bal_(bal),
+		a_(DM8009_Ctrl[first]),
+		b_(DM8009_Ctrl[first + 1U]),
+		sign_(sign),
+		qa_(0.0f), qb_(0.0f),
+		dqa_(0.0f), dqb_(0.0f),
+		swing_under_(false) {}
 
     void init(uint8_t can_a, uint8_t can_b);
     void enable();
@@ -105,19 +110,26 @@ public:
     void updateGeometry(float dt);
     void updateBalanceState(const ControlFrame &frame);
     void calcBalance(const ControlFrame &frame, const MotionTarget &target);
-    void calcHip(float F_roll, float Tp_split, float phi, const MotionTarget &target, float rise_force);
+    void calcHip(float F_roll, float Tp_split, float phi, const MotionTarget &target, float rise_weight);
 
 	// 自救控制
 	float lengthForce(float Lt_set);
 	void calcRecovery(float Lt_set, float w_set, float F_ff = 0.0f);
 	void calcRecoveryAngle(float Lt_set, float alpha_set, float F_ff = 0.0f);
-	void initSwing();
-	void calcSwing();		// 针对摆腿单独写一个从上面绕过去的
 
-	// 腿部状态
-	float length() const { return vmc_.Lt; }
+	// 摆腿与收腿
+	void initSwing(bool allow_under);
+	void calcSwing(float phi);
+	void calcDrawBack(float Lt, float alpha_ref, float alpha_end);
 
+	// 自救动作完成判断
+	bool swingReady(float phi) const;
+	bool drawReady(float phi) const;
 	bool wheelLoaded(float phi);
+
+	// 本腿状态
+	bool swingUnder() const { return swing_under_; }
+	float length() const { return vmc_.Lt; }
 
     void clearOutput();
     void sendTorque();
@@ -133,7 +145,6 @@ public:
     // 图中的 alpha 是机体系腿角，防劈叉比较两侧的 alpha
     float alpha() const { return vmc_.alpha; }
     float dalpha() const { return vmc_.dalpha; }
-    bool riseReady() const { return geometryReady() && !vmc_.axis_force_limited; }
     float wheelTorque() const { return bal_.T_drive; }
 
 private:
@@ -192,12 +203,12 @@ void Leg::calcBalance(const ControlFrame &frame, const MotionTarget &target)
 }
 
 // 叠加分到本侧的横滚轴力和防劈叉力矩，准备两髋指令
-void Leg::calcHip(float F_roll, float Tp_split, float phi, const MotionTarget &target, float rise_force)
+void Leg::calcHip(float F_roll, float Tp_split, float phi, const MotionTarget &target, float rise_weight)
 {
     vmc_.Lt_set = target.Lt;
     vmc_.F_roll = F_roll;
     vmc_.Tp = bal_.Tp + Tp_split;
-    VMC_ForceCalc(&vmc_, qa_, qb_, phi, target.dLt, rise_force);
+    VMC_ForceCalc(&vmc_, qa_, qb_, phi, target.dLt, REC_FORCE_MAX, rise_weight);
     a_.setTorque(sign_ * vmc_.fk_s.tau_a);
     b_.setTorque(sign_ * vmc_.fk_s.tau_b);
 }
@@ -305,50 +316,83 @@ void Leg::calcRecoveryAngle(float Lt_set, float alpha_set, float F_ff)
     calcRecovery(Lt_set, w_set, F_ff);
 }
 // 根据轮心和膝关节位置选择摆腿路径
-void Leg::initSwing()
+void Leg::initSwing(bool allow_under)
 {
+    swing_under_ = false;
+    if (!allow_under) return;
+
     const FKResult &fk = geometry();
 
-    swing_under_ = false;
-
-    // 轮心在车前下方，膝盖在车后
-    if (fk.B.x > 0.0f && fk.B.y > 0.0f && fk.C.x <= 0.0f)
+    // 轮心在车前下方，膝关节在车后下方
+    if (fk.B.x > 0.0f && fk.B.y > 0.0f
+        && fk.C.x < 0.0f && fk.C.y > 0.0f)
+    {
         swing_under_ = true;
+    }
 
     // 短腿已经位于车底后方
-    if (fk.B.x <= 0.0f && fk.B.y > 0.0f && length() < 115.0f)
+    if (fk.B.x <= 0.0f && fk.B.y > 0.0f
+        && length() < LEG_LT_MIN + REC_LT_ERR)
+    {
         swing_under_ = true;
+    }
 }
-
 // 摆腿至起身预备位置
-void Leg::calcSwing()
+void Leg::calcSwing(float phi)
 {
-    const Point2D &B = geometry().B;
-
-    // 收腿逆时针，从车底摆回
+    // 已折叠的短腿直接摆到髋轴下方等待
     if (swing_under_)
     {
-        if (alpha() < REC_SWING_ALPHA - REC_ANGLE_ERR)
-        {
-            calcRecoveryAngle(LEG_LT_MIN, REC_SWING_ALPHA);
-            return;
-        }
+        float alpha_set = Balance_ThetaE(LEG_LT_MIN) + phi;
 
-        swing_under_ = false;
+        calcRecoveryAngle(LEG_LT_MIN, alpha_set);
+        return;
     }
 
-    // 伸腿顺时针，从车顶绕回
-    if (B.x > 0.0f)
+    // 车前长腿顺时针绕顶
+    if (geometry().B.x > 0.0f)
     {
         calcRecovery(REC_LONG_LT, -REC_TURN_W);
+        return;
     }
-    // 车后伸腿，调整至预备角
-    else
-    {
-        calcRecoveryAngle(REC_LONG_LT, REC_SWING_ALPHA);
-    }
+
+    // 车后长腿摆到收腿预备角
+    calcRecoveryAngle(REC_LONG_LT, REC_SWING_ALPHA);
 }
 
+// 本腿已到达起身预备位置
+bool Leg::swingReady(float phi) const
+{
+    // 短腿直接检查收腿完成
+    if (swing_under_)
+        return drawReady(phi);
+
+    // 长腿检查车后预备位置
+    return fabsf(length() - REC_LONG_LT) < REC_LT_ERR
+        && fabsf(wrapAngle(alpha() - REC_SWING_ALPHA)) < REC_ANGLE_ERR;
+}
+// 根据本腿摆腿路径执行收腿
+void Leg::calcDrawBack(float Lt, float alpha_ref, float alpha_end)
+{
+    // 短腿已经到位，保持髋轴下方
+    if (swing_under_)
+    {
+        calcRecoveryAngle(LEG_LT_MIN, alpha_end);
+        return;
+    }
+
+    // 长腿沿收腿轨迹摆回
+    calcRecoveryAngle(Lt, alpha_ref);
+}
+// 本腿已收短并摆到髋轴下方
+bool Leg::drawReady(float phi) const
+{
+    float theta = wrapAngle(alpha() - phi);
+    float theta_e = Balance_ThetaE(LEG_LT_MIN);
+
+    return fabsf(length() - LEG_LT_MIN) < REC_LT_ERR
+        && fabsf(wrapAngle(theta - theta_e)) < REC_ANGLE_ERR;
+}
 //---------------------------safe------------------------------
 
 void Leg::clearOutput()
@@ -387,7 +431,7 @@ class LegControl
 public:
     LegControl()
         : left_(vmc_left_s, bal_left, 0U, 1.0f), right_(vmc_right_s, bal_right, 2U, -1.0f),
-          target_(), T_left_(0.0f), T_right_(0.0f), rising_(false) {}
+          target_(), T_left_(0.0f), T_right_(0.0f), rise_ratio_(0.0f) {}
 
     void init();
     void step(const RC_ctrl_t &rc, const RobotState_t &robotstate, float dt);
@@ -403,7 +447,7 @@ private:
 	RecoveryState recovery_state_;
 	Tipping_e fall_dir_;    // 本次翻身方向
     float stable_time_;     // 回正或双轮承重持续时间 [s]
-    bool rising_;           // 收腿摆正后开始撑起，双腿退出限力后结束
+    float rise_ratio_;      // 撑起时为 1，平衡接管后逐渐降至 0
 
     void readFrame(const RC_ctrl_t &rc, ControlFrame &frame);
     void updateMotion(const ControlFrame &frame, float dt);
@@ -432,6 +476,7 @@ private:
 	// 最终输出接口
     void resetControl(float yaw);
     void sendOutputs(bool working);
+    void sendTelemetry(const ControlFrame &frame, uint8_t working, uint8_t mode) const;
 };
 
 void LegControl::init()
@@ -495,24 +540,29 @@ void LegControl::updateLegLength(float ch, float dt)
     target_.Lt = next;
     target_.dLt = dLt;
 }
-
 // 摇杆生成平移、转向和伸缩目标
 void LegControl::updateMotion(const ControlFrame &frame, float dt)
 {
-    // 起身时保持交接目标，LQR 和 VMC 继续执行
-    if (rising_) return;
-
+    // 摇杆死区
     const float ch_v = fabsf(frame.move) < RC_DEADZONE ? 0.0f : frame.move;
     const float ch_w = fabsf(frame.turn) < RC_DEADZONE ? 0.0f : frame.turn;
+
+    // 目标速度
     float v_ref = MOVE_V_MAX * ch_v / 660.0f;
     float w_ref = TURN_W_MAX * ch_w / 660.0f;
 
     v_ref = clampSymmetric(v_ref, MOVE_V_MAX);
     w_ref = clampSymmetric(w_ref, TURN_W_MAX);
+
+    // 限制加速度
     target_.v += clampSymmetric(v_ref - target_.v, MOVE_A_MAX * dt);
     target_.w += clampSymmetric(w_ref - target_.w, TURN_A_MAX * dt);
+
+    // 积分位置与航向
     target_.x += target_.v * dt;
     target_.yaw += target_.w * dt;
+
+    // 更新腿长目标
     updateLegLength(frame.length, dt);
 }
 
@@ -526,9 +576,12 @@ void LegControl::calcBalanceOutputs(const ControlFrame &frame)
     float Tp_split = clampSymmetric(ANTI_SPLIT_KP * (left_.alpha() - right_.alpha()), ANTI_SPLIT_MAX);
     Tp_split += ANTI_SPLIT_KD * (left_.dalpha() - right_.dalpha());
     Tp_split = clampSymmetric(Tp_split, ANTI_SPLIT_MAX);
-    float rise_force = rising_ ? REC_FORCE_MAX : 0.0f;
-    left_.calcHip(F_roll, -Tp_split, frame.phi, target_, rise_force);
-    right_.calcHip(-F_roll, Tp_split, frame.phi, target_, rise_force);
+
+    // 只对起身限力做平滑过渡，横滚和阻尼始终生效
+    const float s = rise_ratio_;
+    const float rise_weight = s * s * (3.0f - 2.0f * s);
+    left_.calcHip(F_roll, -Tp_split, frame.phi, target_, rise_weight);
+    right_.calcHip(-F_roll, Tp_split, frame.phi, target_, rise_weight);
 
 	// 差速环+航向环
     float T_diff = clampSymmetric(LQR_WHEEL_SIGN * frame.wheelDiff * WHEEL_DIFF_KD, WHEEL_DIFF_LIMIT_NM);
@@ -551,52 +604,70 @@ void LegControl::runBalance(const ControlFrame &frame, float dt)
     updateMotion(frame, dt);
     calcBalanceOutputs(frame);
 
-    // 两侧弹簧力均已回到正常范围，下一拍开放摇杆
-    if (rising_ && left_.riseReady() && right_.riseReady())
-        rising_ = false;
+    // 接管后用 0.55 s 解除起身限力，避免腿长误差过大时一直限力
+    if (rise_ratio_ > 0.0f)
+    {
+        rise_ratio_ -= dt / 0.55f;
+        if (rise_ratio_ < 0.0f) rise_ratio_ = 0.0f;
+    }
 }
-// 自救状态切换与执行
+// 倒地自救状态机
 void LegControl::runRecovery(Tipping_e tipping, const ControlFrame &frame, float dt)
 {
+    // 摆腿或撑起过程中翻倒，立即改用双腿翻身。翻身期间保持原方向。
+    if (recovery_state_ != RECOVERY_INIT && recovery_state_ != RECOVERY_TURNOVER
+        && (tipping != TIPPING_NONE || INS.zn[2] <= TIP_ENTER_Z))
+    {
+        initRecovery(tipping);
+    }
+
     switch (recovery_state_)
     {
-        // 自救初始化
+        // 初始化自救
         case RECOVERY_INIT:
         {
             initRecovery(tipping);
             break;
         }
 
-        // 翻身
+        // 翻转车体
         case RECOVERY_TURNOVER:
         {
             if (turnOver(frame, dt))
                 recovery_state_ = RECOVERY_YAW_FRONT;
+
             break;
         }
 
-        // 云台归位
-		case RECOVERY_YAW_FRONT:
-		{
-			if (yawFront())
-			{
-				if (swingReady(frame))
-				{
-					recovery_state_ = RECOVERY_DRAWBACK;
-				}
-				else
-				{
-					left_.initSwing();
-					right_.initSwing();
-		
-					recovery_state_ = RECOVERY_SWING;
-				}
-			}
+        // 云台归位，选择双腿摆回路径
+        case RECOVERY_YAW_FRONT:
+        {
+            if (yawFront())
+            {
+                // 仅普通起身按当前几何选路，翻身后沿用双长腿路径
+                if (fall_dir_ == TIPPING_NONE)
+                {
+                    left_.initSwing(true);
+                    right_.initSwing(true);
+                }
 
-			break;
-		}
+                // 双腿均已折叠时跳过长腿收缩轨迹
+                if (left_.swingUnder() && right_.swingUnder())
+                    target_.Lt = LEG_LT_MIN;
+                else
+                    target_.Lt = REC_LONG_LT;
 
-        // 摆腿到起身预备位
+                // 已到预备位置则跳过摆腿
+                if (swingReady(frame))
+                    recovery_state_ = RECOVERY_DRAWBACK;
+                else
+                    recovery_state_ = RECOVERY_SWING;
+            }
+
+            break;
+        }
+
+        // 双腿独立摆回
         case RECOVERY_SWING:
         {
             if (swing(frame))
@@ -605,32 +676,35 @@ void LegControl::runRecovery(Tipping_e tipping, const ControlFrame &frame, float
             break;
         }
 
-		case RECOVERY_DRAWBACK:
-		{
-			if (drawBack(frame, dt))
-			{
-				stable_time_ = 0.0f;
+        // 收腿并撑起车体
+        case RECOVERY_DRAWBACK:
+        {
+            if (drawBack(frame, dt))
+            {
+                stable_time_ = 0.0f;
 
-				// 重置控制位移原点
-				SlipDetect_ResetOrigin();
+                // 重新设置平衡控制位置原点
+                SlipDetect_ResetOrigin();
 
-				recovery_state_ = RECOVERY_RETURN;
-			}
+                recovery_state_ = RECOVERY_RETURN;
+            }
 
-			break;
-		}
+            break;
+        }
 
-		case RECOVERY_RETURN:
-		{
-			holdRecoveryPose(frame);
-			break;
-		}
+        // 保持撑起姿态，等待整车切换至平衡
+        case RECOVERY_RETURN:
+        {
+            holdRecoveryPose(frame);
+            break;
+        }
     }
 }
 // 选择翻身路径
 void LegControl::initRecovery(Tipping_e tipping)
 {
     stable_time_ = 0.0f;
+    rise_ratio_ = 0.0f;
     target_.Lt = REC_LONG_LT;
 
     // 锁定本次翻身方向
@@ -644,6 +718,9 @@ void LegControl::initRecovery(Tipping_e tipping)
     {
         case TIPPING_FRONT:
         case TIPPING_BACK:
+            // 两腿共同翻身，清除上次起身的车底短腿路径
+            left_.initSwing(false);
+            right_.initSwing(false);
             recovery_state_ = RECOVERY_TURNOVER;
             break;
 
@@ -715,84 +792,80 @@ bool LegControl::yawFront()
 
     return true;
 }
-// 左右腿独立选路，双腿到位后再收腿
+// 左右腿独立摆回
 bool LegControl::swing(const ControlFrame &frame)
 {
-    left_.calcSwing();
-    right_.calcSwing();
+    left_.calcSwing(frame.phi);
+    right_.calcSwing(frame.phi);
 
     return swingReady(frame);
 }
-// 双腿是否到达起身预备位置
+// 双腿到达预备位置且机体姿态允许收腿
 bool LegControl::swingReady(const ControlFrame &frame) const
 {
-    // 腿角偏差
-    float err_l = wrapAngle(REC_SWING_ALPHA - left_.alpha());
-    float err_r = wrapAngle(REC_SWING_ALPHA - right_.alpha());
-
-    return fabsf(err_l) < REC_ANGLE_ERR
-        && fabsf(err_r) < REC_ANGLE_ERR
-
-        && fabsf(left_.length() - REC_LONG_LT) < REC_LT_ERR
-        && fabsf(right_.length() - REC_LONG_LT) < REC_LT_ERR
-
+    return left_.swingReady(frame.phi)
+        && right_.swingReady(frame.phi)
         && fabsf(frame.phi) < 0.52f
         && fabsf(frame.roll) < 0.35f;
 }
 /**
- * @brief 收腿并将轮心摆到髋轴下方
- * @param frame 机体姿态
+ * @brief 收腿摆正并撑起车体
+ * @param frame 机体状态
  * @param dt    控制周期 [s]
  * @return 满足平衡交接条件
  */
 bool LegControl::drawBack(const ControlFrame &frame, float dt)
 {
-    if (!rising_)
+    // 收腿并将轮心摆到髋轴下方
+    if (rise_ratio_ == 0.0f)
     {
-        // 逐渐缩短腿长
+        // 更新收腿目标
         target_.Lt -= REC_DRAW_V * dt;
+
         if (target_.Lt < LEG_LT_MIN)
             target_.Lt = LEG_LT_MIN;
 
-        // 根据腿长参考计算收腿进度 0~1
-        float s = (REC_LONG_LT - target_.Lt) / (REC_LONG_LT - LEG_LT_MIN);
+        // 根据腿长计算收腿进度
+        float s = (REC_LONG_LT - target_.Lt)
+                / (REC_LONG_LT - LEG_LT_MIN);
 
-        // 从预备角逐渐过渡到平衡角
+        // 从预备角逐渐过渡到配平角
         float alpha_end = Balance_ThetaE(LEG_LT_MIN) + frame.phi;
-        float alpha_ref = REC_SWING_ALPHA + s * (alpha_end - REC_SWING_ALPHA);
+        float alpha_ref = REC_SWING_ALPHA
+                        + s * (alpha_end - REC_SWING_ALPHA);
 
-        // 双腿同步收腿
-        left_.calcRecoveryAngle(target_.Lt, alpha_ref);
-        right_.calcRecoveryAngle(target_.Lt, alpha_ref);
+        // 双腿按各自路径收腿
+        left_.calcDrawBack(target_.Lt, alpha_ref, alpha_end);
+        right_.calcDrawBack(target_.Lt, alpha_ref, alpha_end);
 
-        // 双腿收短并摆正
+        // 双腿到位，开始撑起车体
         if (target_.Lt == LEG_LT_MIN
-            && left_.length() < 114.0f
-            && right_.length() < 114.0f
+            && left_.drawReady(frame.phi)
+            && right_.drawReady(frame.phi)
             && standReady(frame))
         {
-            rising_ = true;
-            target_.Lt = 185.0f;
+            target_.Lt = 155.0f;
+            rise_ratio_ = 1.0f;
             stable_time_ = 0.0f;
         }
 
         return false;
     }
 
-	// 保持配平腿角，开始撑起底盘
-	holdRecoveryPose(frame);
+    // 保持配平腿角，加入重力补偿撑起车体
+    holdRecoveryPose(frame);
 
-	// 判断双轮是否承重
-	bool left_load  = left_.wheelLoaded(frame.phi);
-	bool right_load = right_.wheelLoaded(frame.phi);
+    // 判断双轮是否承重
+    bool left_load  = left_.wheelLoaded(frame.phi);
+    bool right_load = right_.wheelLoaded(frame.phi);
 
-	// 双轮承重且满足平衡接管条件
-	if (left_load && right_load && standReady(frame))
-		stable_time_ += dt;
-	else
-		stable_time_ = 0.0f;
+    // 双轮承重且姿态满足平衡接管条件
+    if (left_load && right_load && standReady(frame))
+        stable_time_ += dt;
+    else
+        stable_time_ = 0.0f;
 
-	return stable_time_ >= 0.005f;
+    return stable_time_ >= 0.005f;
 }
 // 检查机体和双腿是否进入平衡接管范围
 bool LegControl::standReady(const ControlFrame &frame) const
@@ -831,7 +904,7 @@ bool LegControl::recoveryFinished() const
 void LegControl::resetControl(float yaw)
 {
     SlipDetect_ResetOrigin();
-    rising_ = false;
+    rise_ratio_ = 0.0f;
     target_.Lt = LEG_LT_MIN;
     target_.x = target_.v = target_.w = target_.dLt = 0.0f;
     target_.yaw = yaw;
@@ -870,6 +943,22 @@ void LegControl::sendOutputs(bool working)
     WheelCurrent_Send(&hfdcan2, current_l, current_r);
 }
 
+// 记录本拍摇杆、姿态和目标，便于对照实际输出
+void LegControl::sendTelemetry(const ControlFrame &frame, uint8_t working, uint8_t mode) const
+{
+    const VOFA_Control_t ctrl = {
+        frame.move, frame.length,
+        target_.Lt, target_.dLt,
+        target_.x, target_.v,
+        frame.x, frame.v,
+        frame.phi, frame.dphi,
+        frame.roll, frame.droll,
+        (uint8_t)(rise_ratio_ > 0.0f)
+    };
+
+    VOFA_TelemetryTick(&INS, working, mode, recovery_state_, &ctrl);
+}
+
 /**
  * @brief 双腿控制周期
  * @param rc 遥控器数据
@@ -898,7 +987,7 @@ void LegControl::step(const RC_ctrl_t &rc, const RobotState_t &robotstate, float
         last_state.power = ROBOT_POWERLESS;
 
         sendOutputs(false);
-        VOFA_TelemetryTick(&INS, 0U, robotstate.mode, recovery_state_);
+        sendTelemetry(frame, 0U, robotstate.mode);
         return;
     }
 
@@ -959,7 +1048,7 @@ void LegControl::step(const RC_ctrl_t &rc, const RobotState_t &robotstate, float
 
     // 统一发送电机指令
     sendOutputs(true);
-    VOFA_TelemetryTick(&INS, 1U, robotstate.mode, recovery_state_);
+    sendTelemetry(frame, 1U, robotstate.mode);
 }
 
 LegControl leg_control;

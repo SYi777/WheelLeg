@@ -40,17 +40,37 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
                     }
                     break;
                     
-				case CAN_3508_ML_ID:// 0x201 左轮
-					get_motor_measure(&motor_measure_L, RxData);
-                    wheel_drive_diag.last_fb_tick[0] = HAL_GetTick();
-                    wheel_drive_diag.rx_cnt[0]++;
-                    break;
+				case CAN_3508_ML_ID:
+				{
+					if (hfdcan != &hfdcan2) break;
 				
-                case CAN_3508_MR_ID:// 0x202 右轮
-                    get_motor_measure(&motor_measure_R, RxData);
-                    wheel_drive_diag.last_fb_tick[1] = HAL_GetTick();
-                    wheel_drive_diag.rx_cnt[1]++;
-                    break;
+					get_motor_measure(&motor_measure_L, RxData);
+					wheel_drive_diag.last_fb_tick[0] = HAL_GetTick();
+					wheel_drive_diag.rx_cnt[0]++;
+					break;
+				}
+				
+				case CAN_3508_MR_ID:
+				{
+					if (hfdcan != &hfdcan2) break;
+				
+					get_motor_measure(&motor_measure_R, RxData);
+					wheel_drive_diag.last_fb_tick[1] = HAL_GetTick();
+					wheel_drive_diag.rx_cnt[1]++;
+					break;
+				}
+				
+				case CAN_YAW_MOTOR_ID: // 0x205 云台Yaw轴
+				{
+					if (hfdcan == &hfdcan3 &&
+						RxHeader.IdType == FDCAN_STANDARD_ID &&
+						RxHeader.RxFrameType == FDCAN_DATA_FRAME &&
+						RxHeader.DataLength == FDCAN_DLC_BYTES_8)
+					{
+						get_motor_measure(&motor_measure_Yaw, RxData);
+					}
+					break;
+				}
 				
                 default:
                     break;
