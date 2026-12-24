@@ -3,7 +3,7 @@
 <title>Static Call Graph - [WheelLeg\WheelLeg.axf]</title></head>
 <body><HR>
 <H1>Static Call Graph for image WheelLeg\WheelLeg.axf</H1><HR>
-<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 5060960: Last Updated: Wed Dec 23 23:07:19 2026
+<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 5060960: Last Updated: Thu Dec 24 16:48:53 2026
 <BR><P>
 <H3>Maximum Stack Usage =        408 bytes + Unknown(Functions without stacksize, Cycles, Untraceable Function Pointers)</H3><H3>
 Call chain for Maximum Stack Depth:</H3>
@@ -187,7 +187,7 @@ Function Pointers
  <LI><a href="#[8f]">WAKEUP_PIN_IRQHandler</a> from startup_stm32h723xx.o(.text) referenced from startup_stm32h723xx.o(RESET)
  <LI><a href="#[12]">WWDG_IRQHandler</a> from startup_stm32h723xx.o(.text) referenced from startup_stm32h723xx.o(RESET)
  <LI><a href="#[af]">__main</a> from __main.o(!!!main) referenced from startup_stm32h723xx.o(.text)
- <LI><a href="#[ae]">__sti___13_Leg_Tasks_cpp_2d4fe141</a> from leg_tasks.o(i.__sti___13_Leg_Tasks_cpp_2d4fe141) referenced from leg_tasks.o(.init_array)
+ <LI><a href="#[ae]">__sti___13_Leg_Tasks_cpp_7f931710</a> from leg_tasks.o(i.__sti___13_Leg_Tasks_cpp_7f931710) referenced from leg_tasks.o(.init_array)
  <LI><a href="#[ac]">prvIdleTask</a> from tasks.o(i.prvIdleTask) referenced from tasks.o(i.vTaskStartScheduler)
  <LI><a href="#[ab]">prvTaskExitError</a> from port.o(i.prvTaskExitError) referenced from port.o(i.pxPortInitialiseStack)
  <LI><a href="#[ad]">prvTimerTask</a> from timers.o(i.prvTimerTask) referenced from timers.o(i.xTimerCreateTimerTask)
@@ -801,19 +801,19 @@ Global Symbols
 <BR><BR>[Stack]<UL><LI>Max Depth = 8<LI>Call Chain = __aeabi_memcpy4
 </UL>
 <BR>[Called By]<UL><LI><a href="#[123]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_FDCAN_Init
-<LI><a href="#[19d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::step(const RC_ctrl_t&, const RobotState_t&, float)
+<LI><a href="#[c8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__rt_memcpy
+<LI><a href="#[214]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::init(unsigned char)
+<LI><a href="#[16f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;H_K_R_Adjustment
+<LI><a href="#[1dc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fivebar_fk
 <LI><a href="#[1db]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;VMC_StateUpdate
-<LI><a href="#[213]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::init(unsigned char)
 <LI><a href="#[178]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;IMU_QuaternionEKF_Update
 <LI><a href="#[176]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;IMU_QuaternionEKF_Init
 <LI><a href="#[a5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;IMU_QuaternionEKF_xhatUpdate
 <LI><a href="#[a2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;IMU_QuaternionEKF_Observe
 <LI><a href="#[179]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Kalman_Filter_Update
 <LI><a href="#[190]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Kalman_Filter_Measure
-<LI><a href="#[16f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;H_K_R_Adjustment
-<LI><a href="#[1dc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fivebar_fk
-<LI><a href="#[c8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__rt_memcpy
 <LI><a href="#[1c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;readSample
+<LI><a href="#[19d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::step(const RC_ctrl_t&, const RobotState_t&, float)
 </UL>
 
 <P><STRONG><a name="[2a5]"></a>__aeabi_memcpy8</STRONG> (Thumb, 0 bytes, Stack size 8 bytes, rt_memcpy_w.o(.text), UNUSED)
@@ -852,17 +852,17 @@ Global Symbols
 <LI><a href="#[1cd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;SystemClock_Config
 <LI><a href="#[16a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UART_MspInit
 <LI><a href="#[14f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_TIM_MspPostInit
-<LI><a href="#[ae]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__sti___13_Leg_Tasks_cpp_2d4fe141
 <LI><a href="#[21a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::sendFrame(FDCAN_HandleTypeDef*, const unsigned char*)
-<LI><a href="#[213]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::init(unsigned char)
+<LI><a href="#[214]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::init(unsigned char)
+<LI><a href="#[16f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;H_K_R_Adjustment
+<LI><a href="#[1dc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fivebar_fk
 <LI><a href="#[1b3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;OLS_Init
 <LI><a href="#[a4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;IMU_QuaternionEKF_SetH
 <LI><a href="#[dd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;arm_mat_inverse_f32
 <LI><a href="#[190]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Kalman_Filter_Measure
 <LI><a href="#[177]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Kalman_Filter_Init
-<LI><a href="#[16f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;H_K_R_Adjustment
-<LI><a href="#[1dc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fivebar_fk
 <LI><a href="#[1c8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;initFilter
+<LI><a href="#[20b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::LegControl()
 <LI><a href="#[244]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xTaskCreateStatic
 <LI><a href="#[245]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xTaskCreate
 </UL>
@@ -949,7 +949,7 @@ Global Symbols
 </UL>
 <BR>[Called By]<UL><LI><a href="#[221]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;sqrtf
 <LI><a href="#[f5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_sqrtf
-<LI><a href="#[210]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_sinf
+<LI><a href="#[1e4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_sinf
 <LI><a href="#[230]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_fmodf
 <LI><a href="#[1da]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_cosf
 <LI><a href="#[17a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_atan2f
@@ -1053,8 +1053,8 @@ Global Symbols
 </UL>
 
 <P><STRONG><a name="[173]"></a>arm_cos_f32</STRONG> (Thumb, 144 bytes, Stack size 0 bytes, arm_cos_f32.o(.text.arm_cos_f32))
-<BR><BR>[Called By]<UL><LI><a href="#[172]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;IMU_Param_Correction
-<LI><a href="#[233]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fcos
+<BR><BR>[Called By]<UL><LI><a href="#[233]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fcos
+<LI><a href="#[172]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;IMU_Param_Correction
 </UL>
 
 <P><STRONG><a name="[17d]"></a>arm_mat_add_f32</STRONG> (Thumb, 190 bytes, Stack size 16 bytes, arm_mat_add_f32.o(.text.arm_mat_add_f32))
@@ -1111,8 +1111,8 @@ Global Symbols
 </UL>
 
 <P><STRONG><a name="[174]"></a>arm_sin_f32</STRONG> (Thumb, 140 bytes, Stack size 0 bytes, arm_sin_f32.o(.text.arm_sin_f32))
-<BR><BR>[Called By]<UL><LI><a href="#[172]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;IMU_Param_Correction
-<LI><a href="#[234]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fsin
+<BR><BR>[Called By]<UL><LI><a href="#[234]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fsin
+<LI><a href="#[172]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;IMU_Param_Correction
 </UL>
 
 <P><STRONG><a name="[df]"></a>BMI088_ACCEL_NS_H</STRONG> (Thumb, 14 bytes, Stack size 8 bytes, bmi088middleware.o(i.BMI088_ACCEL_NS_H))
@@ -1196,11 +1196,11 @@ Global Symbols
 </UL>
 <BR>[Calls]<UL><LI><a href="#[ef]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;gainAtLength
 </UL>
-<BR>[Called By]<UL><LI><a href="#[1f8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcBalance(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::MotionTarget&)
+<BR>[Called By]<UL><LI><a href="#[1fa]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::calcBalance(const ControlFrame&, const MotionTarget&)
 </UL>
 
-<P><STRONG><a name="[212]"></a>Balance_StateUpdate</STRONG> (Thumb, 34 bytes, Stack size 0 bytes, balance.o(i.Balance_StateUpdate))
-<BR><BR>[Called By]<UL><LI><a href="#[1fe]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::updateBalanceState(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&)
+<P><STRONG><a name="[213]"></a>Balance_StateUpdate</STRONG> (Thumb, 34 bytes, Stack size 0 bytes, balance.o(i.Balance_StateUpdate))
+<BR><BR>[Called By]<UL><LI><a href="#[200]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::updateBalanceState(const ControlFrame&)
 </UL>
 
 <P><STRONG><a name="[f0]"></a>Balance_ThetaE</STRONG> (Thumb, 32 bytes, Stack size 16 bytes, balance.o(i.Balance_ThetaE))
@@ -1209,10 +1209,10 @@ Global Symbols
 <BR>[Calls]<UL><LI><a href="#[f2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;thetaAtScale
 <LI><a href="#[f1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;lengthScale
 </UL>
-<BR>[Called By]<UL><LI><a href="#[204]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::drawReady(float) const
-<LI><a href="#[202]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcSwing(float)
-<LI><a href="#[1ed]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::drawBack(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float)
-<LI><a href="#[1ee]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::holdRecoveryPose(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&)
+<BR>[Called By]<UL><LI><a href="#[205]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::drawReady(float) const
+<LI><a href="#[203]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::calcSwing(float)
+<LI><a href="#[1ef]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::drawBack(const ControlFrame&, float)
+<LI><a href="#[1f0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::holdRecoveryPose(const ControlFrame&)
 </UL>
 
 <P><STRONG><a name="[269]"></a>Balance_WheelVelocity</STRONG> (Thumb, 18 bytes, Stack size 0 bytes, balance.o(i.Balance_WheelVelocity))
@@ -1474,9 +1474,9 @@ Global Symbols
 <BR><BR>[Stack]<UL><LI>Max Depth = 368<LI>Call Chain = HAL_FDCAN_Init &rArr; HAL_FDCAN_MspInit &rArr; HAL_RCCEx_PeriphCLKConfig &rArr; RCCEx_PLL3_Config
 </UL>
 <BR>[Calls]<UL><LI><a href="#[124]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_FDCAN_MspInit
+<LI><a href="#[c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memcpy4
 <LI><a href="#[107]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_GetTick
 <LI><a href="#[125]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;FDCAN_CalculateRamBlockAddresses
-<LI><a href="#[c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memcpy4
 </UL>
 <BR>[Called By]<UL><LI><a href="#[1a7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;MX_FDCAN3_Init
 <LI><a href="#[1a6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;MX_FDCAN2_Init
@@ -1590,11 +1590,11 @@ Global Symbols
 <LI><a href="#[ec]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_SPI_TransmitReceive
 <LI><a href="#[143]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;SPI_WaitOnFlagUntilTimeout
 <LI><a href="#[220]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::feedbackReady() const
-<LI><a href="#[215]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::enable(FDCAN_HandleTypeDef*)
-<LI><a href="#[20b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::send(FDCAN_HandleTypeDef*)
-<LI><a href="#[213]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::init(unsigned char)
+<LI><a href="#[216]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::enable(FDCAN_HandleTypeDef*)
+<LI><a href="#[20d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::send(FDCAN_HandleTypeDef*)
+<LI><a href="#[214]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::init(unsigned char)
 <LI><a href="#[fa]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::updateFeedback(const unsigned char*)
-<LI><a href="#[216]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::retryEnable(FDCAN_HandleTypeDef*)
+<LI><a href="#[217]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::retryEnable(FDCAN_HandleTypeDef*)
 <LI><a href="#[116]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_FDCAN_RxFifo0Callback
 <LI><a href="#[1ce]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UART_WaitOnFlagUntilTimeout
 <LI><a href="#[16d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UART_CheckIdleState
@@ -2041,7 +2041,7 @@ Global Symbols
 <BR>[Address Reference Count : 1]<UL><LI> startup_stm32h723xx.o(RESET)
 </UL>
 <P><STRONG><a name="[170]"></a>HardwareReady</STRONG> (Thumb, 22 bytes, Stack size 8 bytes, robotstate.o(i.HardwareReady))
-<BR><BR>[Stack]<UL><LI>Max Depth = 48<LI>Call Chain = HardwareReady &rArr; Leg_MotorsReady &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::MotorsReady() const &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::motorsReady() const &rArr; DM8009::feedbackReady() const
+<BR><BR>[Stack]<UL><LI>Max Depth = 48<LI>Call Chain = HardwareReady &rArr; Leg_MotorsReady &rArr; LegControl::MotorsReady() const &rArr; Leg::motorsReady() const &rArr; DM8009::feedbackReady() const
 </UL>
 <BR>[Calls]<UL><LI><a href="#[171]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg_MotorsReady
 </UL>
@@ -2052,8 +2052,8 @@ Global Symbols
 <BR><BR>[Stack]<UL><LI>Max Depth = 112<LI>Call Chain = IMU_QuaternionEKF_Init &rArr; Kalman_Filter_Init &rArr; malloc &rArr; __Heap_Full &rArr; __Heap_ProvideMemory &rArr; free
 </UL>
 <BR>[Calls]<UL><LI><a href="#[fd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;arm_mat_init_f32
-<LI><a href="#[177]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Kalman_Filter_Init
 <LI><a href="#[c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memcpy4
+<LI><a href="#[177]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Kalman_Filter_Init
 </UL>
 <BR>[Called By]<UL><LI><a href="#[185]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;INS_Init
 <LI><a href="#[178]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;IMU_QuaternionEKF_Update
@@ -2062,12 +2062,12 @@ Global Symbols
 <P><STRONG><a name="[178]"></a>IMU_QuaternionEKF_Update</STRONG> (Thumb, 1562 bytes, Stack size 40 bytes, quaternionekf.o(i.IMU_QuaternionEKF_Update))
 <BR><BR>[Stack]<UL><LI>Max Depth = 152<LI>Call Chain = IMU_QuaternionEKF_Update &rArr; IMU_QuaternionEKF_Init &rArr; Kalman_Filter_Init &rArr; malloc &rArr; __Heap_Full &rArr; __Heap_ProvideMemory &rArr; free
 </UL>
-<BR>[Calls]<UL><LI><a href="#[176]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;IMU_QuaternionEKF_Init
-<LI><a href="#[175]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;invSqrt
-<LI><a href="#[179]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Kalman_Filter_Update
-<LI><a href="#[17a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_atan2f
+<BR>[Calls]<UL><LI><a href="#[17a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_atan2f
 <LI><a href="#[17b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_asinf
 <LI><a href="#[c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memcpy4
+<LI><a href="#[176]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;IMU_QuaternionEKF_Init
+<LI><a href="#[175]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;invSqrt
+<LI><a href="#[179]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Kalman_Filter_Update
 </UL>
 <BR>[Called By]<UL><LI><a href="#[187]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;INS_Task
 </UL>
@@ -2096,14 +2096,14 @@ Global Symbols
 <P><STRONG><a name="[187]"></a>INS_Task</STRONG> (Thumb, 638 bytes, Stack size 32 bytes, ins_task.o(i.INS_Task))
 <BR><BR>[Stack]<UL><LI>Max Depth = 184<LI>Call Chain = INS_Task &rArr; IMU_QuaternionEKF_Update &rArr; IMU_QuaternionEKF_Init &rArr; Kalman_Filter_Init &rArr; malloc &rArr; __Heap_Full &rArr; __Heap_ProvideMemory &rArr; free
 </UL>
-<BR>[Calls]<UL><LI><a href="#[e4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;BMI088_Read
+<BR>[Calls]<UL><LI><a href="#[17a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_atan2f
+<LI><a href="#[e4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;BMI088_Read
 <LI><a href="#[180]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;IMU_Temperature_Ctrl
 <LI><a href="#[189]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;EarthFrameToBodyFrame
 <LI><a href="#[188]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;BodyFrameToEarthFrame
 <LI><a href="#[172]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;IMU_Param_Correction
 <LI><a href="#[ff]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DWT_GetDeltaT
 <LI><a href="#[178]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;IMU_QuaternionEKF_Update
-<LI><a href="#[17a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_atan2f
 </UL>
 <BR>[Called By]<UL><LI><a href="#[a7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;INS_task
 </UL>
@@ -2134,9 +2134,9 @@ Global Symbols
 <P><STRONG><a name="[190]"></a>Kalman_Filter_Measure</STRONG> (Thumb, 74 bytes, Stack size 16 bytes, kalman_filter.o(i.Kalman_Filter_Measure))
 <BR><BR>[Stack]<UL><LI>Max Depth = 40<LI>Call Chain = Kalman_Filter_Measure &rArr; H_K_R_Adjustment &rArr; __aeabi_memcpy4
 </UL>
-<BR>[Calls]<UL><LI><a href="#[16f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;H_K_R_Adjustment
-<LI><a href="#[de]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memclr4
+<BR>[Calls]<UL><LI><a href="#[de]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memclr4
 <LI><a href="#[c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memcpy4
+<LI><a href="#[16f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;H_K_R_Adjustment
 </UL>
 <BR>[Called By]<UL><LI><a href="#[179]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Kalman_Filter_Update
 </UL>
@@ -2174,13 +2174,13 @@ Global Symbols
 <P><STRONG><a name="[179]"></a>Kalman_Filter_Update</STRONG> (Thumb, 292 bytes, Stack size 16 bytes, kalman_filter.o(i.Kalman_Filter_Update))
 <BR><BR>[Stack]<UL><LI>Max Depth = 108<LI>Call Chain = Kalman_Filter_Update &rArr; Kalman_Filter_SetK &rArr; arm_mat_inverse_f32 &rArr; __aeabi_memclr4
 </UL>
-<BR>[Calls]<UL><LI><a href="#[195]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Kalman_Filter_xhatUpdate
+<BR>[Calls]<UL><LI><a href="#[c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memcpy4
+<LI><a href="#[195]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Kalman_Filter_xhatUpdate
 <LI><a href="#[194]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Kalman_Filter_xhatMinusUpdate
 <LI><a href="#[193]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Kalman_Filter_SetK
 <LI><a href="#[192]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Kalman_Filter_PminusUpdate
 <LI><a href="#[191]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Kalman_Filter_P_Update
 <LI><a href="#[190]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Kalman_Filter_Measure
-<LI><a href="#[c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memcpy4
 </UL>
 <BR>[Called By]<UL><LI><a href="#[178]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;IMU_QuaternionEKF_Update
 <LI><a href="#[1ca]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;updateFilter
@@ -2206,33 +2206,33 @@ Global Symbols
 </UL>
 
 <P><STRONG><a name="[171]"></a>Leg_MotorsReady</STRONG> (Thumb, 10 bytes, Stack size 8 bytes, leg_tasks.o(i.Leg_MotorsReady))
-<BR><BR>[Stack]<UL><LI>Max Depth = 40<LI>Call Chain = Leg_MotorsReady &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::MotorsReady() const &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::motorsReady() const &rArr; DM8009::feedbackReady() const
+<BR><BR>[Stack]<UL><LI>Max Depth = 40<LI>Call Chain = Leg_MotorsReady &rArr; LegControl::MotorsReady() const &rArr; Leg::motorsReady() const &rArr; DM8009::feedbackReady() const
 </UL>
-<BR>[Calls]<UL><LI><a href="#[196]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::MotorsReady() const
+<BR>[Calls]<UL><LI><a href="#[196]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::MotorsReady() const
 </UL>
 <BR>[Called By]<UL><LI><a href="#[170]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HardwareReady
 </UL>
 
-<P><STRONG><a name="[197]"></a>Leg_RecoveryFinished</STRONG> (Thumb, 10 bytes, Stack size 8 bytes, leg_tasks.o(i.Leg_RecoveryFinished))
-<BR><BR>[Stack]<UL><LI>Max Depth = 8<LI>Call Chain = Leg_RecoveryFinished
+<P><STRONG><a name="[197]"></a>Leg_RecoveryFinished</STRONG> (Thumb, 10 bytes, Stack size 4 bytes, leg_tasks.o(i.Leg_RecoveryFinished))
+<BR><BR>[Stack]<UL><LI>Max Depth = 4<LI>Call Chain = Leg_RecoveryFinished
 </UL>
-<BR>[Calls]<UL><LI><a href="#[198]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::recoveryFinished() const
+<BR>[Calls]<UL><LI><a href="#[198]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::recoveryFinished() const
 </UL>
 <BR>[Called By]<UL><LI><a href="#[1c3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;updateMode
 </UL>
 
 <P><STRONG><a name="[a8]"></a>Leg_task</STRONG> (Thumb, 154 bytes, Stack size 16 bytes, leg_tasks.o(i.Leg_task))
-<BR><BR>[Stack]<UL><LI>Max Depth = 400<LI>Call Chain = Leg_task &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::step(const RC_ctrl_t&, const RobotState_t&, float) &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::updateGeometry(float) &rArr; VMC_StateUpdateWithVelocity &rArr; VMC_StateUpdate &rArr; fivebar_fk &rArr; wrap &rArr; __hardfp_fmodf &rArr; _frem &rArr; __fpl_fnaninf
+<BR><BR>[Stack]<UL><LI>Max Depth = 400<LI>Call Chain = Leg_task &rArr; LegControl::step(const RC_ctrl_t&, const RobotState_t&, float) &rArr; Leg::updateGeometry(float) &rArr; VMC_StateUpdateWithVelocity &rArr; VMC_StateUpdate &rArr; fivebar_fk &rArr; wrap &rArr; __hardfp_fmodf &rArr; _frem &rArr; __fpl_fnaninf
 </UL>
 <BR>[Calls]<UL><LI><a href="#[18b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osKernelGetTickFreq
 <LI><a href="#[18a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osKernelGetTickCount
 <LI><a href="#[18c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osDelayUntil
 <LI><a href="#[199]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osDelay
-<LI><a href="#[19d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::step(const RC_ctrl_t&, const RobotState_t&, float)
-<LI><a href="#[19a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::init()
-<LI><a href="#[ff]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DWT_GetDeltaT
 <LI><a href="#[19b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;get_remote_control_point
+<LI><a href="#[ff]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DWT_GetDeltaT
 <LI><a href="#[19c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;get_robotstate_point
+<LI><a href="#[19d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::step(const RC_ctrl_t&, const RobotState_t&, float)
+<LI><a href="#[19a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::init()
 </UL>
 <BR>[Address Reference Count : 1]<UL><LI> freertos.o(i.MX_FREERTOS_Init)
 </UL>
@@ -2431,8 +2431,8 @@ Global Symbols
 <BR>[Calls]<UL><LI><a href="#[1c7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPortExitCritical
 <LI><a href="#[1c6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPortEnterCritical
 </UL>
-<BR>[Called By]<UL><LI><a href="#[1f3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::resetControl(float)
-<LI><a href="#[1e6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::runRecovery(Tipping_e, const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float)
+<BR>[Called By]<UL><LI><a href="#[1f5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::resetControl(float)
+<LI><a href="#[1e8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::runRecovery(Tipping_e, const ControlFrame&, float)
 </UL>
 
 <P><STRONG><a name="[aa]"></a>SlipDetect_task</STRONG> (Thumb, 128 bytes, Stack size 168 bytes, slip_detect.o(i.SlipDetect_task))
@@ -2540,8 +2540,8 @@ Global Symbols
 <LI><a href="#[1d3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCCEx_GetPLL3ClockFreq
 <LI><a href="#[1d2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCCEx_GetPLL2ClockFreq
 <LI><a href="#[138]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCCEx_GetD3PCLK1Freq
-<LI><a href="#[13d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCC_GetPCLK1Freq
 <LI><a href="#[102]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_uldivmod
+<LI><a href="#[13d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCC_GetPCLK1Freq
 </UL>
 <BR>[Called By]<UL><LI><a href="#[169]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UART_Init
 </UL>
@@ -2576,12 +2576,12 @@ Global Symbols
 <P><STRONG><a name="[1d5]"></a>VMC_ForceCalc</STRONG> (Thumb, 508 bytes, Stack size 40 bytes, vmc.o(i.VMC_ForceCalc))
 <BR><BR>[Stack]<UL><LI>Max Depth = 168<LI>Call Chain = VMC_ForceCalc &rArr; fivebar_jacobian &rArr; wrap &rArr; __hardfp_fmodf &rArr; _frem &rArr; __fpl_fnaninf
 </UL>
-<BR>[Calls]<UL><LI><a href="#[1d7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;VMC_force_polar_to_cart
-<LI><a href="#[1d6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;VMC_Gravity
-<LI><a href="#[1d8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fivebar_jacobian
+<BR>[Calls]<UL><LI><a href="#[1d8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fivebar_jacobian
 <LI><a href="#[1d9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fivebar_force
+<LI><a href="#[1d7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;VMC_force_polar_to_cart
+<LI><a href="#[1d6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;VMC_Gravity
 </UL>
-<BR>[Called By]<UL><LI><a href="#[1f9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcHip(float, float, float, const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::MotionTarget&, float)
+<BR>[Called By]<UL><LI><a href="#[1fb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::calcHip(float, float, float, const MotionTarget&, float)
 </UL>
 
 <P><STRONG><a name="[1d6]"></a>VMC_Gravity</STRONG> (Thumb, 58 bytes, Stack size 16 bytes, vmc.o(i.VMC_Gravity))
@@ -2589,21 +2589,21 @@ Global Symbols
 </UL>
 <BR>[Calls]<UL><LI><a href="#[1da]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_cosf
 </UL>
-<BR>[Called By]<UL><LI><a href="#[1ee]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::holdRecoveryPose(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&)
+<BR>[Called By]<UL><LI><a href="#[1f0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::holdRecoveryPose(const ControlFrame&)
 <LI><a href="#[1d5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;VMC_ForceCalc
 </UL>
 
-<P><STRONG><a name="[20c]"></a>VMC_Reset</STRONG> (Thumb, 70 bytes, Stack size 0 bytes, vmc.o(i.VMC_Reset))
-<BR><BR>[Called By]<UL><LI><a href="#[1f4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::clearOutput()
+<P><STRONG><a name="[20e]"></a>VMC_Reset</STRONG> (Thumb, 70 bytes, Stack size 0 bytes, vmc.o(i.VMC_Reset))
+<BR><BR>[Called By]<UL><LI><a href="#[1f6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::clearOutput()
 </UL>
 
 <P><STRONG><a name="[1db]"></a>VMC_StateUpdate</STRONG> (Thumb, 248 bytes, Stack size 80 bytes, vmc.o(i.VMC_StateUpdate))
 <BR><BR>[Stack]<UL><LI>Max Depth = 240<LI>Call Chain = VMC_StateUpdate &rArr; fivebar_fk &rArr; wrap &rArr; __hardfp_fmodf &rArr; _frem &rArr; __fpl_fnaninf
 </UL>
-<BR>[Calls]<UL><LI><a href="#[1dc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fivebar_fk
-<LI><a href="#[f5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_sqrtf
+<BR>[Calls]<UL><LI><a href="#[f5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_sqrtf
 <LI><a href="#[1dd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_atan2
 <LI><a href="#[c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memcpy4
+<LI><a href="#[1dc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fivebar_fk
 </UL>
 <BR>[Called By]<UL><LI><a href="#[1de]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;VMC_StateUpdateWithVelocity
 </UL>
@@ -2611,10 +2611,10 @@ Global Symbols
 <P><STRONG><a name="[1de]"></a>VMC_StateUpdateWithVelocity</STRONG> (Thumb, 222 bytes, Stack size 48 bytes, vmc.o(i.VMC_StateUpdateWithVelocity))
 <BR><BR>[Stack]<UL><LI>Max Depth = 288<LI>Call Chain = VMC_StateUpdateWithVelocity &rArr; VMC_StateUpdate &rArr; fivebar_fk &rArr; wrap &rArr; __hardfp_fmodf &rArr; _frem &rArr; __fpl_fnaninf
 </UL>
-<BR>[Calls]<UL><LI><a href="#[1db]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;VMC_StateUpdate
-<LI><a href="#[1d8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fivebar_jacobian
+<BR>[Calls]<UL><LI><a href="#[1d8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fivebar_jacobian
+<LI><a href="#[1db]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;VMC_StateUpdate
 </UL>
-<BR>[Called By]<UL><LI><a href="#[1fd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::updateGeometry(float)
+<BR>[Called By]<UL><LI><a href="#[1ff]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::updateGeometry(float)
 </UL>
 
 <P><STRONG><a name="[1d7]"></a>VMC_force_polar_to_cart</STRONG> (Thumb, 134 bytes, Stack size 48 bytes, vmc.o(i.VMC_force_polar_to_cart))
@@ -2622,12 +2622,12 @@ Global Symbols
 </UL>
 <BR>[Calls]<UL><LI><a href="#[f5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_sqrtf
 </UL>
-<BR>[Called By]<UL><LI><a href="#[208]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcRecovery(float, float, float)
+<BR>[Called By]<UL><LI><a href="#[208]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::calcRecovery(float, float, float)
 <LI><a href="#[1d5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;VMC_ForceCalc
 </UL>
 
-<P><STRONG><a name="[214]"></a>VMC_init</STRONG> (Thumb, 60 bytes, Stack size 0 bytes, vmc.o(i.VMC_init))
-<BR><BR>[Called By]<UL><LI><a href="#[1fa]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::init(unsigned char, unsigned char)
+<P><STRONG><a name="[215]"></a>VMC_init</STRONG> (Thumb, 60 bytes, Stack size 0 bytes, vmc.o(i.VMC_init))
+<BR><BR>[Called By]<UL><LI><a href="#[1fc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::init(unsigned char, unsigned char)
 </UL>
 
 <P><STRONG><a name="[1df]"></a>VOFA_TelemetryTick</STRONG> (Thumb, 900 bytes, Stack size 40 bytes, vofa_telemetry.o(i.VOFA_TelemetryTick))
@@ -2637,7 +2637,7 @@ Global Symbols
 <LI><a href="#[16e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UART_Transmit_DMA
 <LI><a href="#[1e0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;record_leg
 </UL>
-<BR>[Called By]<UL><LI><a href="#[200]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::sendTelemetry(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, unsigned char, unsigned char) const
+<BR>[Called By]<UL><LI><a href="#[201]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::sendTelemetry(const ControlFrame&, unsigned char, unsigned char) const
 </UL>
 
 <P><STRONG><a name="[1e1]"></a>WheelCurrent_Send</STRONG> (Thumb, 288 bytes, Stack size 88 bytes, 3508_ctrlapplications.o(i.WheelCurrent_Send))
@@ -2646,7 +2646,7 @@ Global Symbols
 <BR>[Calls]<UL><LI><a href="#[107]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_GetTick
 <LI><a href="#[110]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_FDCAN_AddMessageToTxFifoQ
 </UL>
-<BR>[Called By]<UL><LI><a href="#[1ef]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::sendOutputs(bool)
+<BR>[Called By]<UL><LI><a href="#[1f1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::sendOutputs(bool)
 </UL>
 
 <P><STRONG><a name="[1e2]"></a>Wheel_FeedbackReady</STRONG> (Thumb, 44 bytes, Stack size 16 bytes, 3508_ctrlapplications.o(i.Wheel_FeedbackReady))
@@ -2654,16 +2654,391 @@ Global Symbols
 </UL>
 <BR>[Calls]<UL><LI><a href="#[107]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_GetTick
 </UL>
-<BR>[Called By]<UL><LI><a href="#[196]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::MotorsReady() const
+<BR>[Called By]<UL><LI><a href="#[196]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::MotorsReady() const
 </UL>
 
-<P><STRONG><a name="[216]"></a>DM8009::retryEnable(FDCAN_HandleTypeDef*)</STRONG> (Thumb, 58 bytes, Stack size 16 bytes, dm8009.o(i._ZN6DM800911retryEnableEP19FDCAN_HandleTypeDef))
+<P><STRONG><a name="[1f4]"></a>clampSymmetric(float, float)</STRONG> (Thumb, 46 bytes, Stack size 0 bytes, recovery.o(i._Z14clampSymmetricff))
+<BR><BR>[Called By]<UL><LI><a href="#[208]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::calcRecovery(float, float, float)
+<LI><a href="#[210]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::lengthForce(float)
+<LI><a href="#[1ea]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::turnOver(const ControlFrame&, float)
+<LI><a href="#[1e7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::calcBalanceOutputs(const ControlFrame&)
+<LI><a href="#[1f7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::updateLegLength(float, float)
+<LI><a href="#[1e6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::updateMotion(const ControlFrame&, float)
+<LI><a href="#[1f1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::sendOutputs(bool)
+</UL>
+
+<P><STRONG><a name="[1e3]"></a>wrapAngle(float)</STRONG> (Thumb, 48 bytes, Stack size 24 bytes, recovery.o(i._Z9wrapAnglef))
+<BR><BR>[Stack]<UL><LI>Max Depth = 64<LI>Call Chain = wrapAngle(float) &rArr; __hardfp_atan2f &rArr; __set_errno
+</UL>
+<BR>[Calls]<UL><LI><a href="#[1e4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_sinf
+<LI><a href="#[1da]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_cosf
+<LI><a href="#[17a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_atan2f
+</UL>
+<BR>[Called By]<UL><LI><a href="#[205]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::drawReady(float) const
+<LI><a href="#[21e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::swingReady(float) const
+<LI><a href="#[206]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::standReady(const ControlFrame&) const
+<LI><a href="#[1f9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::calcRecoveryAngle(float, float, float)
+<LI><a href="#[1ea]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::turnOver(const ControlFrame&, float)
+</UL>
+
+<P><STRONG><a name="[1e5]"></a>LegControl::runBalance(const ControlFrame&, float)</STRONG> (Thumb, 96 bytes, Stack size 24 bytes, leg_tasks.o(i._ZN10LegControl10runBalanceERK12ControlFramef))
+<BR><BR>[Stack]<UL><LI>Max Depth = 272<LI>Call Chain = LegControl::runBalance(const ControlFrame&, float) &rArr; LegControl::calcBalanceOutputs(const ControlFrame&) &rArr; Leg::calcHip(float, float, float, const MotionTarget&, float) &rArr; VMC_ForceCalc &rArr; fivebar_jacobian &rArr; wrap &rArr; __hardfp_fmodf &rArr; _frem &rArr; __fpl_fnaninf
+</UL>
+<BR>[Calls]<UL><LI><a href="#[1e7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::calcBalanceOutputs(const ControlFrame&)
+<LI><a href="#[1e6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::updateMotion(const ControlFrame&, float)
+</UL>
+<BR>[Called By]<UL><LI><a href="#[19d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::step(const RC_ctrl_t&, const RobotState_t&, float)
+</UL>
+
+<P><STRONG><a name="[202]"></a>LegControl::initBalance(const ControlFrame&)</STRONG> (Thumb, 42 bytes, Stack size 0 bytes, leg_tasks.o(i._ZN10LegControl11initBalanceERK12ControlFrame))
+<BR><BR>[Called By]<UL><LI><a href="#[19d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::step(const RC_ctrl_t&, const RobotState_t&, float)
+</UL>
+
+<P><STRONG><a name="[1e8]"></a>LegControl::runRecovery(Tipping_e, const ControlFrame&, float)</STRONG> (Thumb, 272 bytes, Stack size 24 bytes, leg_tasks.o(i._ZN10LegControl11runRecoveryE9Tipping_eRK12ControlFramef))
+<BR><BR>[Stack]<UL><LI>Max Depth = 232<LI>Call Chain = LegControl::runRecovery(Tipping_e, const ControlFrame&, float) &rArr; LegControl::drawBack(const ControlFrame&, float) &rArr; LegControl::holdRecoveryPose(const ControlFrame&) &rArr; Leg::calcRecoveryAngle(float, float, float) &rArr; Leg::calcRecovery(float, float, float) &rArr; VMC_force_polar_to_cart &rArr; __hardfp_sqrtf &rArr; __set_errno
+</UL>
+<BR>[Calls]<UL><LI><a href="#[1ed]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::swingReady(const ControlFrame&) const
+<LI><a href="#[1ec]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::initSwing(bool)
+<LI><a href="#[1eb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::yawFront()
+<LI><a href="#[1ea]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::turnOver(const ControlFrame&, float)
+<LI><a href="#[1ef]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::drawBack(const ControlFrame&, float)
+<LI><a href="#[1ee]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::swing(const ControlFrame&)
+<LI><a href="#[1f0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::holdRecoveryPose(const ControlFrame&)
+<LI><a href="#[1e9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::initRecovery(Tipping_e)
+<LI><a href="#[1c5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;SlipDetect_ResetOrigin
+</UL>
+<BR>[Called By]<UL><LI><a href="#[19d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::step(const RC_ctrl_t&, const RobotState_t&, float)
+</UL>
+
+<P><STRONG><a name="[1f1]"></a>LegControl::sendOutputs(bool)</STRONG> (Thumb, 110 bytes, Stack size 24 bytes, leg_tasks.o(i._ZN10LegControl11sendOutputsEb))
+<BR><BR>[Stack]<UL><LI>Max Depth = 176<LI>Call Chain = LegControl::sendOutputs(bool) &rArr; Leg::sendIdle() &rArr; DM8009::retryEnable(FDCAN_HandleTypeDef*) &rArr; DM8009::enable(FDCAN_HandleTypeDef*) &rArr; DM8009::sendFrame(FDCAN_HandleTypeDef*, const unsigned char*) &rArr; HAL_FDCAN_AddMessageToTxFifoQ &rArr; FDCAN_CopyMessageToRAM
+</UL>
+<BR>[Calls]<UL><LI><a href="#[1f4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;clampSymmetric(float, float)
+<LI><a href="#[1e1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;WheelCurrent_Send
+<LI><a href="#[1f3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::sendIdle()
+<LI><a href="#[1f2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::sendTorque()
+</UL>
+<BR>[Called By]<UL><LI><a href="#[19d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::step(const RC_ctrl_t&, const RobotState_t&, float)
+</UL>
+
+<P><STRONG><a name="[1e9]"></a>LegControl::initRecovery(Tipping_e)</STRONG> (Thumb, 142 bytes, Stack size 16 bytes, recovery.o(i._ZN10LegControl12initRecoveryE9Tipping_e))
+<BR><BR>[Stack]<UL><LI>Max Depth = 32<LI>Call Chain = LegControl::initRecovery(Tipping_e) &rArr; Leg::initSwing(bool)
+</UL>
+<BR>[Calls]<UL><LI><a href="#[1ec]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::initSwing(bool)
+</UL>
+<BR>[Called By]<UL><LI><a href="#[1e8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::runRecovery(Tipping_e, const ControlFrame&, float)
+</UL>
+
+<P><STRONG><a name="[1f5]"></a>LegControl::resetControl(float)</STRONG> (Thumb, 88 bytes, Stack size 16 bytes, leg_tasks.o(i._ZN10LegControl12resetControlEf))
+<BR><BR>[Stack]<UL><LI>Max Depth = 80<LI>Call Chain = LegControl::resetControl(float) &rArr; Leg::clearOutput() &rArr; DM8009::stop() &rArr; DM8009::setTorque(float) &rArr; DM8009::setMIT(float, float, float, float, float)
+</UL>
+<BR>[Calls]<UL><LI><a href="#[1f6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::clearOutput()
+<LI><a href="#[1c5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;SlipDetect_ResetOrigin
+</UL>
+<BR>[Called By]<UL><LI><a href="#[19d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::step(const RC_ctrl_t&, const RobotState_t&, float)
+</UL>
+
+<P><STRONG><a name="[1e6]"></a>LegControl::updateMotion(const ControlFrame&, float)</STRONG> (Thumb, 294 bytes, Stack size 40 bytes, leg_tasks.o(i._ZN10LegControl12updateMotionERK12ControlFramef))
+<BR><BR>[Stack]<UL><LI>Max Depth = 112<LI>Call Chain = LegControl::updateMotion(const ControlFrame&, float) &rArr; LegControl::updateLegLength(float, float) &rArr; __hardfp_sqrtf &rArr; __set_errno
+</UL>
+<BR>[Calls]<UL><LI><a href="#[1f4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;clampSymmetric(float, float)
+<LI><a href="#[1f7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::updateLegLength(float, float)
+</UL>
+<BR>[Called By]<UL><LI><a href="#[1e5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::runBalance(const ControlFrame&, float)
+</UL>
+
+<P><STRONG><a name="[1f7]"></a>LegControl::updateLegLength(float, float)</STRONG> (Thumb, 326 bytes, Stack size 48 bytes, leg_tasks.o(i._ZN10LegControl15updateLegLengthEff))
+<BR><BR>[Stack]<UL><LI>Max Depth = 72<LI>Call Chain = LegControl::updateLegLength(float, float) &rArr; __hardfp_sqrtf &rArr; __set_errno
+</UL>
+<BR>[Calls]<UL><LI><a href="#[f5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_sqrtf
+<LI><a href="#[1f4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;clampSymmetric(float, float)
+</UL>
+<BR>[Called By]<UL><LI><a href="#[1e6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::updateMotion(const ControlFrame&, float)
+</UL>
+
+<P><STRONG><a name="[1f0]"></a>LegControl::holdRecoveryPose(const ControlFrame&)</STRONG> (Thumb, 140 bytes, Stack size 32 bytes, recovery.o(i._ZN10LegControl16holdRecoveryPoseERK12ControlFrame))
+<BR><BR>[Stack]<UL><LI>Max Depth = 168<LI>Call Chain = LegControl::holdRecoveryPose(const ControlFrame&) &rArr; Leg::calcRecoveryAngle(float, float, float) &rArr; Leg::calcRecovery(float, float, float) &rArr; VMC_force_polar_to_cart &rArr; __hardfp_sqrtf &rArr; __set_errno
+</UL>
+<BR>[Calls]<UL><LI><a href="#[1d6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;VMC_Gravity
+<LI><a href="#[f0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Balance_ThetaE
+<LI><a href="#[1f8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::alpha() const
+<LI><a href="#[1f9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::calcRecoveryAngle(float, float, float)
+</UL>
+<BR>[Called By]<UL><LI><a href="#[1ef]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::drawBack(const ControlFrame&, float)
+<LI><a href="#[1e8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::runRecovery(Tipping_e, const ControlFrame&, float)
+</UL>
+
+<P><STRONG><a name="[1e7]"></a>LegControl::calcBalanceOutputs(const ControlFrame&)</STRONG> (Thumb, 404 bytes, Stack size 48 bytes, leg_tasks.o(i._ZN10LegControl18calcBalanceOutputsERK12ControlFrame))
+<BR><BR>[Stack]<UL><LI>Max Depth = 248<LI>Call Chain = LegControl::calcBalanceOutputs(const ControlFrame&) &rArr; Leg::calcHip(float, float, float, const MotionTarget&, float) &rArr; VMC_ForceCalc &rArr; fivebar_jacobian &rArr; wrap &rArr; __hardfp_fmodf &rArr; _frem &rArr; __fpl_fnaninf
+</UL>
+<BR>[Calls]<UL><LI><a href="#[1f4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;clampSymmetric(float, float)
+<LI><a href="#[1fb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::calcHip(float, float, float, const MotionTarget&, float)
+<LI><a href="#[1fa]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::calcBalance(const ControlFrame&, const MotionTarget&)
+</UL>
+<BR>[Called By]<UL><LI><a href="#[1e5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::runBalance(const ControlFrame&, float)
+</UL>
+
+<P><STRONG><a name="[19a]"></a>LegControl::init()</STRONG> (Thumb, 64 bytes, Stack size 8 bytes, leg_tasks.o(i._ZN10LegControl4initEv))
+<BR><BR>[Stack]<UL><LI>Max Depth = 144<LI>Call Chain = LegControl::init() &rArr; Leg::enable() &rArr; DM8009::enable(FDCAN_HandleTypeDef*) &rArr; DM8009::sendFrame(FDCAN_HandleTypeDef*, const unsigned char*) &rArr; HAL_FDCAN_AddMessageToTxFifoQ &rArr; FDCAN_CopyMessageToRAM
+</UL>
+<BR>[Calls]<UL><LI><a href="#[1fd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::enable()
+<LI><a href="#[1fc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::init(unsigned char, unsigned char)
+</UL>
+<BR>[Called By]<UL><LI><a href="#[a8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg_task
+</UL>
+
+<P><STRONG><a name="[19d]"></a>LegControl::step(const RC_ctrl_t&, const RobotState_t&, float)</STRONG> (Thumb, 390 bytes, Stack size 80 bytes, leg_tasks.o(i._ZN10LegControl4stepERK9RC_ctrl_tRK12RobotState_tf))
+<BR><BR>[Stack]<UL><LI>Max Depth = 384<LI>Call Chain = LegControl::step(const RC_ctrl_t&, const RobotState_t&, float) &rArr; Leg::updateGeometry(float) &rArr; VMC_StateUpdateWithVelocity &rArr; VMC_StateUpdate &rArr; fivebar_fk &rArr; wrap &rArr; __hardfp_fmodf &rArr; _frem &rArr; __fpl_fnaninf
+</UL>
+<BR>[Calls]<UL><LI><a href="#[c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memcpy4
+<LI><a href="#[201]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::sendTelemetry(const ControlFrame&, unsigned char, unsigned char) const
+<LI><a href="#[200]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::updateBalanceState(const ControlFrame&)
+<LI><a href="#[1ff]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::updateGeometry(float)
+<LI><a href="#[1fe]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::readFrame(const RC_ctrl_t&, ControlFrame&)
+<LI><a href="#[1f5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::resetControl(float)
+<LI><a href="#[1f1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::sendOutputs(bool)
+<LI><a href="#[1e8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::runRecovery(Tipping_e, const ControlFrame&, float)
+<LI><a href="#[202]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::initBalance(const ControlFrame&)
+<LI><a href="#[1e5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::runBalance(const ControlFrame&, float)
+</UL>
+<BR>[Called By]<UL><LI><a href="#[a8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg_task
+</UL>
+
+<P><STRONG><a name="[1ee]"></a>LegControl::swing(const ControlFrame&)</STRONG> (Thumb, 46 bytes, Stack size 16 bytes, recovery.o(i._ZN10LegControl5swingERK12ControlFrame))
+<BR><BR>[Stack]<UL><LI>Max Depth = 168<LI>Call Chain = LegControl::swing(const ControlFrame&) &rArr; Leg::calcSwing(float) &rArr; Leg::calcRecoveryAngle(float, float, float) &rArr; Leg::calcRecovery(float, float, float) &rArr; VMC_force_polar_to_cart &rArr; __hardfp_sqrtf &rArr; __set_errno
+</UL>
+<BR>[Calls]<UL><LI><a href="#[1ed]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::swingReady(const ControlFrame&) const
+<LI><a href="#[203]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::calcSwing(float)
+</UL>
+<BR>[Called By]<UL><LI><a href="#[1e8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::runRecovery(Tipping_e, const ControlFrame&, float)
+</UL>
+
+<P><STRONG><a name="[1ef]"></a>LegControl::drawBack(const ControlFrame&, float)</STRONG> (Thumb, 376 bytes, Stack size 40 bytes, recovery.o(i._ZN10LegControl8drawBackERK12ControlFramef))
+<BR><BR>[Stack]<UL><LI>Max Depth = 208<LI>Call Chain = LegControl::drawBack(const ControlFrame&, float) &rArr; LegControl::holdRecoveryPose(const ControlFrame&) &rArr; Leg::calcRecoveryAngle(float, float, float) &rArr; Leg::calcRecovery(float, float, float) &rArr; VMC_force_polar_to_cart &rArr; __hardfp_sqrtf &rArr; __set_errno
+</UL>
+<BR>[Calls]<UL><LI><a href="#[f0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Balance_ThetaE
+<LI><a href="#[205]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::drawReady(float) const
+<LI><a href="#[206]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::standReady(const ControlFrame&) const
+<LI><a href="#[204]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::calcDrawBack(float, float, float)
+<LI><a href="#[207]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::wheelLoaded(float)
+<LI><a href="#[1f0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::holdRecoveryPose(const ControlFrame&)
+</UL>
+<BR>[Called By]<UL><LI><a href="#[1e8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::runRecovery(Tipping_e, const ControlFrame&, float)
+</UL>
+
+<P><STRONG><a name="[1ea]"></a>LegControl::turnOver(const ControlFrame&, float)</STRONG> (Thumb, 292 bytes, Stack size 40 bytes, recovery.o(i._ZN10LegControl8turnOverERK12ControlFramef))
+<BR><BR>[Stack]<UL><LI>Max Depth = 144<LI>Call Chain = LegControl::turnOver(const ControlFrame&, float) &rArr; Leg::calcRecovery(float, float, float) &rArr; VMC_force_polar_to_cart &rArr; __hardfp_sqrtf &rArr; __set_errno
+</UL>
+<BR>[Calls]<UL><LI><a href="#[1f8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::alpha() const
+<LI><a href="#[208]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::calcRecovery(float, float, float)
+<LI><a href="#[1e3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;wrapAngle(float)
+<LI><a href="#[1f4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;clampSymmetric(float, float)
+</UL>
+<BR>[Called By]<UL><LI><a href="#[1e8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::runRecovery(Tipping_e, const ControlFrame&, float)
+</UL>
+
+<P><STRONG><a name="[1eb]"></a>LegControl::yawFront()</STRONG> (Thumb, 68 bytes, Stack size 16 bytes, recovery.o(i._ZN10LegControl8yawFrontEv))
+<BR><BR>[Stack]<UL><LI>Max Depth = 120<LI>Call Chain = LegControl::yawFront() &rArr; Leg::calcRecovery(float, float, float) &rArr; VMC_force_polar_to_cart &rArr; __hardfp_sqrtf &rArr; __set_errno
+</UL>
+<BR>[Calls]<UL><LI><a href="#[209]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::length() const
+<LI><a href="#[208]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::calcRecovery(float, float, float)
+</UL>
+<BR>[Called By]<UL><LI><a href="#[1e8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::runRecovery(Tipping_e, const ControlFrame&, float)
+</UL>
+
+<P><STRONG><a name="[1fe]"></a>LegControl::readFrame(const RC_ctrl_t&, ControlFrame&)</STRONG> (Thumb, 184 bytes, Stack size 16 bytes, leg_tasks.o(i._ZN10LegControl9readFrameERK9RC_ctrl_tR12ControlFrame))
+<BR><BR>[Stack]<UL><LI>Max Depth = 16<LI>Call Chain = LegControl::readFrame(const RC_ctrl_t&, ControlFrame&)
+</UL>
+<BR>[Calls]<UL><LI><a href="#[1c7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPortExitCritical
+<LI><a href="#[1c6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPortEnterCritical
+<LI><a href="#[20a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::readFeedback()
+</UL>
+<BR>[Called By]<UL><LI><a href="#[19d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::step(const RC_ctrl_t&, const RobotState_t&, float)
+</UL>
+
+<P><STRONG><a name="[20b]"></a>LegControl::LegControl()</STRONG> (Thumb, 80 bytes, Stack size 8 bytes, leg_tasks.o(i._ZN10LegControlC1Ev))
+<BR><BR>[Stack]<UL><LI>Max Depth = 40<LI>Call Chain = LegControl::LegControl() &rArr; Leg::Leg(vmc_t&, balance_t&, unsigned, float)
+</UL>
+<BR>[Calls]<UL><LI><a href="#[de]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memclr4
+<LI><a href="#[20c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::Leg(vmc_t&, balance_t&, unsigned, float)
+</UL>
+<BR>[Called By]<UL><LI><a href="#[ae]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__sti___13_Leg_Tasks_cpp_7f931710
+</UL>
+
+<P><STRONG><a name="[2b4]"></a>LegControl::LegControl__sub_object()</STRONG> (Thumb, 0 bytes, Stack size 8 bytes, leg_tasks.o(i._ZN10LegControlC1Ev), UNUSED)
+
+<P><STRONG><a name="[1f2]"></a>Leg::sendTorque()</STRONG> (Thumb, 26 bytes, Stack size 8 bytes, leg_tasks.o(i._ZN3Leg10sendTorqueEv))
+<BR><BR>[Stack]<UL><LI>Max Depth = 136<LI>Call Chain = Leg::sendTorque() &rArr; DM8009::send(FDCAN_HandleTypeDef*) &rArr; DM8009::sendFrame(FDCAN_HandleTypeDef*, const unsigned char*) &rArr; HAL_FDCAN_AddMessageToTxFifoQ &rArr; FDCAN_CopyMessageToRAM
+</UL>
+<BR>[Calls]<UL><LI><a href="#[20d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::send(FDCAN_HandleTypeDef*)
+</UL>
+<BR>[Called By]<UL><LI><a href="#[1f1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::sendOutputs(bool)
+</UL>
+
+<P><STRONG><a name="[1fa]"></a>Leg::calcBalance(const ControlFrame&, const MotionTarget&)</STRONG> (Thumb, 74 bytes, Stack size 16 bytes, leg_tasks.o(i._ZN3Leg11calcBalanceERK12ControlFrameRK12MotionTarget))
+<BR><BR>[Stack]<UL><LI>Max Depth = 152<LI>Call Chain = Leg::calcBalance(const ControlFrame&, const MotionTarget&) &rArr; Balance_LQRCalc &rArr; gainAtLength
+</UL>
+<BR>[Calls]<UL><LI><a href="#[ee]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Balance_LQRCalc
+</UL>
+<BR>[Called By]<UL><LI><a href="#[1e7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::calcBalanceOutputs(const ControlFrame&)
+</UL>
+
+<P><STRONG><a name="[1f6]"></a>Leg::clearOutput()</STRONG> (Thumb, 44 bytes, Stack size 8 bytes, leg_tasks.o(i._ZN3Leg11clearOutputEv))
+<BR><BR>[Stack]<UL><LI>Max Depth = 64<LI>Call Chain = Leg::clearOutput() &rArr; DM8009::stop() &rArr; DM8009::setTorque(float) &rArr; DM8009::setMIT(float, float, float, float, float)
+</UL>
+<BR>[Calls]<UL><LI><a href="#[20f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::stop()
+<LI><a href="#[20e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;VMC_Reset
+</UL>
+<BR>[Called By]<UL><LI><a href="#[208]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::calcRecovery(float, float, float)
+<LI><a href="#[1f5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::resetControl(float)
+</UL>
+
+<P><STRONG><a name="[210]"></a>Leg::lengthForce(float)</STRONG> (Thumb, 136 bytes, Stack size 24 bytes, recovery.o(i._ZN3Leg11lengthForceEf))
+<BR><BR>[Stack]<UL><LI>Max Depth = 24<LI>Call Chain = Leg::lengthForce(float)
+</UL>
+<BR>[Calls]<UL><LI><a href="#[1f4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;clampSymmetric(float, float)
+</UL>
+<BR>[Called By]<UL><LI><a href="#[208]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::calcRecovery(float, float, float)
+</UL>
+
+<P><STRONG><a name="[207]"></a>Leg::wheelLoaded(float)</STRONG> (Thumb, 286 bytes, Stack size 40 bytes, recovery.o(i._ZN3Leg11wheelLoadedEf))
+<BR><BR>[Stack]<UL><LI>Max Depth = 76<LI>Call Chain = Leg::wheelLoaded(float) &rArr; __hardfp_sinf &rArr; __mathlib_rredf2
+</UL>
+<BR>[Calls]<UL><LI><a href="#[1e4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_sinf
+<LI><a href="#[1da]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_cosf
+<LI><a href="#[211]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::geometryReady() const
+</UL>
+<BR>[Called By]<UL><LI><a href="#[1ef]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::drawBack(const ControlFrame&, float)
+</UL>
+
+<P><STRONG><a name="[204]"></a>Leg::calcDrawBack(float, float, float)</STRONG> (Thumb, 72 bytes, Stack size 24 bytes, recovery.o(i._ZN3Leg12calcDrawBackEfff))
+<BR><BR>[Stack]<UL><LI>Max Depth = 160<LI>Call Chain = Leg::calcDrawBack(float, float, float) &rArr; Leg::calcRecoveryAngle(float, float, float) &rArr; Leg::calcRecovery(float, float, float) &rArr; VMC_force_polar_to_cart &rArr; __hardfp_sqrtf &rArr; __set_errno
+</UL>
+<BR>[Calls]<UL><LI><a href="#[1f9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::calcRecoveryAngle(float, float, float)
+</UL>
+<BR>[Called By]<UL><LI><a href="#[1ef]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::drawBack(const ControlFrame&, float)
+</UL>
+
+<P><STRONG><a name="[208]"></a>Leg::calcRecovery(float, float, float)</STRONG> (Thumb, 290 bytes, Stack size 32 bytes, recovery.o(i._ZN3Leg12calcRecoveryEfff))
+<BR><BR>[Stack]<UL><LI>Max Depth = 104<LI>Call Chain = Leg::calcRecovery(float, float, float) &rArr; VMC_force_polar_to_cart &rArr; __hardfp_sqrtf &rArr; __set_errno
+</UL>
+<BR>[Calls]<UL><LI><a href="#[212]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::setTorque(float)
+<LI><a href="#[1d9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fivebar_force
+<LI><a href="#[1f6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::clearOutput()
+<LI><a href="#[1d7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;VMC_force_polar_to_cart
+<LI><a href="#[211]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::geometryReady() const
+<LI><a href="#[210]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::lengthForce(float)
+<LI><a href="#[1f4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;clampSymmetric(float, float)
+</UL>
+<BR>[Called By]<UL><LI><a href="#[203]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::calcSwing(float)
+<LI><a href="#[1f9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::calcRecoveryAngle(float, float, float)
+<LI><a href="#[1eb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::yawFront()
+<LI><a href="#[1ea]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::turnOver(const ControlFrame&, float)
+</UL>
+
+<P><STRONG><a name="[20a]"></a>Leg::readFeedback()</STRONG> (Thumb, 114 bytes, Stack size 0 bytes, leg_tasks.o(i._ZN3Leg12readFeedbackEv))
+<BR><BR>[Called By]<UL><LI><a href="#[1fe]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::readFrame(const RC_ctrl_t&, ControlFrame&)
+</UL>
+
+<P><STRONG><a name="[1ff]"></a>Leg::updateGeometry(float)</STRONG> (Thumb, 60 bytes, Stack size 16 bytes, leg_tasks.o(i._ZN3Leg14updateGeometryEf))
+<BR><BR>[Stack]<UL><LI>Max Depth = 304<LI>Call Chain = Leg::updateGeometry(float) &rArr; VMC_StateUpdateWithVelocity &rArr; VMC_StateUpdate &rArr; fivebar_fk &rArr; wrap &rArr; __hardfp_fmodf &rArr; _frem &rArr; __fpl_fnaninf
+</UL>
+<BR>[Calls]<UL><LI><a href="#[1de]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;VMC_StateUpdateWithVelocity
+</UL>
+<BR>[Called By]<UL><LI><a href="#[19d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::step(const RC_ctrl_t&, const RobotState_t&, float)
+</UL>
+
+<P><STRONG><a name="[1f9]"></a>Leg::calcRecoveryAngle(float, float, float)</STRONG> (Thumb, 78 bytes, Stack size 32 bytes, recovery.o(i._ZN3Leg17calcRecoveryAngleEfff))
+<BR><BR>[Stack]<UL><LI>Max Depth = 136<LI>Call Chain = Leg::calcRecoveryAngle(float, float, float) &rArr; Leg::calcRecovery(float, float, float) &rArr; VMC_force_polar_to_cart &rArr; __hardfp_sqrtf &rArr; __set_errno
+</UL>
+<BR>[Calls]<UL><LI><a href="#[208]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::calcRecovery(float, float, float)
+<LI><a href="#[1e3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;wrapAngle(float)
+</UL>
+<BR>[Called By]<UL><LI><a href="#[203]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::calcSwing(float)
+<LI><a href="#[204]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::calcDrawBack(float, float, float)
+<LI><a href="#[1f0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::holdRecoveryPose(const ControlFrame&)
+</UL>
+
+<P><STRONG><a name="[200]"></a>Leg::updateBalanceState(const ControlFrame&)</STRONG> (Thumb, 48 bytes, Stack size 16 bytes, leg_tasks.o(i._ZN3Leg18updateBalanceStateERK12ControlFrame))
+<BR><BR>[Stack]<UL><LI>Max Depth = 16<LI>Call Chain = Leg::updateBalanceState(const ControlFrame&)
+</UL>
+<BR>[Calls]<UL><LI><a href="#[213]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Balance_StateUpdate
+</UL>
+<BR>[Called By]<UL><LI><a href="#[19d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::step(const RC_ctrl_t&, const RobotState_t&, float)
+</UL>
+
+<P><STRONG><a name="[1fc]"></a>Leg::init(unsigned char, unsigned char)</STRONG> (Thumb, 52 bytes, Stack size 16 bytes, leg_tasks.o(i._ZN3Leg4initEhh))
+<BR><BR>[Stack]<UL><LI>Max Depth = 112<LI>Call Chain = Leg::init(unsigned char, unsigned char) &rArr; DM8009::init(unsigned char) &rArr; __aeabi_memcpy4
+</UL>
+<BR>[Calls]<UL><LI><a href="#[20f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::stop()
+<LI><a href="#[214]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::init(unsigned char)
+<LI><a href="#[215]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;VMC_init
+</UL>
+<BR>[Called By]<UL><LI><a href="#[19a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::init()
+</UL>
+
+<P><STRONG><a name="[1fd]"></a>Leg::enable()</STRONG> (Thumb, 26 bytes, Stack size 8 bytes, leg_tasks.o(i._ZN3Leg6enableEv))
+<BR><BR>[Stack]<UL><LI>Max Depth = 136<LI>Call Chain = Leg::enable() &rArr; DM8009::enable(FDCAN_HandleTypeDef*) &rArr; DM8009::sendFrame(FDCAN_HandleTypeDef*, const unsigned char*) &rArr; HAL_FDCAN_AddMessageToTxFifoQ &rArr; FDCAN_CopyMessageToRAM
+</UL>
+<BR>[Calls]<UL><LI><a href="#[216]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::enable(FDCAN_HandleTypeDef*)
+</UL>
+<BR>[Called By]<UL><LI><a href="#[19a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::init()
+</UL>
+
+<P><STRONG><a name="[1fb]"></a>Leg::calcHip(float, float, float, const MotionTarget&, float)</STRONG> (Thumb, 154 bytes, Stack size 32 bytes, leg_tasks.o(i._ZN3Leg7calcHipEfffRK12MotionTargetf))
+<BR><BR>[Stack]<UL><LI>Max Depth = 200<LI>Call Chain = Leg::calcHip(float, float, float, const MotionTarget&, float) &rArr; VMC_ForceCalc &rArr; fivebar_jacobian &rArr; wrap &rArr; __hardfp_fmodf &rArr; _frem &rArr; __fpl_fnaninf
+</UL>
+<BR>[Calls]<UL><LI><a href="#[212]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::setTorque(float)
+<LI><a href="#[1d5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;VMC_ForceCalc
+</UL>
+<BR>[Called By]<UL><LI><a href="#[1e7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::calcBalanceOutputs(const ControlFrame&)
+</UL>
+
+<P><STRONG><a name="[1f3]"></a>Leg::sendIdle()</STRONG> (Thumb, 50 bytes, Stack size 8 bytes, leg_tasks.o(i._ZN3Leg8sendIdleEv))
+<BR><BR>[Stack]<UL><LI>Max Depth = 152<LI>Call Chain = Leg::sendIdle() &rArr; DM8009::retryEnable(FDCAN_HandleTypeDef*) &rArr; DM8009::enable(FDCAN_HandleTypeDef*) &rArr; DM8009::sendFrame(FDCAN_HandleTypeDef*, const unsigned char*) &rArr; HAL_FDCAN_AddMessageToTxFifoQ &rArr; FDCAN_CopyMessageToRAM
+</UL>
+<BR>[Calls]<UL><LI><a href="#[20d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::send(FDCAN_HandleTypeDef*)
+<LI><a href="#[217]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::retryEnable(FDCAN_HandleTypeDef*)
+</UL>
+<BR>[Called By]<UL><LI><a href="#[1f1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::sendOutputs(bool)
+</UL>
+
+<P><STRONG><a name="[203]"></a>Leg::calcSwing(float)</STRONG> (Thumb, 118 bytes, Stack size 16 bytes, recovery.o(i._ZN3Leg9calcSwingEf))
+<BR><BR>[Stack]<UL><LI>Max Depth = 152<LI>Call Chain = Leg::calcSwing(float) &rArr; Leg::calcRecoveryAngle(float, float, float) &rArr; Leg::calcRecovery(float, float, float) &rArr; VMC_force_polar_to_cart &rArr; __hardfp_sqrtf &rArr; __set_errno
+</UL>
+<BR>[Calls]<UL><LI><a href="#[f0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Balance_ThetaE
+<LI><a href="#[1f9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::calcRecoveryAngle(float, float, float)
+<LI><a href="#[208]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::calcRecovery(float, float, float)
+</UL>
+<BR>[Called By]<UL><LI><a href="#[1ee]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::swing(const ControlFrame&)
+</UL>
+
+<P><STRONG><a name="[1ec]"></a>Leg::initSwing(bool)</STRONG> (Thumb, 146 bytes, Stack size 16 bytes, recovery.o(i._ZN3Leg9initSwingEb))
+<BR><BR>[Stack]<UL><LI>Max Depth = 16<LI>Call Chain = Leg::initSwing(bool)
+</UL>
+<BR>[Calls]<UL><LI><a href="#[209]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::length() const
+</UL>
+<BR>[Called By]<UL><LI><a href="#[1e9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::initRecovery(Tipping_e)
+<LI><a href="#[1e8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::runRecovery(Tipping_e, const ControlFrame&, float)
+</UL>
+
+<P><STRONG><a name="[20c]"></a>Leg::Leg(vmc_t&, balance_t&, unsigned, float)</STRONG> (Thumb, 130 bytes, Stack size 32 bytes, leg_tasks.o(i._ZN3LegC1ER5vmc_tR9balance_tjf))
+<BR><BR>[Stack]<UL><LI>Max Depth = 32<LI>Call Chain = Leg::Leg(vmc_t&, balance_t&, unsigned, float)
+</UL>
+<BR>[Calls]<UL><LI><a href="#[f9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::DM8009(DM_Motor&)
+</UL>
+<BR>[Called By]<UL><LI><a href="#[20b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::LegControl()
+</UL>
+
+<P><STRONG><a name="[2b5]"></a>Leg::Leg__sub_object(vmc_t&, balance_t&, unsigned, float)</STRONG> (Thumb, 0 bytes, Stack size 32 bytes, leg_tasks.o(i._ZN3LegC1ER5vmc_tR9balance_tjf), UNUSED)
+
+<P><STRONG><a name="[217]"></a>DM8009::retryEnable(FDCAN_HandleTypeDef*)</STRONG> (Thumb, 58 bytes, Stack size 16 bytes, dm8009.o(i._ZN6DM800911retryEnableEP19FDCAN_HandleTypeDef))
 <BR><BR>[Stack]<UL><LI>Max Depth = 144<LI>Call Chain = DM8009::retryEnable(FDCAN_HandleTypeDef*) &rArr; DM8009::enable(FDCAN_HandleTypeDef*) &rArr; DM8009::sendFrame(FDCAN_HandleTypeDef*, const unsigned char*) &rArr; HAL_FDCAN_AddMessageToTxFifoQ &rArr; FDCAN_CopyMessageToRAM
 </UL>
 <BR>[Calls]<UL><LI><a href="#[107]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_GetTick
-<LI><a href="#[215]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::enable(FDCAN_HandleTypeDef*)
+<LI><a href="#[216]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::enable(FDCAN_HandleTypeDef*)
 </UL>
-<BR>[Called By]<UL><LI><a href="#[1f1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::sendIdle()
+<BR>[Called By]<UL><LI><a href="#[1f3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::sendIdle()
 </UL>
 
 <P><STRONG><a name="[fa]"></a>DM8009::updateFeedback(const unsigned char*)</STRONG> (Thumb, 42 bytes, Stack size 16 bytes, dm8009.o(i._ZN6DM800914updateFeedbackEPKh))
@@ -2675,46 +3050,46 @@ Global Symbols
 <BR>[Called By]<UL><LI><a href="#[f8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM_UpdateFeedback
 </UL>
 
-<P><STRONG><a name="[213]"></a>DM8009::init(unsigned char)</STRONG> (Thumb, 54 bytes, Stack size 88 bytes, dm8009.o(i._ZN6DM80094initEh))
+<P><STRONG><a name="[214]"></a>DM8009::init(unsigned char)</STRONG> (Thumb, 54 bytes, Stack size 88 bytes, dm8009.o(i._ZN6DM80094initEh))
 <BR><BR>[Stack]<UL><LI>Max Depth = 96<LI>Call Chain = DM8009::init(unsigned char) &rArr; __aeabi_memcpy4
 </UL>
-<BR>[Calls]<UL><LI><a href="#[107]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_GetTick
+<BR>[Calls]<UL><LI><a href="#[de]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memclr4
+<LI><a href="#[c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memcpy4
+<LI><a href="#[107]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_GetTick
 <LI><a href="#[1c7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPortExitCritical
 <LI><a href="#[1c6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPortEnterCritical
-<LI><a href="#[de]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memclr4
-<LI><a href="#[c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memcpy4
 </UL>
-<BR>[Called By]<UL><LI><a href="#[1fa]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::init(unsigned char, unsigned char)
+<BR>[Called By]<UL><LI><a href="#[1fc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::init(unsigned char, unsigned char)
 </UL>
 
-<P><STRONG><a name="[20b]"></a>DM8009::send(FDCAN_HandleTypeDef*)</STRONG> (Thumb, 68 bytes, Stack size 24 bytes, dm8009.o(i._ZN6DM80094sendEP19FDCAN_HandleTypeDef))
+<P><STRONG><a name="[20d]"></a>DM8009::send(FDCAN_HandleTypeDef*)</STRONG> (Thumb, 68 bytes, Stack size 24 bytes, dm8009.o(i._ZN6DM80094sendEP19FDCAN_HandleTypeDef))
 <BR><BR>[Stack]<UL><LI>Max Depth = 128<LI>Call Chain = DM8009::send(FDCAN_HandleTypeDef*) &rArr; DM8009::sendFrame(FDCAN_HandleTypeDef*, const unsigned char*) &rArr; HAL_FDCAN_AddMessageToTxFifoQ &rArr; FDCAN_CopyMessageToRAM
 </UL>
 <BR>[Calls]<UL><LI><a href="#[107]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_GetTick
 <LI><a href="#[219]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::pack(unsigned char*) const
 <LI><a href="#[21a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::sendFrame(FDCAN_HandleTypeDef*, const unsigned char*)
 </UL>
-<BR>[Called By]<UL><LI><a href="#[1f1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::sendIdle()
-<LI><a href="#[1f0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::sendTorque()
+<BR>[Called By]<UL><LI><a href="#[1f3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::sendIdle()
+<LI><a href="#[1f2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::sendTorque()
 </UL>
 
-<P><STRONG><a name="[20d]"></a>DM8009::stop()</STRONG> (Thumb, 16 bytes, Stack size 8 bytes, dm8009.o(i._ZN6DM80094stopEv))
+<P><STRONG><a name="[20f]"></a>DM8009::stop()</STRONG> (Thumb, 16 bytes, Stack size 8 bytes, dm8009.o(i._ZN6DM80094stopEv))
 <BR><BR>[Stack]<UL><LI>Max Depth = 56<LI>Call Chain = DM8009::stop() &rArr; DM8009::setTorque(float) &rArr; DM8009::setMIT(float, float, float, float, float)
 </UL>
-<BR>[Calls]<UL><LI><a href="#[211]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::setTorque(float)
+<BR>[Calls]<UL><LI><a href="#[212]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::setTorque(float)
 </UL>
-<BR>[Called By]<UL><LI><a href="#[1fa]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::init(unsigned char, unsigned char)
-<LI><a href="#[1f4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::clearOutput()
+<BR>[Called By]<UL><LI><a href="#[1f6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::clearOutput()
+<LI><a href="#[1fc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::init(unsigned char, unsigned char)
 </UL>
 
-<P><STRONG><a name="[215]"></a>DM8009::enable(FDCAN_HandleTypeDef*)</STRONG> (Thumb, 56 bytes, Stack size 24 bytes, dm8009.o(i._ZN6DM80096enableEP19FDCAN_HandleTypeDef))
+<P><STRONG><a name="[216]"></a>DM8009::enable(FDCAN_HandleTypeDef*)</STRONG> (Thumb, 56 bytes, Stack size 24 bytes, dm8009.o(i._ZN6DM80096enableEP19FDCAN_HandleTypeDef))
 <BR><BR>[Stack]<UL><LI>Max Depth = 128<LI>Call Chain = DM8009::enable(FDCAN_HandleTypeDef*) &rArr; DM8009::sendFrame(FDCAN_HandleTypeDef*, const unsigned char*) &rArr; HAL_FDCAN_AddMessageToTxFifoQ &rArr; FDCAN_CopyMessageToRAM
 </UL>
 <BR>[Calls]<UL><LI><a href="#[107]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_GetTick
 <LI><a href="#[21a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::sendFrame(FDCAN_HandleTypeDef*, const unsigned char*)
 </UL>
-<BR>[Called By]<UL><LI><a href="#[1fb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::enable()
-<LI><a href="#[216]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::retryEnable(FDCAN_HandleTypeDef*)
+<BR>[Called By]<UL><LI><a href="#[217]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::retryEnable(FDCAN_HandleTypeDef*)
+<LI><a href="#[1fd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::enable()
 </UL>
 
 <P><STRONG><a name="[21b]"></a>DM8009::setMIT(float, float, float, float, float)</STRONG> (Thumb, 272 bytes, Stack size 32 bytes, dm8009.o(i._ZN6DM80096setMITEfffff))
@@ -2722,7 +3097,7 @@ Global Symbols
 </UL>
 <BR>[Calls]<UL><LI><a href="#[21c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;float_to_uint(float, float, float, int)
 </UL>
-<BR>[Called By]<UL><LI><a href="#[211]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::setTorque(float)
+<BR>[Called By]<UL><LI><a href="#[212]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::setTorque(float)
 </UL>
 
 <P><STRONG><a name="[218]"></a>DM8009::unpack(const unsigned char*)</STRONG> (Thumb, 200 bytes, Stack size 16 bytes, dm8009.o(i._ZN6DM80096unpackEPKh))
@@ -2736,44 +3111,138 @@ Global Symbols
 <P><STRONG><a name="[21a]"></a>DM8009::sendFrame(FDCAN_HandleTypeDef*, const unsigned char*)</STRONG> (Thumb, 70 bytes, Stack size 56 bytes, dm8009.o(i._ZN6DM80099sendFrameEP19FDCAN_HandleTypeDefPKh))
 <BR><BR>[Stack]<UL><LI>Max Depth = 104<LI>Call Chain = DM8009::sendFrame(FDCAN_HandleTypeDef*, const unsigned char*) &rArr; HAL_FDCAN_AddMessageToTxFifoQ &rArr; FDCAN_CopyMessageToRAM
 </UL>
-<BR>[Calls]<UL><LI><a href="#[110]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_FDCAN_AddMessageToTxFifoQ
+<BR>[Calls]<UL><LI><a href="#[de]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memclr4
+<LI><a href="#[110]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_FDCAN_AddMessageToTxFifoQ
 <LI><a href="#[1c7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPortExitCritical
 <LI><a href="#[1c6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPortEnterCritical
-<LI><a href="#[de]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memclr4
 </UL>
-<BR>[Called By]<UL><LI><a href="#[215]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::enable(FDCAN_HandleTypeDef*)
-<LI><a href="#[20b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::send(FDCAN_HandleTypeDef*)
+<BR>[Called By]<UL><LI><a href="#[216]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::enable(FDCAN_HandleTypeDef*)
+<LI><a href="#[20d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::send(FDCAN_HandleTypeDef*)
 </UL>
 
-<P><STRONG><a name="[211]"></a>DM8009::setTorque(float)</STRONG> (Thumb, 44 bytes, Stack size 16 bytes, dm8009.o(i._ZN6DM80099setTorqueEf))
+<P><STRONG><a name="[212]"></a>DM8009::setTorque(float)</STRONG> (Thumb, 44 bytes, Stack size 16 bytes, dm8009.o(i._ZN6DM80099setTorqueEf))
 <BR><BR>[Stack]<UL><LI>Max Depth = 48<LI>Call Chain = DM8009::setTorque(float) &rArr; DM8009::setMIT(float, float, float, float, float)
 </UL>
 <BR>[Calls]<UL><LI><a href="#[21b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::setMIT(float, float, float, float, float)
 </UL>
-<BR>[Called By]<UL><LI><a href="#[1f9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcHip(float, float, float, const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::MotionTarget&, float)
-<LI><a href="#[208]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcRecovery(float, float, float)
-<LI><a href="#[20d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::stop()
+<BR>[Called By]<UL><LI><a href="#[20f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::stop()
+<LI><a href="#[208]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::calcRecovery(float, float, float)
+<LI><a href="#[1fb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::calcHip(float, float, float, const MotionTarget&, float)
 </UL>
 
 <P><STRONG><a name="[f9]"></a>DM8009::DM8009(DM_Motor&)</STRONG> (Thumb, 4 bytes, Stack size 0 bytes, dm8009.o(i._ZN6DM8009C1ER8DM_Motor))
-<BR><BR>[Called By]<UL><LI><a href="#[217]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::Leg(vmc_t&, balance_t&, unsigned, float)
-<LI><a href="#[f8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM_UpdateFeedback
+<BR><BR>[Called By]<UL><LI><a href="#[f8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM_UpdateFeedback
+<LI><a href="#[20c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::Leg(vmc_t&, balance_t&, unsigned, float)
 </UL>
 
-<P><STRONG><a name="[2b4]"></a>DM8009::DM8009__sub_object(DM_Motor&)</STRONG> (Thumb, 0 bytes, Stack size 0 bytes, dm8009.o(i._ZN6DM8009C1ER8DM_Motor), UNUSED)
+<P><STRONG><a name="[2b6]"></a>DM8009::DM8009__sub_object(DM_Motor&)</STRONG> (Thumb, 0 bytes, Stack size 0 bytes, dm8009.o(i._ZN6DM8009C1ER8DM_Motor), UNUSED)
+
+<P><STRONG><a name="[206]"></a>LegControl::standReady(const ControlFrame&) const</STRONG> (Thumb, 262 bytes, Stack size 32 bytes, recovery.o(i._ZNK10LegControl10standReadyERK12ControlFrame))
+<BR><BR>[Stack]<UL><LI>Max Depth = 96<LI>Call Chain = LegControl::standReady(const ControlFrame&) const &rArr; wrapAngle(float) &rArr; __hardfp_atan2f &rArr; __set_errno
+</UL>
+<BR>[Calls]<UL><LI><a href="#[209]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::length() const
+<LI><a href="#[1f8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::alpha() const
+<LI><a href="#[1e3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;wrapAngle(float)
+</UL>
+<BR>[Called By]<UL><LI><a href="#[1ef]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::drawBack(const ControlFrame&, float)
+</UL>
+
+<P><STRONG><a name="[1ed]"></a>LegControl::swingReady(const ControlFrame&) const</STRONG> (Thumb, 92 bytes, Stack size 16 bytes, recovery.o(i._ZNK10LegControl10swingReadyERK12ControlFrame))
+<BR><BR>[Stack]<UL><LI>Max Depth = 120<LI>Call Chain = LegControl::swingReady(const ControlFrame&) const &rArr; Leg::swingReady(float) const &rArr; Leg::drawReady(float) const &rArr; wrapAngle(float) &rArr; __hardfp_atan2f &rArr; __set_errno
+</UL>
+<BR>[Calls]<UL><LI><a href="#[21e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::swingReady(float) const
+</UL>
+<BR>[Called By]<UL><LI><a href="#[1ee]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::swing(const ControlFrame&)
+<LI><a href="#[1e8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::runRecovery(Tipping_e, const ControlFrame&, float)
+</UL>
+
+<P><STRONG><a name="[196]"></a>LegControl::MotorsReady() const</STRONG> (Thumb, 54 bytes, Stack size 8 bytes, leg_tasks.o(i._ZNK10LegControl11MotorsReadyEv))
+<BR><BR>[Stack]<UL><LI>Max Depth = 32<LI>Call Chain = LegControl::MotorsReady() const &rArr; Leg::motorsReady() const &rArr; DM8009::feedbackReady() const
+</UL>
+<BR>[Calls]<UL><LI><a href="#[211]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::geometryReady() const
+<LI><a href="#[1e2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Wheel_FeedbackReady
+<LI><a href="#[21f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::motorsReady() const
+</UL>
+<BR>[Called By]<UL><LI><a href="#[171]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg_MotorsReady
+</UL>
+
+<P><STRONG><a name="[201]"></a>LegControl::sendTelemetry(const ControlFrame&, unsigned char, unsigned char) const</STRONG> (Thumb, 154 bytes, Stack size 80 bytes, leg_tasks.o(i._ZNK10LegControl13sendTelemetryERK12ControlFramehh))
+<BR><BR>[Stack]<UL><LI>Max Depth = 180<LI>Call Chain = LegControl::sendTelemetry(const ControlFrame&, unsigned char, unsigned char) const &rArr; VOFA_TelemetryTick &rArr; HAL_UART_Transmit_DMA &rArr; HAL_DMA_Start_IT &rArr; DMA_SetConfig
+</UL>
+<BR>[Calls]<UL><LI><a href="#[1df]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;VOFA_TelemetryTick
+</UL>
+<BR>[Called By]<UL><LI><a href="#[19d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::step(const RC_ctrl_t&, const RobotState_t&, float)
+</UL>
+
+<P><STRONG><a name="[198]"></a>LegControl::recoveryFinished() const</STRONG> (Thumb, 18 bytes, Stack size 0 bytes, leg_tasks.o(i._ZNK10LegControl16recoveryFinishedEv))
+<BR><BR>[Called By]<UL><LI><a href="#[197]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg_RecoveryFinished
+</UL>
+
+<P><STRONG><a name="[21e]"></a>Leg::swingReady(float) const</STRONG> (Thumb, 114 bytes, Stack size 16 bytes, recovery.o(i._ZNK3Leg10swingReadyEf))
+<BR><BR>[Stack]<UL><LI>Max Depth = 104<LI>Call Chain = Leg::swingReady(float) const &rArr; Leg::drawReady(float) const &rArr; wrapAngle(float) &rArr; __hardfp_atan2f &rArr; __set_errno
+</UL>
+<BR>[Calls]<UL><LI><a href="#[205]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::drawReady(float) const
+<LI><a href="#[209]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::length() const
+<LI><a href="#[1f8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::alpha() const
+<LI><a href="#[1e3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;wrapAngle(float)
+</UL>
+<BR>[Called By]<UL><LI><a href="#[1ed]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::swingReady(const ControlFrame&) const
+</UL>
+
+<P><STRONG><a name="[21f]"></a>Leg::motorsReady() const</STRONG> (Thumb, 32 bytes, Stack size 8 bytes, leg_tasks.o(i._ZNK3Leg11motorsReadyEv))
+<BR><BR>[Stack]<UL><LI>Max Depth = 24<LI>Call Chain = Leg::motorsReady() const &rArr; DM8009::feedbackReady() const
+</UL>
+<BR>[Calls]<UL><LI><a href="#[220]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::feedbackReady() const
+</UL>
+<BR>[Called By]<UL><LI><a href="#[196]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::MotorsReady() const
+</UL>
+
+<P><STRONG><a name="[211]"></a>Leg::geometryReady() const</STRONG> (Thumb, 26 bytes, Stack size 0 bytes, recovery.o(i._ZNK3Leg13geometryReadyEv))
+<BR><BR>[Called By]<UL><LI><a href="#[208]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::calcRecovery(float, float, float)
+<LI><a href="#[207]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::wheelLoaded(float)
+<LI><a href="#[196]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::MotorsReady() const
+</UL>
+
+<P><STRONG><a name="[1f8]"></a>Leg::alpha() const</STRONG> (Thumb, 8 bytes, Stack size 0 bytes, recovery.o(i._ZNK3Leg5alphaEv))
+<BR><BR>[Called By]<UL><LI><a href="#[205]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::drawReady(float) const
+<LI><a href="#[21e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::swingReady(float) const
+<LI><a href="#[206]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::standReady(const ControlFrame&) const
+<LI><a href="#[1ea]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::turnOver(const ControlFrame&, float)
+<LI><a href="#[1f0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::holdRecoveryPose(const ControlFrame&)
+</UL>
+
+<P><STRONG><a name="[209]"></a>Leg::length() const</STRONG> (Thumb, 8 bytes, Stack size 0 bytes, recovery.o(i._ZNK3Leg6lengthEv))
+<BR><BR>[Called By]<UL><LI><a href="#[205]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::drawReady(float) const
+<LI><a href="#[21e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::swingReady(float) const
+<LI><a href="#[206]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::standReady(const ControlFrame&) const
+<LI><a href="#[1ec]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::initSwing(bool)
+<LI><a href="#[1eb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::yawFront()
+</UL>
+
+<P><STRONG><a name="[205]"></a>Leg::drawReady(float) const</STRONG> (Thumb, 120 bytes, Stack size 24 bytes, recovery.o(i._ZNK3Leg9drawReadyEf))
+<BR><BR>[Stack]<UL><LI>Max Depth = 88<LI>Call Chain = Leg::drawReady(float) const &rArr; wrapAngle(float) &rArr; __hardfp_atan2f &rArr; __set_errno
+</UL>
+<BR>[Calls]<UL><LI><a href="#[f0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Balance_ThetaE
+<LI><a href="#[209]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::length() const
+<LI><a href="#[1f8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::alpha() const
+<LI><a href="#[1e3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;wrapAngle(float)
+</UL>
+<BR>[Called By]<UL><LI><a href="#[21e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::swingReady(float) const
+<LI><a href="#[1ef]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::drawBack(const ControlFrame&, float)
+</UL>
 
 <P><STRONG><a name="[220]"></a>DM8009::feedbackReady() const</STRONG> (Thumb, 50 bytes, Stack size 16 bytes, dm8009.o(i._ZNK6DM800913feedbackReadyEv))
 <BR><BR>[Stack]<UL><LI>Max Depth = 16<LI>Call Chain = DM8009::feedbackReady() const
 </UL>
 <BR>[Calls]<UL><LI><a href="#[107]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_GetTick
 </UL>
-<BR>[Called By]<UL><LI><a href="#[21f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::motorsReady() const
+<BR>[Called By]<UL><LI><a href="#[21f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::motorsReady() const
 </UL>
 
 <P><STRONG><a name="[219]"></a>DM8009::pack(unsigned char*) const</STRONG> (Thumb, 80 bytes, Stack size 8 bytes, dm8009.o(i._ZNK6DM80094packEPh))
 <BR><BR>[Stack]<UL><LI>Max Depth = 8<LI>Call Chain = DM8009::pack(unsigned char*) const
 </UL>
-<BR>[Called By]<UL><LI><a href="#[20b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::send(FDCAN_HandleTypeDef*)
+<BR>[Called By]<UL><LI><a href="#[20d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::send(FDCAN_HandleTypeDef*)
 </UL>
 
 <P><STRONG><a name="[228]"></a>__ARM_fpclassify</STRONG> (Thumb, 48 bytes, Stack size 8 bytes, fpclassify.o(i.__ARM_fpclassify))
@@ -2783,7 +3252,7 @@ Global Symbols
 </UL>
 
 <P><STRONG><a name="[224]"></a>__ARM_fpclassifyf</STRONG> (Thumb, 38 bytes, Stack size 0 bytes, fpclassifyf.o(i.__ARM_fpclassifyf))
-<BR><BR>[Called By]<UL><LI><a href="#[210]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_sinf
+<BR><BR>[Called By]<UL><LI><a href="#[1e4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_sinf
 <LI><a href="#[17a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_atan2f
 <LI><a href="#[17b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_asinf
 </UL>
@@ -2827,10 +3296,10 @@ Global Symbols
 <P><STRONG><a name="[1dd]"></a>__hardfp_atan2</STRONG> (Thumb, 392 bytes, Stack size 56 bytes, atan2.o(i.__hardfp_atan2))
 <BR><BR>[Stack]<UL><LI>Max Depth = 112<LI>Call Chain = __hardfp_atan2 &rArr; atan &rArr; __hardfp_atan &rArr; __ARM_fpclassify
 </UL>
-<BR>[Calls]<UL><LI><a href="#[22d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;atan
-<LI><a href="#[d5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__set_errno
+<BR>[Calls]<UL><LI><a href="#[d5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__set_errno
 <LI><a href="#[22a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fabs
 <LI><a href="#[22c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__mathlib_dbl_infnan2
+<LI><a href="#[22d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;atan
 </UL>
 <BR>[Called By]<UL><LI><a href="#[1db]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;VMC_StateUpdate
 </UL>
@@ -2844,9 +3313,9 @@ Global Symbols
 <LI><a href="#[224]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__ARM_fpclassifyf
 </UL>
 <BR>[Called By]<UL><LI><a href="#[187]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;INS_Task
-<LI><a href="#[207]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::wrapAngle(float)
-<LI><a href="#[178]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;IMU_QuaternionEKF_Update
 <LI><a href="#[232]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fatan2
+<LI><a href="#[1e3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;wrapAngle(float)
+<LI><a href="#[178]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;IMU_QuaternionEKF_Update
 </UL>
 
 <P><STRONG><a name="[1da]"></a>__hardfp_cosf</STRONG> (Thumb, 276 bytes, Stack size 8 bytes, cosf.o(i.__hardfp_cosf))
@@ -2857,23 +3326,23 @@ Global Symbols
 <LI><a href="#[223]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__mathlib_flt_invalid
 <LI><a href="#[222]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__mathlib_flt_infnan
 </UL>
-<BR>[Called By]<UL><LI><a href="#[207]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::wrapAngle(float)
-<LI><a href="#[206]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::wheelLoaded(float)
-<LI><a href="#[1d6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;VMC_Gravity
+<BR>[Called By]<UL><LI><a href="#[1d6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;VMC_Gravity
+<LI><a href="#[207]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::wheelLoaded(float)
+<LI><a href="#[1e3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;wrapAngle(float)
 </UL>
 
 <P><STRONG><a name="[230]"></a>__hardfp_fmodf</STRONG> (Thumb, 176 bytes, Stack size 16 bytes, fmodf.o(i.__hardfp_fmodf))
 <BR><BR>[Stack]<UL><LI>Max Depth = 40<LI>Call Chain = __hardfp_fmodf &rArr; _frem &rArr; __fpl_fnaninf
 </UL>
-<BR>[Calls]<UL><LI><a href="#[231]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;_frem
-<LI><a href="#[d5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__set_errno
+<BR>[Calls]<UL><LI><a href="#[d5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__set_errno
 <LI><a href="#[223]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__mathlib_flt_invalid
+<LI><a href="#[231]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;_frem
 </UL>
 <BR>[Called By]<UL><LI><a href="#[236]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;wrap_pos
 <LI><a href="#[237]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;wrap
 </UL>
 
-<P><STRONG><a name="[210]"></a>__hardfp_sinf</STRONG> (Thumb, 344 bytes, Stack size 16 bytes, sinf.o(i.__hardfp_sinf))
+<P><STRONG><a name="[1e4]"></a>__hardfp_sinf</STRONG> (Thumb, 344 bytes, Stack size 16 bytes, sinf.o(i.__hardfp_sinf))
 <BR><BR>[Stack]<UL><LI>Max Depth = 36<LI>Call Chain = __hardfp_sinf &rArr; __mathlib_rredf2
 </UL>
 <BR>[Calls]<UL><LI><a href="#[d5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__set_errno
@@ -2883,8 +3352,8 @@ Global Symbols
 <LI><a href="#[222]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__mathlib_flt_infnan
 <LI><a href="#[224]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__ARM_fpclassifyf
 </UL>
-<BR>[Called By]<UL><LI><a href="#[207]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::wrapAngle(float)
-<LI><a href="#[206]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::wheelLoaded(float)
+<BR>[Called By]<UL><LI><a href="#[207]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::wheelLoaded(float)
+<LI><a href="#[1e3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;wrapAngle(float)
 </UL>
 
 <P><STRONG><a name="[f5]"></a>__hardfp_sqrtf</STRONG> (Thumb, 58 bytes, Stack size 16 bytes, sqrtf.o(i.__hardfp_sqrtf))
@@ -2892,10 +3361,10 @@ Global Symbols
 </UL>
 <BR>[Calls]<UL><LI><a href="#[d5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__set_errno
 </UL>
-<BR>[Called By]<UL><LI><a href="#[1f5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::updateLegLength(float, float)
+<BR>[Called By]<UL><LI><a href="#[235]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fsqrt
 <LI><a href="#[1d7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;VMC_force_polar_to_cart
 <LI><a href="#[1db]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;VMC_StateUpdate
-<LI><a href="#[235]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fsqrt
+<LI><a href="#[1f7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::updateLegLength(float, float)
 <LI><a href="#[ea]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Calibrate_MPU_Offset
 </UL>
 
@@ -2916,7 +3385,7 @@ Global Symbols
 </UL>
 
 <P><STRONG><a name="[222]"></a>__mathlib_flt_infnan</STRONG> (Thumb, 6 bytes, Stack size 0 bytes, funder.o(i.__mathlib_flt_infnan))
-<BR><BR>[Called By]<UL><LI><a href="#[210]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_sinf
+<BR><BR>[Called By]<UL><LI><a href="#[1e4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_sinf
 <LI><a href="#[1da]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_cosf
 <LI><a href="#[17b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_asinf
 <LI><a href="#[17e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_acosf
@@ -2927,7 +3396,7 @@ Global Symbols
 </UL>
 
 <P><STRONG><a name="[223]"></a>__mathlib_flt_invalid</STRONG> (Thumb, 10 bytes, Stack size 0 bytes, funder.o(i.__mathlib_flt_invalid))
-<BR><BR>[Called By]<UL><LI><a href="#[210]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_sinf
+<BR><BR>[Called By]<UL><LI><a href="#[1e4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_sinf
 <LI><a href="#[230]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_fmodf
 <LI><a href="#[1da]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_cosf
 <LI><a href="#[17b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_asinf
@@ -2935,7 +3404,7 @@ Global Symbols
 </UL>
 
 <P><STRONG><a name="[225]"></a>__mathlib_flt_underflow</STRONG> (Thumb, 10 bytes, Stack size 0 bytes, funder.o(i.__mathlib_flt_underflow))
-<BR><BR>[Called By]<UL><LI><a href="#[210]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_sinf
+<BR><BR>[Called By]<UL><LI><a href="#[1e4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_sinf
 <LI><a href="#[17a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_atan2f
 <LI><a href="#[17b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_asinf
 </UL>
@@ -2943,7 +3412,7 @@ Global Symbols
 <P><STRONG><a name="[22f]"></a>__mathlib_rredf2</STRONG> (Thumb, 316 bytes, Stack size 20 bytes, rredf.o(i.__mathlib_rredf2))
 <BR><BR>[Stack]<UL><LI>Max Depth = 20<LI>Call Chain = __mathlib_rredf2
 </UL>
-<BR>[Called By]<UL><LI><a href="#[210]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_sinf
+<BR>[Called By]<UL><LI><a href="#[1e4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_sinf
 <LI><a href="#[1da]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_cosf
 </UL>
 
@@ -2982,27 +3451,27 @@ Global Symbols
 <P><STRONG><a name="[22a]"></a>fabs</STRONG> (Thumb, 24 bytes, Stack size 8 bytes, fabs.o(i.fabs))
 <BR><BR>[Stack]<UL><LI>Max Depth = 8<LI>Call Chain = fabs
 </UL>
-<BR>[Called By]<UL><LI><a href="#[226]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_atan
-<LI><a href="#[1dd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_atan2
+<BR>[Called By]<UL><LI><a href="#[1dd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_atan2
+<LI><a href="#[226]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_atan
 </UL>
 
 <P><STRONG><a name="[1dc]"></a>fivebar_fk</STRONG> (Thumb, 580 bytes, Stack size 96 bytes, forward_solution.o(i.fivebar_fk))
 <BR><BR>[Stack]<UL><LI>Max Depth = 160<LI>Call Chain = fivebar_fk &rArr; wrap &rArr; __hardfp_fmodf &rArr; _frem &rArr; __fpl_fnaninf
 </UL>
-<BR>[Calls]<UL><LI><a href="#[236]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;wrap_pos
+<BR>[Calls]<UL><LI><a href="#[de]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memclr4
+<LI><a href="#[c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memcpy4
+<LI><a href="#[236]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;wrap_pos
 <LI><a href="#[237]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;wrap
 <LI><a href="#[235]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fsqrt
 <LI><a href="#[234]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fsin
 <LI><a href="#[233]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fcos
 <LI><a href="#[232]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fatan2
-<LI><a href="#[de]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memclr4
-<LI><a href="#[c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memcpy4
 </UL>
 <BR>[Called By]<UL><LI><a href="#[1db]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;VMC_StateUpdate
 </UL>
 
 <P><STRONG><a name="[1d9]"></a>fivebar_force</STRONG> (Thumb, 58 bytes, Stack size 0 bytes, forward_solution.o(i.fivebar_force))
-<BR><BR>[Called By]<UL><LI><a href="#[208]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcRecovery(float, float, float)
+<BR><BR>[Called By]<UL><LI><a href="#[208]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg::calcRecovery(float, float, float)
 <LI><a href="#[1d5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;VMC_ForceCalc
 </UL>
 
@@ -3175,9 +3644,9 @@ Global Symbols
 </UL>
 
 <P><STRONG><a name="[24c]"></a>vListInitialise</STRONG> (Thumb, 26 bytes, Stack size 0 bytes, list.o(i.vListInitialise))
-<BR><BR>[Called By]<UL><LI><a href="#[255]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xQueueGenericReset
-<LI><a href="#[24b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvCheckForValidListAndQueue
+<BR><BR>[Called By]<UL><LI><a href="#[24b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvCheckForValidListAndQueue
 <LI><a href="#[24a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvInitialiseTaskLists
+<LI><a href="#[255]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xQueueGenericReset
 </UL>
 
 <P><STRONG><a name="[257]"></a>vListInitialiseItem</STRONG> (Thumb, 6 bytes, Stack size 0 bytes, list.o(i.vListInitialiseItem))
@@ -3187,47 +3656,47 @@ Global Symbols
 <P><STRONG><a name="[248]"></a>vListInsert</STRONG> (Thumb, 52 bytes, Stack size 8 bytes, list.o(i.vListInsert))
 <BR><BR>[Stack]<UL><LI>Max Depth = 8<LI>Call Chain = vListInsert
 </UL>
-<BR>[Called By]<UL><LI><a href="#[270]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vTaskPlaceOnEventList
-<LI><a href="#[259]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvInsertTimerInActiveList
+<BR>[Called By]<UL><LI><a href="#[259]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvInsertTimerInActiveList
 <LI><a href="#[246]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvAddCurrentTaskToDelayedList
+<LI><a href="#[270]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vTaskPlaceOnEventList
 </UL>
 
 <P><STRONG><a name="[1c6]"></a>vPortEnterCritical</STRONG> (Thumb, 76 bytes, Stack size 0 bytes, port.o(i.vPortEnterCritical))
-<BR><BR>[Called By]<UL><LI><a href="#[1fc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::readFrame(const RC_ctrl_t&, &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&)
-<LI><a href="#[21a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::sendFrame(FDCAN_HandleTypeDef*, const unsigned char*)
-<LI><a href="#[213]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::init(unsigned char)
+<BR><BR>[Called By]<UL><LI><a href="#[21a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::sendFrame(FDCAN_HandleTypeDef*, const unsigned char*)
+<LI><a href="#[214]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::init(unsigned char)
+<LI><a href="#[262]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xTaskResumeAll
+<LI><a href="#[1c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;readSample
+<LI><a href="#[1cb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;publishMotion
+<LI><a href="#[1c5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;SlipDetect_ResetOrigin
+<LI><a href="#[1fe]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::readFrame(const RC_ctrl_t&, ControlFrame&)
+<LI><a href="#[24b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvCheckForValidListAndQueue
+<LI><a href="#[24f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvCheckTasksWaitingTermination
+<LI><a href="#[249]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvAddNewTaskToReadyList
 <LI><a href="#[279]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xTaskCheckForTimeOut
 <LI><a href="#[25f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xQueueReceive
 <LI><a href="#[255]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xQueueGenericReset
 <LI><a href="#[263]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vQueueWaitForMessageRestricted
 <LI><a href="#[266]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvUnlockQueue
 <LI><a href="#[25a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvIsQueueEmpty
-<LI><a href="#[262]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xTaskResumeAll
-<LI><a href="#[1c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;readSample
-<LI><a href="#[1cb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;publishMotion
-<LI><a href="#[1c5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;SlipDetect_ResetOrigin
-<LI><a href="#[24b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvCheckForValidListAndQueue
-<LI><a href="#[24f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvCheckTasksWaitingTermination
-<LI><a href="#[249]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvAddNewTaskToReadyList
 </UL>
 
 <P><STRONG><a name="[1c7]"></a>vPortExitCritical</STRONG> (Thumb, 56 bytes, Stack size 0 bytes, port.o(i.vPortExitCritical))
-<BR><BR>[Called By]<UL><LI><a href="#[1fc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::readFrame(const RC_ctrl_t&, &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&)
-<LI><a href="#[21a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::sendFrame(FDCAN_HandleTypeDef*, const unsigned char*)
-<LI><a href="#[213]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::init(unsigned char)
+<BR><BR>[Called By]<UL><LI><a href="#[21a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::sendFrame(FDCAN_HandleTypeDef*, const unsigned char*)
+<LI><a href="#[214]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::init(unsigned char)
+<LI><a href="#[262]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xTaskResumeAll
+<LI><a href="#[1c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;readSample
+<LI><a href="#[1cb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;publishMotion
+<LI><a href="#[1c5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;SlipDetect_ResetOrigin
+<LI><a href="#[1fe]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::readFrame(const RC_ctrl_t&, ControlFrame&)
+<LI><a href="#[24b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvCheckForValidListAndQueue
+<LI><a href="#[24f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvCheckTasksWaitingTermination
+<LI><a href="#[249]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvAddNewTaskToReadyList
 <LI><a href="#[279]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xTaskCheckForTimeOut
 <LI><a href="#[25f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xQueueReceive
 <LI><a href="#[255]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xQueueGenericReset
 <LI><a href="#[263]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vQueueWaitForMessageRestricted
 <LI><a href="#[266]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvUnlockQueue
 <LI><a href="#[25a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvIsQueueEmpty
-<LI><a href="#[262]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xTaskResumeAll
-<LI><a href="#[1c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;readSample
-<LI><a href="#[1cb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;publishMotion
-<LI><a href="#[1c5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;SlipDetect_ResetOrigin
-<LI><a href="#[24b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvCheckForValidListAndQueue
-<LI><a href="#[24f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvCheckTasksWaitingTermination
-<LI><a href="#[249]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvAddNewTaskToReadyList
 </UL>
 
 <P><STRONG><a name="[253]"></a>vPortFree</STRONG> (Thumb, 132 bytes, Stack size 16 bytes, heap_4.o(i.vPortFree))
@@ -3320,12 +3789,12 @@ Global Symbols
 </UL>
 
 <P><STRONG><a name="[261]"></a>vTaskSuspendAll</STRONG> (Thumb, 12 bytes, Stack size 0 bytes, tasks.o(i.vTaskSuspendAll))
-<BR><BR>[Called By]<UL><LI><a href="#[25f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xQueueReceive
-<LI><a href="#[253]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPortFree
+<BR><BR>[Called By]<UL><LI><a href="#[253]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPortFree
 <LI><a href="#[26a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;pvPortMalloc
 <LI><a href="#[260]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvProcessTimerOrBlockTask
 <LI><a href="#[241]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xTaskDelayUntil
 <LI><a href="#[23f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vTaskDelay
+<LI><a href="#[25f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xQueueReceive
 </UL>
 
 <P><STRONG><a name="[c4]"></a>vTaskSwitchContext</STRONG> (Thumb, 126 bytes, Stack size 0 bytes, tasks.o(i.vTaskSwitchContext))
@@ -3363,8 +3832,8 @@ Global Symbols
 </UL>
 <BR>[Calls]<UL><LI><a href="#[1c7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPortExitCritical
 <LI><a href="#[1c6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPortEnterCritical
-<LI><a href="#[267]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xTaskRemoveFromEventList
 <LI><a href="#[24c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vListInitialise
+<LI><a href="#[267]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xTaskRemoveFromEventList
 </UL>
 <BR>[Called By]<UL><LI><a href="#[254]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvInitialiseNewQueue
 </UL>
@@ -3374,6 +3843,9 @@ Global Symbols
 </UL>
 <BR>[Calls]<UL><LI><a href="#[1c7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPortExitCritical
 <LI><a href="#[1c6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPortEnterCritical
+<LI><a href="#[262]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xTaskResumeAll
+<LI><a href="#[18e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xTaskGetSchedulerState
+<LI><a href="#[261]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vTaskSuspendAll
 <LI><a href="#[267]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xTaskRemoveFromEventList
 <LI><a href="#[279]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xTaskCheckForTimeOut
 <LI><a href="#[270]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vTaskPlaceOnEventList
@@ -3381,9 +3853,6 @@ Global Symbols
 <LI><a href="#[266]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvUnlockQueue
 <LI><a href="#[25a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvIsQueueEmpty
 <LI><a href="#[251]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvCopyDataFromQueue
-<LI><a href="#[262]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xTaskResumeAll
-<LI><a href="#[18e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xTaskGetSchedulerState
-<LI><a href="#[261]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vTaskSuspendAll
 </UL>
 <BR>[Called By]<UL><LI><a href="#[25d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvProcessReceivedCommands
 </UL>
@@ -3437,8 +3906,8 @@ Global Symbols
 <P><STRONG><a name="[18e]"></a>xTaskGetSchedulerState</STRONG> (Thumb, 24 bytes, Stack size 0 bytes, tasks.o(i.xTaskGetSchedulerState))
 <BR><BR>[Called By]<UL><LI><a href="#[23c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osKernelStart
 <LI><a href="#[23b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osKernelInitialize
-<LI><a href="#[25f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xQueueReceive
 <LI><a href="#[18d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;IRQ_Context
+<LI><a href="#[25f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xQueueReceive
 <LI><a href="#[11]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;SysTick_Handler
 </UL>
 
@@ -3481,12 +3950,12 @@ Global Symbols
 <LI><a href="#[277]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xTaskIncrementTick
 <LI><a href="#[27a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvResetNextTaskUnblockTime
 </UL>
-<BR>[Called By]<UL><LI><a href="#[25f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xQueueReceive
-<LI><a href="#[253]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPortFree
+<BR>[Called By]<UL><LI><a href="#[253]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPortFree
 <LI><a href="#[26a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;pvPortMalloc
 <LI><a href="#[260]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvProcessTimerOrBlockTask
 <LI><a href="#[241]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xTaskDelayUntil
 <LI><a href="#[23f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vTaskDelay
+<LI><a href="#[25f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xQueueReceive
 </UL>
 
 <P><STRONG><a name="[272]"></a>xTimerCreateTimerTask</STRONG> (Thumb, 100 bytes, Stack size 32 bytes, timers.o(i.xTimerCreateTimerTask))
@@ -3510,9 +3979,9 @@ Global Symbols
 <BR><BR>[Called By]<UL><LI><a href="#[b4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__rt_lib_init_fp_1
 </UL>
 
-<P><STRONG><a name="[2b5]"></a>__fplib_config_fpu_vfp</STRONG> (Thumb, 0 bytes, Stack size unknown bytes, fpinit.o(x$fpl$fpinit), UNUSED)
+<P><STRONG><a name="[2b7]"></a>__fplib_config_fpu_vfp</STRONG> (Thumb, 0 bytes, Stack size unknown bytes, fpinit.o(x$fpl$fpinit), UNUSED)
 
-<P><STRONG><a name="[2b6]"></a>__fplib_config_pureend_doubles</STRONG> (Thumb, 0 bytes, Stack size unknown bytes, fpinit.o(x$fpl$fpinit), UNUSED)
+<P><STRONG><a name="[2b8]"></a>__fplib_config_pureend_doubles</STRONG> (Thumb, 0 bytes, Stack size unknown bytes, fpinit.o(x$fpl$fpinit), UNUSED)
 
 <P><STRONG><a name="[231]"></a>_frem</STRONG> (Thumb, 240 bytes, Stack size 16 bytes, frem_clz.o(x$fpl$frem))
 <BR><BR>[Stack]<UL><LI>Max Depth = 24<LI>Call Chain = _frem &rArr; __fpl_fnaninf
@@ -3821,12 +4290,12 @@ Local Symbols
 <BR><BR>[Stack]<UL><LI>Max Depth = 108<LI>Call Chain = IMU_QuaternionEKF_xhatUpdate &rArr; arm_mat_inverse_f32 &rArr; __aeabi_memclr4
 </UL>
 <BR>[Calls]<UL><LI><a href="#[fe]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;arm_mat_mult_f32
+<LI><a href="#[17e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_acosf
+<LI><a href="#[c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memcpy4
 <LI><a href="#[17c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;arm_mat_trans_f32
 <LI><a href="#[17f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;arm_mat_sub_f32
 <LI><a href="#[dd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;arm_mat_inverse_f32
 <LI><a href="#[17d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;arm_mat_add_f32
-<LI><a href="#[17e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_acosf
-<LI><a href="#[c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memcpy4
 </UL>
 <BR>[Address Reference Count : 1]<UL><LI> quaternionekf.o(i.IMU_QuaternionEKF_Init)
 </UL>
@@ -3905,483 +4374,15 @@ Local Symbols
 <BR>[Called By]<UL><LI><a href="#[187]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;INS_Task
 </UL>
 
-<P><STRONG><a name="[1e3]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::runBalance(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float)</STRONG> (Thumb, 96 bytes, Stack size 24 bytes, leg_tasks.o(i._ZN37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe14110LegControl10runBalanceERKNS_12ControlFrameEf))
-<BR><BR>[Stack]<UL><LI>Max Depth = 272<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::runBalance(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float) &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::calcBalanceOutputs(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&) &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcHip(float, float, float, const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::MotionTarget&, float) &rArr; VMC_ForceCalc &rArr; fivebar_jacobian &rArr; wrap &rArr; __hardfp_fmodf &rArr; _frem &rArr; __fpl_fnaninf
+<P><STRONG><a name="[ae]"></a>__sti___13_Leg_Tasks_cpp_7f931710</STRONG> (Thumb, 10 bytes, Stack size 8 bytes, leg_tasks.o(i.__sti___13_Leg_Tasks_cpp_7f931710))
+<BR><BR>[Stack]<UL><LI>Max Depth = 48<LI>Call Chain = __sti___13_Leg_Tasks_cpp_7f931710 &rArr; LegControl::LegControl() &rArr; Leg::Leg(vmc_t&, balance_t&, unsigned, float)
 </UL>
-<BR>[Calls]<UL><LI><a href="#[1e5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::calcBalanceOutputs(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&)
-<LI><a href="#[1e4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::updateMotion(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float)
-</UL>
-<BR>[Called By]<UL><LI><a href="#[19d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::step(const RC_ctrl_t&, const RobotState_t&, float)
-</UL>
-
-<P><STRONG><a name="[201]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::initBalance(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&)</STRONG> (Thumb, 42 bytes, Stack size 0 bytes, leg_tasks.o(i._ZN37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe14110LegControl11initBalanceERKNS_12ControlFrameE))
-<BR><BR>[Called By]<UL><LI><a href="#[19d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::step(const RC_ctrl_t&, const RobotState_t&, float)
-</UL>
-
-<P><STRONG><a name="[1e6]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::runRecovery(Tipping_e, const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float)</STRONG> (Thumb, 272 bytes, Stack size 24 bytes, leg_tasks.o(i._ZN37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe14110LegControl11runRecoveryE9Tipping_eRKNS_12ControlFrameEf))
-<BR><BR>[Stack]<UL><LI>Max Depth = 232<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::runRecovery(Tipping_e, const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float) &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::drawBack(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float) &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::holdRecoveryPose(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&) &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcRecoveryAngle(float, float, float) &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcRecovery(float, float, float) &rArr; VMC_force_polar_to_cart &rArr; __hardfp_sqrtf &rArr; __set_errno
-</UL>
-<BR>[Calls]<UL><LI><a href="#[1eb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::swingReady(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&) const
-<LI><a href="#[1ea]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::initSwing(bool)
-<LI><a href="#[1e9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::yawFront()
-<LI><a href="#[1e8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::turnOver(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float)
-<LI><a href="#[1ed]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::drawBack(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float)
-<LI><a href="#[1ec]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::swing(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&)
-<LI><a href="#[1ee]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::holdRecoveryPose(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&)
-<LI><a href="#[1e7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::initRecovery(Tipping_e)
-<LI><a href="#[1c5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;SlipDetect_ResetOrigin
-</UL>
-<BR>[Called By]<UL><LI><a href="#[19d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::step(const RC_ctrl_t&, const RobotState_t&, float)
-</UL>
-
-<P><STRONG><a name="[1ef]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::sendOutputs(bool)</STRONG> (Thumb, 110 bytes, Stack size 24 bytes, leg_tasks.o(i._ZN37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe14110LegControl11sendOutputsEb))
-<BR><BR>[Stack]<UL><LI>Max Depth = 176<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::sendOutputs(bool) &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::sendIdle() &rArr; DM8009::retryEnable(FDCAN_HandleTypeDef*) &rArr; DM8009::enable(FDCAN_HandleTypeDef*) &rArr; DM8009::sendFrame(FDCAN_HandleTypeDef*, const unsigned char*) &rArr; HAL_FDCAN_AddMessageToTxFifoQ &rArr; FDCAN_CopyMessageToRAM
-</UL>
-<BR>[Calls]<UL><LI><a href="#[1f1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::sendIdle()
-<LI><a href="#[1f0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::sendTorque()
-<LI><a href="#[1f2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::clampSymmetric(float, float)
-<LI><a href="#[1e1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;WheelCurrent_Send
-</UL>
-<BR>[Called By]<UL><LI><a href="#[19d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::step(const RC_ctrl_t&, const RobotState_t&, float)
-</UL>
-
-<P><STRONG><a name="[1e7]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::initRecovery(Tipping_e)</STRONG> (Thumb, 142 bytes, Stack size 16 bytes, leg_tasks.o(i._ZN37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe14110LegControl12initRecoveryE9Tipping_e))
-<BR><BR>[Stack]<UL><LI>Max Depth = 32<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::initRecovery(Tipping_e) &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::initSwing(bool)
-</UL>
-<BR>[Calls]<UL><LI><a href="#[1ea]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::initSwing(bool)
-</UL>
-<BR>[Called By]<UL><LI><a href="#[1e6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::runRecovery(Tipping_e, const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float)
-</UL>
-
-<P><STRONG><a name="[1f3]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::resetControl(float)</STRONG> (Thumb, 88 bytes, Stack size 16 bytes, leg_tasks.o(i._ZN37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe14110LegControl12resetControlEf))
-<BR><BR>[Stack]<UL><LI>Max Depth = 80<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::resetControl(float) &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::clearOutput() &rArr; DM8009::stop() &rArr; DM8009::setTorque(float) &rArr; DM8009::setMIT(float, float, float, float, float)
-</UL>
-<BR>[Calls]<UL><LI><a href="#[1f4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::clearOutput()
-<LI><a href="#[1c5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;SlipDetect_ResetOrigin
-</UL>
-<BR>[Called By]<UL><LI><a href="#[19d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::step(const RC_ctrl_t&, const RobotState_t&, float)
-</UL>
-
-<P><STRONG><a name="[1e4]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::updateMotion(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float)</STRONG> (Thumb, 294 bytes, Stack size 40 bytes, leg_tasks.o(i._ZN37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe14110LegControl12updateMotionERKNS_12ControlFrameEf))
-<BR><BR>[Stack]<UL><LI>Max Depth = 112<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::updateMotion(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float) &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::updateLegLength(float, float) &rArr; __hardfp_sqrtf &rArr; __set_errno
-</UL>
-<BR>[Calls]<UL><LI><a href="#[1f2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::clampSymmetric(float, float)
-<LI><a href="#[1f5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::updateLegLength(float, float)
-</UL>
-<BR>[Called By]<UL><LI><a href="#[1e3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::runBalance(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float)
-</UL>
-
-<P><STRONG><a name="[1f5]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::updateLegLength(float, float)</STRONG> (Thumb, 326 bytes, Stack size 48 bytes, leg_tasks.o(i._ZN37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe14110LegControl15updateLegLengthEff))
-<BR><BR>[Stack]<UL><LI>Max Depth = 72<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::updateLegLength(float, float) &rArr; __hardfp_sqrtf &rArr; __set_errno
-</UL>
-<BR>[Calls]<UL><LI><a href="#[1f2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::clampSymmetric(float, float)
-<LI><a href="#[f5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_sqrtf
-</UL>
-<BR>[Called By]<UL><LI><a href="#[1e4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::updateMotion(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float)
-</UL>
-
-<P><STRONG><a name="[1ee]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::holdRecoveryPose(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&)</STRONG> (Thumb, 140 bytes, Stack size 32 bytes, leg_tasks.o(i._ZN37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe14110LegControl16holdRecoveryPoseERKNS_12ControlFrameE))
-<BR><BR>[Stack]<UL><LI>Max Depth = 168<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::holdRecoveryPose(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&) &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcRecoveryAngle(float, float, float) &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcRecovery(float, float, float) &rArr; VMC_force_polar_to_cart &rArr; __hardfp_sqrtf &rArr; __set_errno
-</UL>
-<BR>[Calls]<UL><LI><a href="#[1f6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::alpha() const
-<LI><a href="#[1f7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcRecoveryAngle(float, float, float)
-<LI><a href="#[f0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Balance_ThetaE
-<LI><a href="#[1d6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;VMC_Gravity
-</UL>
-<BR>[Called By]<UL><LI><a href="#[1ed]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::drawBack(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float)
-<LI><a href="#[1e6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::runRecovery(Tipping_e, const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float)
-</UL>
-
-<P><STRONG><a name="[1e5]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::calcBalanceOutputs(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&)</STRONG> (Thumb, 406 bytes, Stack size 48 bytes, leg_tasks.o(i._ZN37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe14110LegControl18calcBalanceOutputsERKNS_12ControlFrameE))
-<BR><BR>[Stack]<UL><LI>Max Depth = 248<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::calcBalanceOutputs(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&) &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcHip(float, float, float, const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::MotionTarget&, float) &rArr; VMC_ForceCalc &rArr; fivebar_jacobian &rArr; wrap &rArr; __hardfp_fmodf &rArr; _frem &rArr; __fpl_fnaninf
-</UL>
-<BR>[Calls]<UL><LI><a href="#[1f6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::alpha() const
-<LI><a href="#[1f9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcHip(float, float, float, const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::MotionTarget&, float)
-<LI><a href="#[1f8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcBalance(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::MotionTarget&)
-<LI><a href="#[1f2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::clampSymmetric(float, float)
-</UL>
-<BR>[Called By]<UL><LI><a href="#[1e3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::runBalance(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float)
-</UL>
-
-<P><STRONG><a name="[19a]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::init()</STRONG> (Thumb, 64 bytes, Stack size 8 bytes, leg_tasks.o(i._ZN37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe14110LegControl4initEv))
-<BR><BR>[Stack]<UL><LI>Max Depth = 144<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::init() &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::enable() &rArr; DM8009::enable(FDCAN_HandleTypeDef*) &rArr; DM8009::sendFrame(FDCAN_HandleTypeDef*, const unsigned char*) &rArr; HAL_FDCAN_AddMessageToTxFifoQ &rArr; FDCAN_CopyMessageToRAM
-</UL>
-<BR>[Calls]<UL><LI><a href="#[1fb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::enable()
-<LI><a href="#[1fa]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::init(unsigned char, unsigned char)
-</UL>
-<BR>[Called By]<UL><LI><a href="#[a8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg_task
-</UL>
-
-<P><STRONG><a name="[19d]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::step(const RC_ctrl_t&, const RobotState_t&, float)</STRONG> (Thumb, 392 bytes, Stack size 80 bytes, leg_tasks.o(i._ZN37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe14110LegControl4stepERK9RC_ctrl_tRK12RobotState_tf))
-<BR><BR>[Stack]<UL><LI>Max Depth = 384<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::step(const RC_ctrl_t&, const RobotState_t&, float) &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::updateGeometry(float) &rArr; VMC_StateUpdateWithVelocity &rArr; VMC_StateUpdate &rArr; fivebar_fk &rArr; wrap &rArr; __hardfp_fmodf &rArr; _frem &rArr; __fpl_fnaninf
-</UL>
-<BR>[Calls]<UL><LI><a href="#[1ff]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::geometry() const
-<LI><a href="#[200]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::sendTelemetry(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, unsigned char, unsigned char) const
-<LI><a href="#[1fe]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::updateBalanceState(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&)
-<LI><a href="#[1fd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::updateGeometry(float)
-<LI><a href="#[1fc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::readFrame(const RC_ctrl_t&, &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&)
-<LI><a href="#[1f3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::resetControl(float)
-<LI><a href="#[1ef]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::sendOutputs(bool)
-<LI><a href="#[1e6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::runRecovery(Tipping_e, const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float)
-<LI><a href="#[201]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::initBalance(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&)
-<LI><a href="#[1e3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::runBalance(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float)
-<LI><a href="#[c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memcpy4
-</UL>
-<BR>[Called By]<UL><LI><a href="#[a8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg_task
-</UL>
-
-<P><STRONG><a name="[1ec]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::swing(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&)</STRONG> (Thumb, 46 bytes, Stack size 16 bytes, leg_tasks.o(i._ZN37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe14110LegControl5swingERKNS_12ControlFrameE))
-<BR><BR>[Stack]<UL><LI>Max Depth = 168<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::swing(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&) &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcSwing(float) &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcRecoveryAngle(float, float, float) &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcRecovery(float, float, float) &rArr; VMC_force_polar_to_cart &rArr; __hardfp_sqrtf &rArr; __set_errno
-</UL>
-<BR>[Calls]<UL><LI><a href="#[1eb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::swingReady(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&) const
-<LI><a href="#[202]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcSwing(float)
-</UL>
-<BR>[Called By]<UL><LI><a href="#[1e6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::runRecovery(Tipping_e, const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float)
-</UL>
-
-<P><STRONG><a name="[1ed]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::drawBack(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float)</STRONG> (Thumb, 376 bytes, Stack size 40 bytes, leg_tasks.o(i._ZN37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe14110LegControl8drawBackERKNS_12ControlFrameEf))
-<BR><BR>[Stack]<UL><LI>Max Depth = 208<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::drawBack(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float) &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::holdRecoveryPose(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&) &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcRecoveryAngle(float, float, float) &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcRecovery(float, float, float) &rArr; VMC_force_polar_to_cart &rArr; __hardfp_sqrtf &rArr; __set_errno
-</UL>
-<BR>[Calls]<UL><LI><a href="#[204]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::drawReady(float) const
-<LI><a href="#[205]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::standReady(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&) const
-<LI><a href="#[203]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcDrawBack(float, float, float)
-<LI><a href="#[206]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::wheelLoaded(float)
-<LI><a href="#[1ee]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::holdRecoveryPose(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&)
-<LI><a href="#[f0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Balance_ThetaE
-</UL>
-<BR>[Called By]<UL><LI><a href="#[1e6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::runRecovery(Tipping_e, const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float)
-</UL>
-
-<P><STRONG><a name="[1e8]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::turnOver(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float)</STRONG> (Thumb, 292 bytes, Stack size 40 bytes, leg_tasks.o(i._ZN37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe14110LegControl8turnOverERKNS_12ControlFrameEf))
-<BR><BR>[Stack]<UL><LI>Max Depth = 144<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::turnOver(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float) &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcRecovery(float, float, float) &rArr; VMC_force_polar_to_cart &rArr; __hardfp_sqrtf &rArr; __set_errno
-</UL>
-<BR>[Calls]<UL><LI><a href="#[1f6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::alpha() const
-<LI><a href="#[207]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::wrapAngle(float)
-<LI><a href="#[208]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcRecovery(float, float, float)
-<LI><a href="#[1f2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::clampSymmetric(float, float)
-</UL>
-<BR>[Called By]<UL><LI><a href="#[1e6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::runRecovery(Tipping_e, const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float)
-</UL>
-
-<P><STRONG><a name="[1e9]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::yawFront()</STRONG> (Thumb, 68 bytes, Stack size 16 bytes, leg_tasks.o(i._ZN37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe14110LegControl8yawFrontEv))
-<BR><BR>[Stack]<UL><LI>Max Depth = 120<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::yawFront() &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcRecovery(float, float, float) &rArr; VMC_force_polar_to_cart &rArr; __hardfp_sqrtf &rArr; __set_errno
-</UL>
-<BR>[Calls]<UL><LI><a href="#[209]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::length() const
-<LI><a href="#[208]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcRecovery(float, float, float)
-</UL>
-<BR>[Called By]<UL><LI><a href="#[1e6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::runRecovery(Tipping_e, const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float)
-</UL>
-
-<P><STRONG><a name="[1fc]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::readFrame(const RC_ctrl_t&, &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&)</STRONG> (Thumb, 184 bytes, Stack size 16 bytes, leg_tasks.o(i._ZN37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe14110LegControl9readFrameERK9RC_ctrl_tRNS_12ControlFrameE))
-<BR><BR>[Stack]<UL><LI>Max Depth = 16<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::readFrame(const RC_ctrl_t&, &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&)
-</UL>
-<BR>[Calls]<UL><LI><a href="#[20a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::readFeedback()
-<LI><a href="#[1c7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPortExitCritical
-<LI><a href="#[1c6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPortEnterCritical
-</UL>
-<BR>[Called By]<UL><LI><a href="#[19d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::step(const RC_ctrl_t&, const RobotState_t&, float)
-</UL>
-
-<P><STRONG><a name="[1f2]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::clampSymmetric(float, float)</STRONG> (Thumb, 46 bytes, Stack size 0 bytes, leg_tasks.o(i._ZN37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe14114clampSymmetricEff))
-<BR><BR>[Called By]<UL><LI><a href="#[208]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcRecovery(float, float, float)
-<LI><a href="#[20e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::lengthForce(float)
-<LI><a href="#[1e8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::turnOver(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float)
-<LI><a href="#[1e5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::calcBalanceOutputs(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&)
-<LI><a href="#[1f5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::updateLegLength(float, float)
-<LI><a href="#[1e4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::updateMotion(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float)
-<LI><a href="#[1ef]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::sendOutputs(bool)
-</UL>
-
-<P><STRONG><a name="[1f0]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::sendTorque()</STRONG> (Thumb, 26 bytes, Stack size 8 bytes, leg_tasks.o(i._ZN37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe1413Leg10sendTorqueEv))
-<BR><BR>[Stack]<UL><LI>Max Depth = 136<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::sendTorque() &rArr; DM8009::send(FDCAN_HandleTypeDef*) &rArr; DM8009::sendFrame(FDCAN_HandleTypeDef*, const unsigned char*) &rArr; HAL_FDCAN_AddMessageToTxFifoQ &rArr; FDCAN_CopyMessageToRAM
-</UL>
-<BR>[Calls]<UL><LI><a href="#[20b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::send(FDCAN_HandleTypeDef*)
-</UL>
-<BR>[Called By]<UL><LI><a href="#[1ef]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::sendOutputs(bool)
-</UL>
-
-<P><STRONG><a name="[1f8]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcBalance(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::MotionTarget&)</STRONG> (Thumb, 74 bytes, Stack size 16 bytes, leg_tasks.o(i._ZN37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe1413Leg11calcBalanceERKNS_12ControlFrameERKNS_12MotionTargetE))
-<BR><BR>[Stack]<UL><LI>Max Depth = 152<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcBalance(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::MotionTarget&) &rArr; Balance_LQRCalc &rArr; gainAtLength
-</UL>
-<BR>[Calls]<UL><LI><a href="#[ee]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Balance_LQRCalc
-</UL>
-<BR>[Called By]<UL><LI><a href="#[1e5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::calcBalanceOutputs(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&)
-</UL>
-
-<P><STRONG><a name="[1f4]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::clearOutput()</STRONG> (Thumb, 44 bytes, Stack size 8 bytes, leg_tasks.o(i._ZN37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe1413Leg11clearOutputEv))
-<BR><BR>[Stack]<UL><LI>Max Depth = 64<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::clearOutput() &rArr; DM8009::stop() &rArr; DM8009::setTorque(float) &rArr; DM8009::setMIT(float, float, float, float, float)
-</UL>
-<BR>[Calls]<UL><LI><a href="#[20c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;VMC_Reset
-<LI><a href="#[20d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::stop()
-</UL>
-<BR>[Called By]<UL><LI><a href="#[208]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcRecovery(float, float, float)
-<LI><a href="#[1f3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::resetControl(float)
-</UL>
-
-<P><STRONG><a name="[20e]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::lengthForce(float)</STRONG> (Thumb, 136 bytes, Stack size 24 bytes, leg_tasks.o(i._ZN37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe1413Leg11lengthForceEf))
-<BR><BR>[Stack]<UL><LI>Max Depth = 24<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::lengthForce(float)
-</UL>
-<BR>[Calls]<UL><LI><a href="#[1f2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::clampSymmetric(float, float)
-</UL>
-<BR>[Called By]<UL><LI><a href="#[208]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcRecovery(float, float, float)
-</UL>
-
-<P><STRONG><a name="[206]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::wheelLoaded(float)</STRONG> (Thumb, 286 bytes, Stack size 40 bytes, leg_tasks.o(i._ZN37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe1413Leg11wheelLoadedEf))
-<BR><BR>[Stack]<UL><LI>Max Depth = 76<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::wheelLoaded(float) &rArr; __hardfp_sinf &rArr; __mathlib_rredf2
-</UL>
-<BR>[Calls]<UL><LI><a href="#[20f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::geometryReady() const
-<LI><a href="#[210]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_sinf
-<LI><a href="#[1da]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_cosf
-</UL>
-<BR>[Called By]<UL><LI><a href="#[1ed]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::drawBack(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float)
-</UL>
-
-<P><STRONG><a name="[203]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcDrawBack(float, float, float)</STRONG> (Thumb, 72 bytes, Stack size 24 bytes, leg_tasks.o(i._ZN37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe1413Leg12calcDrawBackEfff))
-<BR><BR>[Stack]<UL><LI>Max Depth = 160<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcDrawBack(float, float, float) &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcRecoveryAngle(float, float, float) &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcRecovery(float, float, float) &rArr; VMC_force_polar_to_cart &rArr; __hardfp_sqrtf &rArr; __set_errno
-</UL>
-<BR>[Calls]<UL><LI><a href="#[1f7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcRecoveryAngle(float, float, float)
-</UL>
-<BR>[Called By]<UL><LI><a href="#[1ed]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::drawBack(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float)
-</UL>
-
-<P><STRONG><a name="[208]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcRecovery(float, float, float)</STRONG> (Thumb, 290 bytes, Stack size 32 bytes, leg_tasks.o(i._ZN37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe1413Leg12calcRecoveryEfff))
-<BR><BR>[Stack]<UL><LI>Max Depth = 104<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcRecovery(float, float, float) &rArr; VMC_force_polar_to_cart &rArr; __hardfp_sqrtf &rArr; __set_errno
-</UL>
-<BR>[Calls]<UL><LI><a href="#[20f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::geometryReady() const
-<LI><a href="#[20e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::lengthForce(float)
-<LI><a href="#[1f4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::clearOutput()
-<LI><a href="#[1f2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::clampSymmetric(float, float)
-<LI><a href="#[1d7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;VMC_force_polar_to_cart
-<LI><a href="#[211]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::setTorque(float)
-<LI><a href="#[1d9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fivebar_force
-</UL>
-<BR>[Called By]<UL><LI><a href="#[202]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcSwing(float)
-<LI><a href="#[1f7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcRecoveryAngle(float, float, float)
-<LI><a href="#[1e9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::yawFront()
-<LI><a href="#[1e8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::turnOver(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float)
-</UL>
-
-<P><STRONG><a name="[20a]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::readFeedback()</STRONG> (Thumb, 114 bytes, Stack size 0 bytes, leg_tasks.o(i._ZN37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe1413Leg12readFeedbackEv))
-<BR><BR>[Called By]<UL><LI><a href="#[1fc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::readFrame(const RC_ctrl_t&, &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&)
-</UL>
-
-<P><STRONG><a name="[1fd]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::updateGeometry(float)</STRONG> (Thumb, 60 bytes, Stack size 16 bytes, leg_tasks.o(i._ZN37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe1413Leg14updateGeometryEf))
-<BR><BR>[Stack]<UL><LI>Max Depth = 304<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::updateGeometry(float) &rArr; VMC_StateUpdateWithVelocity &rArr; VMC_StateUpdate &rArr; fivebar_fk &rArr; wrap &rArr; __hardfp_fmodf &rArr; _frem &rArr; __fpl_fnaninf
-</UL>
-<BR>[Calls]<UL><LI><a href="#[1de]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;VMC_StateUpdateWithVelocity
-</UL>
-<BR>[Called By]<UL><LI><a href="#[19d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::step(const RC_ctrl_t&, const RobotState_t&, float)
-</UL>
-
-<P><STRONG><a name="[1f7]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcRecoveryAngle(float, float, float)</STRONG> (Thumb, 78 bytes, Stack size 32 bytes, leg_tasks.o(i._ZN37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe1413Leg17calcRecoveryAngleEfff))
-<BR><BR>[Stack]<UL><LI>Max Depth = 136<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcRecoveryAngle(float, float, float) &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcRecovery(float, float, float) &rArr; VMC_force_polar_to_cart &rArr; __hardfp_sqrtf &rArr; __set_errno
-</UL>
-<BR>[Calls]<UL><LI><a href="#[207]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::wrapAngle(float)
-<LI><a href="#[208]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcRecovery(float, float, float)
-</UL>
-<BR>[Called By]<UL><LI><a href="#[202]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcSwing(float)
-<LI><a href="#[203]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcDrawBack(float, float, float)
-<LI><a href="#[1ee]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::holdRecoveryPose(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&)
-</UL>
-
-<P><STRONG><a name="[1fe]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::updateBalanceState(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&)</STRONG> (Thumb, 48 bytes, Stack size 16 bytes, leg_tasks.o(i._ZN37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe1413Leg18updateBalanceStateERKNS_12ControlFrameE))
-<BR><BR>[Stack]<UL><LI>Max Depth = 16<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::updateBalanceState(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&)
-</UL>
-<BR>[Calls]<UL><LI><a href="#[212]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Balance_StateUpdate
-</UL>
-<BR>[Called By]<UL><LI><a href="#[19d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::step(const RC_ctrl_t&, const RobotState_t&, float)
-</UL>
-
-<P><STRONG><a name="[1fa]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::init(unsigned char, unsigned char)</STRONG> (Thumb, 52 bytes, Stack size 16 bytes, leg_tasks.o(i._ZN37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe1413Leg4initEhh))
-<BR><BR>[Stack]<UL><LI>Max Depth = 112<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::init(unsigned char, unsigned char) &rArr; DM8009::init(unsigned char) &rArr; __aeabi_memcpy4
-</UL>
-<BR>[Calls]<UL><LI><a href="#[214]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;VMC_init
-<LI><a href="#[20d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::stop()
-<LI><a href="#[213]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::init(unsigned char)
-</UL>
-<BR>[Called By]<UL><LI><a href="#[19a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::init()
-</UL>
-
-<P><STRONG><a name="[1fb]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::enable()</STRONG> (Thumb, 26 bytes, Stack size 8 bytes, leg_tasks.o(i._ZN37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe1413Leg6enableEv))
-<BR><BR>[Stack]<UL><LI>Max Depth = 136<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::enable() &rArr; DM8009::enable(FDCAN_HandleTypeDef*) &rArr; DM8009::sendFrame(FDCAN_HandleTypeDef*, const unsigned char*) &rArr; HAL_FDCAN_AddMessageToTxFifoQ &rArr; FDCAN_CopyMessageToRAM
-</UL>
-<BR>[Calls]<UL><LI><a href="#[215]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::enable(FDCAN_HandleTypeDef*)
-</UL>
-<BR>[Called By]<UL><LI><a href="#[19a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::init()
-</UL>
-
-<P><STRONG><a name="[1f9]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcHip(float, float, float, const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::MotionTarget&, float)</STRONG> (Thumb, 154 bytes, Stack size 32 bytes, leg_tasks.o(i._ZN37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe1413Leg7calcHipEfffRKNS_12MotionTargetEf))
-<BR><BR>[Stack]<UL><LI>Max Depth = 200<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcHip(float, float, float, const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::MotionTarget&, float) &rArr; VMC_ForceCalc &rArr; fivebar_jacobian &rArr; wrap &rArr; __hardfp_fmodf &rArr; _frem &rArr; __fpl_fnaninf
-</UL>
-<BR>[Calls]<UL><LI><a href="#[1d5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;VMC_ForceCalc
-<LI><a href="#[211]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::setTorque(float)
-</UL>
-<BR>[Called By]<UL><LI><a href="#[1e5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::calcBalanceOutputs(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&)
-</UL>
-
-<P><STRONG><a name="[1f1]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::sendIdle()</STRONG> (Thumb, 50 bytes, Stack size 8 bytes, leg_tasks.o(i._ZN37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe1413Leg8sendIdleEv))
-<BR><BR>[Stack]<UL><LI>Max Depth = 152<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::sendIdle() &rArr; DM8009::retryEnable(FDCAN_HandleTypeDef*) &rArr; DM8009::enable(FDCAN_HandleTypeDef*) &rArr; DM8009::sendFrame(FDCAN_HandleTypeDef*, const unsigned char*) &rArr; HAL_FDCAN_AddMessageToTxFifoQ &rArr; FDCAN_CopyMessageToRAM
-</UL>
-<BR>[Calls]<UL><LI><a href="#[20b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::send(FDCAN_HandleTypeDef*)
-<LI><a href="#[216]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::retryEnable(FDCAN_HandleTypeDef*)
-</UL>
-<BR>[Called By]<UL><LI><a href="#[1ef]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::sendOutputs(bool)
-</UL>
-
-<P><STRONG><a name="[202]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcSwing(float)</STRONG> (Thumb, 120 bytes, Stack size 16 bytes, leg_tasks.o(i._ZN37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe1413Leg9calcSwingEf))
-<BR><BR>[Stack]<UL><LI>Max Depth = 152<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcSwing(float) &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcRecoveryAngle(float, float, float) &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcRecovery(float, float, float) &rArr; VMC_force_polar_to_cart &rArr; __hardfp_sqrtf &rArr; __set_errno
-</UL>
-<BR>[Calls]<UL><LI><a href="#[1ff]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::geometry() const
-<LI><a href="#[1f7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcRecoveryAngle(float, float, float)
-<LI><a href="#[208]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcRecovery(float, float, float)
-<LI><a href="#[f0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Balance_ThetaE
-</UL>
-<BR>[Called By]<UL><LI><a href="#[1ec]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::swing(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&)
-</UL>
-
-<P><STRONG><a name="[1ea]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::initSwing(bool)</STRONG> (Thumb, 144 bytes, Stack size 16 bytes, leg_tasks.o(i._ZN37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe1413Leg9initSwingEb))
-<BR><BR>[Stack]<UL><LI>Max Depth = 16<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::initSwing(bool)
-</UL>
-<BR>[Calls]<UL><LI><a href="#[1ff]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::geometry() const
-<LI><a href="#[209]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::length() const
-</UL>
-<BR>[Called By]<UL><LI><a href="#[1e7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::initRecovery(Tipping_e)
-<LI><a href="#[1e6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::runRecovery(Tipping_e, const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float)
-</UL>
-
-<P><STRONG><a name="[217]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::Leg(vmc_t&, balance_t&, unsigned, float)</STRONG> (Thumb, 130 bytes, Stack size 32 bytes, leg_tasks.o(i._ZN37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe1413LegC1ER5vmc_tR9balance_tjf))
-<BR><BR>[Stack]<UL><LI>Max Depth = 32<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::Leg(vmc_t&, balance_t&, unsigned, float)
-</UL>
-<BR>[Calls]<UL><LI><a href="#[f9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::DM8009(DM_Motor&)
-</UL>
-<BR>[Called By]<UL><LI><a href="#[ae]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__sti___13_Leg_Tasks_cpp_2d4fe141
-</UL>
-
-<P><STRONG><a name="[207]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::wrapAngle(float)</STRONG> (Thumb, 48 bytes, Stack size 24 bytes, leg_tasks.o(i._ZN37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe1419wrapAngleEf))
-<BR><BR>[Stack]<UL><LI>Max Depth = 64<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::wrapAngle(float) &rArr; __hardfp_atan2f &rArr; __set_errno
-</UL>
-<BR>[Calls]<UL><LI><a href="#[210]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_sinf
-<LI><a href="#[1da]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_cosf
-<LI><a href="#[17a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_atan2f
-</UL>
-<BR>[Called By]<UL><LI><a href="#[204]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::drawReady(float) const
-<LI><a href="#[21e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::swingReady(float) const
-<LI><a href="#[205]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::standReady(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&) const
-<LI><a href="#[1f7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcRecoveryAngle(float, float, float)
-<LI><a href="#[1e8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::turnOver(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float)
-</UL>
-
-<P><STRONG><a name="[205]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::standReady(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&) const</STRONG> (Thumb, 262 bytes, Stack size 32 bytes, leg_tasks.o(i._ZNK37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe14110LegControl10standReadyERKNS_12ControlFrameE))
-<BR><BR>[Stack]<UL><LI>Max Depth = 96<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::standReady(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&) const &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::wrapAngle(float) &rArr; __hardfp_atan2f &rArr; __set_errno
-</UL>
-<BR>[Calls]<UL><LI><a href="#[209]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::length() const
-<LI><a href="#[1f6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::alpha() const
-<LI><a href="#[207]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::wrapAngle(float)
-</UL>
-<BR>[Called By]<UL><LI><a href="#[1ed]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::drawBack(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float)
-</UL>
-
-<P><STRONG><a name="[1eb]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::swingReady(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&) const</STRONG> (Thumb, 92 bytes, Stack size 16 bytes, leg_tasks.o(i._ZNK37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe14110LegControl10swingReadyERKNS_12ControlFrameE))
-<BR><BR>[Stack]<UL><LI>Max Depth = 120<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::swingReady(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&) const &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::swingReady(float) const &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::drawReady(float) const &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::wrapAngle(float) &rArr; __hardfp_atan2f &rArr; __set_errno
-</UL>
-<BR>[Calls]<UL><LI><a href="#[21e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::swingReady(float) const
-</UL>
-<BR>[Called By]<UL><LI><a href="#[1ec]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::swing(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&)
-<LI><a href="#[1e6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::runRecovery(Tipping_e, const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float)
-</UL>
-
-<P><STRONG><a name="[196]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::MotorsReady() const</STRONG> (Thumb, 54 bytes, Stack size 8 bytes, leg_tasks.o(i._ZNK37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe14110LegControl11MotorsReadyEv))
-<BR><BR>[Stack]<UL><LI>Max Depth = 32<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::MotorsReady() const &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::motorsReady() const &rArr; DM8009::feedbackReady() const
-</UL>
-<BR>[Calls]<UL><LI><a href="#[20f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::geometryReady() const
-<LI><a href="#[21f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::motorsReady() const
-<LI><a href="#[1e2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Wheel_FeedbackReady
-</UL>
-<BR>[Called By]<UL><LI><a href="#[171]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg_MotorsReady
-</UL>
-
-<P><STRONG><a name="[200]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::sendTelemetry(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, unsigned char, unsigned char) const</STRONG> (Thumb, 154 bytes, Stack size 80 bytes, leg_tasks.o(i._ZNK37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe14110LegControl13sendTelemetryERKNS_12ControlFrameEhh))
-<BR><BR>[Stack]<UL><LI>Max Depth = 180<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::sendTelemetry(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, unsigned char, unsigned char) const &rArr; VOFA_TelemetryTick &rArr; HAL_UART_Transmit_DMA &rArr; HAL_DMA_Start_IT &rArr; DMA_SetConfig
-</UL>
-<BR>[Calls]<UL><LI><a href="#[1df]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;VOFA_TelemetryTick
-</UL>
-<BR>[Called By]<UL><LI><a href="#[19d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::step(const RC_ctrl_t&, const RobotState_t&, float)
-</UL>
-
-<P><STRONG><a name="[198]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::recoveryFinished() const</STRONG> (Thumb, 18 bytes, Stack size 0 bytes, leg_tasks.o(i._ZNK37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe14110LegControl16recoveryFinishedEv))
-<BR><BR>[Called By]<UL><LI><a href="#[197]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg_RecoveryFinished
-</UL>
-
-<P><STRONG><a name="[21e]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::swingReady(float) const</STRONG> (Thumb, 114 bytes, Stack size 16 bytes, leg_tasks.o(i._ZNK37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe1413Leg10swingReadyEf))
-<BR><BR>[Stack]<UL><LI>Max Depth = 104<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::swingReady(float) const &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::drawReady(float) const &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::wrapAngle(float) &rArr; __hardfp_atan2f &rArr; __set_errno
-</UL>
-<BR>[Calls]<UL><LI><a href="#[204]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::drawReady(float) const
-<LI><a href="#[209]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::length() const
-<LI><a href="#[1f6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::alpha() const
-<LI><a href="#[207]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::wrapAngle(float)
-</UL>
-<BR>[Called By]<UL><LI><a href="#[1eb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::swingReady(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&) const
-</UL>
-
-<P><STRONG><a name="[21f]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::motorsReady() const</STRONG> (Thumb, 32 bytes, Stack size 8 bytes, leg_tasks.o(i._ZNK37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe1413Leg11motorsReadyEv))
-<BR><BR>[Stack]<UL><LI>Max Depth = 24<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::motorsReady() const &rArr; DM8009::feedbackReady() const
-</UL>
-<BR>[Calls]<UL><LI><a href="#[220]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM8009::feedbackReady() const
-</UL>
-<BR>[Called By]<UL><LI><a href="#[196]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::MotorsReady() const
-</UL>
-
-<P><STRONG><a name="[20f]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::geometryReady() const</STRONG> (Thumb, 26 bytes, Stack size 0 bytes, leg_tasks.o(i._ZNK37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe1413Leg13geometryReadyEv))
-<BR><BR>[Called By]<UL><LI><a href="#[196]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::MotorsReady() const
-<LI><a href="#[208]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcRecovery(float, float, float)
-<LI><a href="#[206]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::wheelLoaded(float)
-</UL>
-
-<P><STRONG><a name="[1f6]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::alpha() const</STRONG> (Thumb, 8 bytes, Stack size 0 bytes, leg_tasks.o(i._ZNK37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe1413Leg5alphaEv))
-<BR><BR>[Called By]<UL><LI><a href="#[204]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::drawReady(float) const
-<LI><a href="#[21e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::swingReady(float) const
-<LI><a href="#[205]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::standReady(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&) const
-<LI><a href="#[1e8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::turnOver(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float)
-<LI><a href="#[1e5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::calcBalanceOutputs(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&)
-<LI><a href="#[1ee]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::holdRecoveryPose(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&)
-</UL>
-
-<P><STRONG><a name="[209]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::length() const</STRONG> (Thumb, 8 bytes, Stack size 0 bytes, leg_tasks.o(i._ZNK37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe1413Leg6lengthEv))
-<BR><BR>[Called By]<UL><LI><a href="#[204]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::drawReady(float) const
-<LI><a href="#[21e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::swingReady(float) const
-<LI><a href="#[205]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::standReady(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&) const
-<LI><a href="#[1ea]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::initSwing(bool)
-<LI><a href="#[1e9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::yawFront()
-</UL>
-
-<P><STRONG><a name="[1ff]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::geometry() const</STRONG> (Thumb, 8 bytes, Stack size 0 bytes, leg_tasks.o(i._ZNK37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe1413Leg8geometryEv))
-<BR><BR>[Called By]<UL><LI><a href="#[1ea]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::initSwing(bool)
-<LI><a href="#[202]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::calcSwing(float)
-<LI><a href="#[19d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::step(const RC_ctrl_t&, const RobotState_t&, float)
-</UL>
-
-<P><STRONG><a name="[204]"></a>&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::drawReady(float) const</STRONG> (Thumb, 120 bytes, Stack size 24 bytes, leg_tasks.o(i._ZNK37_GLOBAL__N__13_Leg_Tasks_cpp_2d4fe1413Leg9drawReadyEf))
-<BR><BR>[Stack]<UL><LI>Max Depth = 88<LI>Call Chain = &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::drawReady(float) const &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::wrapAngle(float) &rArr; __hardfp_atan2f &rArr; __set_errno
-</UL>
-<BR>[Calls]<UL><LI><a href="#[209]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::length() const
-<LI><a href="#[1f6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::alpha() const
-<LI><a href="#[207]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::wrapAngle(float)
-<LI><a href="#[f0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Balance_ThetaE
-</UL>
-<BR>[Called By]<UL><LI><a href="#[21e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::swingReady(float) const
-<LI><a href="#[1ed]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::drawBack(const &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::ControlFrame&, float)
-</UL>
-
-<P><STRONG><a name="[ae]"></a>__sti___13_Leg_Tasks_cpp_2d4fe141</STRONG> (Thumb, 80 bytes, Stack size 8 bytes, leg_tasks.o(i.__sti___13_Leg_Tasks_cpp_2d4fe141))
-<BR><BR>[Stack]<UL><LI>Max Depth = 40<LI>Call Chain = __sti___13_Leg_Tasks_cpp_2d4fe141 &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::Leg(vmc_t&, balance_t&, unsigned, float)
-</UL>
-<BR>[Calls]<UL><LI><a href="#[217]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;&lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::Leg(vmc_t&, balance_t&, unsigned, float)
-<LI><a href="#[de]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memclr4
+<BR>[Calls]<UL><LI><a href="#[20b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LegControl::LegControl()
 </UL>
 <BR>[Address Reference Count : 1]<UL><LI> leg_tasks.o(.init_array)
 </UL>
 <P><STRONG><a name="[1c3]"></a>updateMode</STRONG> (Thumb, 112 bytes, Stack size 8 bytes, robotstate.o(i.updateMode))
-<BR><BR>[Stack]<UL><LI>Max Depth = 16<LI>Call Chain = updateMode &rArr; Leg_RecoveryFinished
+<BR><BR>[Stack]<UL><LI>Max Depth = 12<LI>Call Chain = updateMode &rArr; Leg_RecoveryFinished
 </UL>
 <BR>[Calls]<UL><LI><a href="#[197]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Leg_RecoveryFinished
 </UL>
@@ -4389,7 +4390,7 @@ Local Symbols
 </UL>
 
 <P><STRONG><a name="[1c2]"></a>updatePower</STRONG> (Thumb, 46 bytes, Stack size 8 bytes, robotstate.o(i.updatePower))
-<BR><BR>[Stack]<UL><LI>Max Depth = 56<LI>Call Chain = updatePower &rArr; HardwareReady &rArr; Leg_MotorsReady &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::LegControl::MotorsReady() const &rArr; &lang;unnamed namespace _13_Leg_Tasks_cpp_2d4fe141&rang;::Leg::motorsReady() const &rArr; DM8009::feedbackReady() const
+<BR><BR>[Stack]<UL><LI>Max Depth = 56<LI>Call Chain = updatePower &rArr; HardwareReady &rArr; Leg_MotorsReady &rArr; LegControl::MotorsReady() const &rArr; Leg::motorsReady() const &rArr; DM8009::feedbackReady() const
 </UL>
 <BR>[Calls]<UL><LI><a href="#[170]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HardwareReady
 </UL>
@@ -4408,8 +4409,8 @@ Local Symbols
 <P><STRONG><a name="[1c8]"></a>initFilter</STRONG> (Thumb, 182 bytes, Stack size 8 bytes, slip_detect.o(i.initFilter))
 <BR><BR>[Stack]<UL><LI>Max Depth = 88<LI>Call Chain = initFilter &rArr; Kalman_Filter_Init &rArr; malloc &rArr; __Heap_Full &rArr; __Heap_ProvideMemory &rArr; free
 </UL>
-<BR>[Calls]<UL><LI><a href="#[177]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Kalman_Filter_Init
-<LI><a href="#[de]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memclr4
+<BR>[Calls]<UL><LI><a href="#[de]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memclr4
+<LI><a href="#[177]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Kalman_Filter_Init
 </UL>
 <BR>[Called By]<UL><LI><a href="#[aa]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;SlipDetect_task
 </UL>
@@ -4425,9 +4426,9 @@ Local Symbols
 <P><STRONG><a name="[1cb]"></a>publishMotion</STRONG> (Thumb, 122 bytes, Stack size 24 bytes, slip_detect.o(i.publishMotion))
 <BR><BR>[Stack]<UL><LI>Max Depth = 24<LI>Call Chain = publishMotion
 </UL>
-<BR>[Calls]<UL><LI><a href="#[269]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Balance_WheelVelocity
-<LI><a href="#[1c7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPortExitCritical
+<BR>[Calls]<UL><LI><a href="#[1c7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPortExitCritical
 <LI><a href="#[1c6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPortEnterCritical
+<LI><a href="#[269]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Balance_WheelVelocity
 </UL>
 <BR>[Called By]<UL><LI><a href="#[aa]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;SlipDetect_task
 </UL>
@@ -4435,10 +4436,10 @@ Local Symbols
 <P><STRONG><a name="[1c9]"></a>readSample</STRONG> (Thumb, 152 bytes, Stack size 16 bytes, slip_detect.o(i.readSample))
 <BR><BR>[Stack]<UL><LI>Max Depth = 24<LI>Call Chain = readSample &rArr; __aeabi_memcpy4
 </UL>
-<BR>[Calls]<UL><LI><a href="#[107]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_GetTick
+<BR>[Calls]<UL><LI><a href="#[c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memcpy4
+<LI><a href="#[107]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_GetTick
 <LI><a href="#[1c7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPortExitCritical
 <LI><a href="#[1c6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPortEnterCritical
-<LI><a href="#[c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memcpy4
 </UL>
 <BR>[Called By]<UL><LI><a href="#[aa]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;SlipDetect_task
 </UL>
@@ -4446,8 +4447,8 @@ Local Symbols
 <P><STRONG><a name="[1ca]"></a>updateFilter</STRONG> (Thumb, 756 bytes, Stack size 56 bytes, slip_detect.o(i.updateFilter))
 <BR><BR>[Stack]<UL><LI>Max Depth = 164<LI>Call Chain = updateFilter &rArr; Kalman_Filter_Update &rArr; Kalman_Filter_SetK &rArr; arm_mat_inverse_f32 &rArr; __aeabi_memclr4
 </UL>
-<BR>[Calls]<UL><LI><a href="#[269]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Balance_WheelVelocity
-<LI><a href="#[107]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_GetTick
+<BR>[Calls]<UL><LI><a href="#[107]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_GetTick
+<LI><a href="#[269]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Balance_WheelVelocity
 <LI><a href="#[179]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Kalman_Filter_Update
 <LI><a href="#[23d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;measurementReady
 <LI><a href="#[23e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fabsf
@@ -4505,10 +4506,10 @@ Local Symbols
 <BR>[Calls]<UL><LI><a href="#[248]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vListInsert
 <LI><a href="#[247]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;uxListRemove
 </UL>
-<BR>[Called By]<UL><LI><a href="#[26f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vTaskPlaceOnEventListRestricted
-<LI><a href="#[270]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vTaskPlaceOnEventList
-<LI><a href="#[241]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xTaskDelayUntil
+<BR>[Called By]<UL><LI><a href="#[241]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xTaskDelayUntil
 <LI><a href="#[23f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vTaskDelay
+<LI><a href="#[26f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vTaskPlaceOnEventListRestricted
+<LI><a href="#[270]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vTaskPlaceOnEventList
 </UL>
 
 <P><STRONG><a name="[249]"></a>prvAddNewTaskToReadyList</STRONG> (Thumb, 216 bytes, Stack size 8 bytes, tasks.o(i.prvAddNewTaskToReadyList))
@@ -4578,9 +4579,9 @@ Local Symbols
 </UL>
 <BR>[Calls]<UL><LI><a href="#[1c7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPortExitCritical
 <LI><a href="#[1c6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPortEnterCritical
+<LI><a href="#[24c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vListInitialise
 <LI><a href="#[24d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xQueueGenericCreateStatic
 <LI><a href="#[24e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vQueueAddToRegistry
-<LI><a href="#[24c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vListInitialise
 </UL>
 <BR>[Called By]<UL><LI><a href="#[272]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xTimerCreateTimerTask
 </UL>
@@ -4609,14 +4610,14 @@ Local Symbols
 </UL>
 
 <P><STRONG><a name="[25d]"></a>prvProcessReceivedCommands</STRONG> (Thumb, 326 bytes, Stack size 40 bytes, timers.o(i.prvProcessReceivedCommands))
-<BR><BR>[Stack]<UL><LI>Max Depth = 136<LI>Call Chain = prvProcessReceivedCommands &rArr; xQueueReceive &rArr; vTaskPlaceOnEventList &rArr; prvAddCurrentTaskToDelayedList &rArr; vListInsert
+<BR><BR>[Stack]<UL><LI>Max Depth = 136<LI>Call Chain = prvProcessReceivedCommands &rArr; prvSampleTimeNow &rArr; prvSwitchTimerLists &rArr; prvProcessExpiredTimer &rArr; prvReloadTimer &rArr; prvInsertTimerInActiveList &rArr; vListInsert
 </UL>
-<BR>[Calls]<UL><LI><a href="#[25f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xQueueReceive
-<LI><a href="#[247]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;uxListRemove
+<BR>[Calls]<UL><LI><a href="#[247]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;uxListRemove
 <LI><a href="#[253]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vPortFree
 <LI><a href="#[25e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvSampleTimeNow
 <LI><a href="#[25c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvReloadTimer
 <LI><a href="#[259]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvInsertTimerInActiveList
+<LI><a href="#[25f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xQueueReceive
 </UL>
 <BR>[Called By]<UL><LI><a href="#[ad]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvTimerTask
 </UL>
@@ -4624,11 +4625,11 @@ Local Symbols
 <P><STRONG><a name="[260]"></a>prvProcessTimerOrBlockTask</STRONG> (Thumb, 102 bytes, Stack size 24 bytes, timers.o(i.prvProcessTimerOrBlockTask))
 <BR><BR>[Stack]<UL><LI>Max Depth = 120<LI>Call Chain = prvProcessTimerOrBlockTask &rArr; prvSampleTimeNow &rArr; prvSwitchTimerLists &rArr; prvProcessExpiredTimer &rArr; prvReloadTimer &rArr; prvInsertTimerInActiveList &rArr; vListInsert
 </UL>
-<BR>[Calls]<UL><LI><a href="#[263]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vQueueWaitForMessageRestricted
-<LI><a href="#[262]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xTaskResumeAll
+<BR>[Calls]<UL><LI><a href="#[262]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;xTaskResumeAll
 <LI><a href="#[261]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vTaskSuspendAll
 <LI><a href="#[25e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvSampleTimeNow
 <LI><a href="#[25b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvProcessExpiredTimer
+<LI><a href="#[263]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vQueueWaitForMessageRestricted
 </UL>
 <BR>[Called By]<UL><LI><a href="#[ad]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvTimerTask
 </UL>
@@ -4661,7 +4662,7 @@ Local Symbols
 </UL>
 
 <P><STRONG><a name="[ad]"></a>prvTimerTask</STRONG> (Thumb, 26 bytes, Stack size 8 bytes, timers.o(i.prvTimerTask))
-<BR><BR>[Stack]<UL><LI>Max Depth = 144<LI>Call Chain = prvTimerTask &rArr; prvProcessReceivedCommands &rArr; xQueueReceive &rArr; vTaskPlaceOnEventList &rArr; prvAddCurrentTaskToDelayedList &rArr; vListInsert
+<BR><BR>[Stack]<UL><LI>Max Depth = 144<LI>Call Chain = prvTimerTask &rArr; prvProcessReceivedCommands &rArr; prvSampleTimeNow &rArr; prvSwitchTimerLists &rArr; prvProcessExpiredTimer &rArr; prvReloadTimer &rArr; prvInsertTimerInActiveList &rArr; vListInsert
 </UL>
 <BR>[Calls]<UL><LI><a href="#[260]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvProcessTimerOrBlockTask
 <LI><a href="#[25d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;prvProcessReceivedCommands

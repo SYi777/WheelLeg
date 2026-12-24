@@ -40,7 +40,7 @@
 "wheelleg\remote_control.o"
 "wheelleg\vofa_telemetry.o"
 "wheelleg\3508_ctrlapplications.o"
-"wheelleg\recoveryctrl.o"
+"wheelleg\recovery.o"
 "wheelleg\forward_solution.o"
 "wheelleg\inverse_solution.o"
 "wheelleg\pid.o"

@@ -1150,14 +1150,9 @@
               <FilePath>..\Applications\3508_CtrlApplications.h</FilePath>
             </File>
             <File>
-              <FileName>RecoveryCtrl.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\Applications\RecoveryCtrl.c</FilePath>
-            </File>
-            <File>
-              <FileName>RecoveryCtrl.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>..\Applications\RecoveryCtrl.h</FilePath>
+              <FileName>Recovery.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\Applications\Recovery.cpp</FilePath>
             </File>
           </Files>
         </Group>
@@ -1283,6 +1278,11 @@
               <FileName>Leg_Tasks.cpp</FileName>
               <FileType>8</FileType>
               <FilePath>..\Tasks\Leg_Tasks.cpp</FilePath>
+            </File>
+            <File>
+              <FileName>Leg_Tasks.hpp</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\Tasks\Leg_Tasks.hpp</FilePath>
             </File>
             <File>
               <FileName>Leg_Tasks.h</FileName>
